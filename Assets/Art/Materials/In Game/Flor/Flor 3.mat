@@ -8,14 +8,17 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Flor 3
-  m_Shader: {fileID: 4800000, guid: 587ee841abd1a3440add653fbc24c428, type: 3}
+  m_Shader: {fileID: -6465566751694194690, guid: edd7abf643fa4bc4e8561d4c280c97cf, type: 3}
   m_Parent: {fileID: 2100000, guid: a1e0b60ca0c951646bc34fc9ba1633a9, type: 2}
   m_ModifiedSerializedProperties: 16
-  m_ValidKeywords: []
-  m_InvalidKeywords:
+  m_ValidKeywords:
   - TCP2_MOBILE
-  - USE_CUBEMAP_NO
+  - TCP2_REFLECTIONS_FRESNEL
+  - TCP2_SHADOW_LIGHT_COLOR
   - _ALPHAPREMULTIPLY_ON
+  m_InvalidKeywords:
+  - TCP2_UV_NORMALS_FULL
+  - USE_CUBEMAP_NO
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
@@ -30,6 +33,11 @@ Material:
     m_Ints: []
     m_Floats:
     - _DstBlend: 10
-    m_Colors: []
+    - _RampSmoothing: 0.45
+    - _RampThreshold: 0.72
+    - _ReceiveShadowsOff: 1
+    - _ShadowColorLightAtten: 1
+    m_Colors:
+    - _SColor: {r: 0.28, g: 0.27, b: 0.38, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -17,6 +17,7 @@ public static class MobileUrpSetup
     private const string RendererPath = "Assets/ProjectSettings/URP-Mobile_Renderer.asset";
     private const string Tcp2ShaderPath = "Assets/JMO Assets/Toony Colors Pro/Shaders/Hybrid 2/TCP2 Hybrid Shader 2.tcp2shader";
     private const string GamePlayScenePath = "Assets/_Scenes/GamePlay.unity";
+    private const string PostProcessDataPath = "Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset";
 
     // TCP2 Hybrid shader options this pipeline never turns on. Leaving them in only multiplies the variants
     // Unity compiles and ships. Fog, GPU instancing, main light shadows and additional lights stay.
@@ -105,8 +106,8 @@ public static class MobileUrpSetup
         Set(so, "m_RequireDepthTexture", false);
         Set(so, "m_RequireOpaqueTexture", false);
         Set(so, "m_SupportsTerrainHoles", false);
-        // No bloom or tonemapping is used, so an LDR target halves the colour bandwidth.
-        Set(so, "m_SupportsHDR", false);
+        // GamePlay bloom picks out the neon emissives by brightness above 1, which needs an HDR target.
+        Set(so, "m_SupportsHDR", true);
         // Matches the anti-aliasing the Android quality level had under the built-in pipeline.
         Set(so, "m_MSAA", (int)MsaaQuality.Disabled);
         Set(so, "m_RenderScale", 1f);
@@ -138,7 +139,7 @@ public static class MobileUrpSetup
         Set(so, "m_ColorGradingLutSize", 16);
         Set(so, "m_SupportDataDrivenLensFlare", false);
         Set(so, "m_SupportScreenSpaceLensFlare", false);
-        // No volumes exist, so there is nothing for the volume framework to re-evaluate every frame.
+        // The only volume is the static global one in GamePlay; each camera evaluates it once instead of every frame.
         Set(so, "m_VolumeFrameworkUpdateMode", (int)VolumeFrameworkUpdateMode.ViaScripting);
 
         so.ApplyModifiedPropertiesWithoutUndo();
@@ -153,9 +154,8 @@ public static class MobileUrpSetup
         Set(so, "m_DepthPrimingMode", (int)DepthPrimingMode.Disabled);
         so.ApplyModifiedPropertiesWithoutUndo();
 
-        // The game used no post-processing (its PPv2 components were disabled). Without post-process data URP
-        // skips the post-processing pass and leaves its shaders out of the build.
-        renderer.postProcessData = null;
+        // GamePlay uses URP post-processing (Assets/Post Processing/GamePlay Volume Profile), which needs the default data.
+        renderer.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>(PostProcessDataPath);
         EditorUtility.SetDirty(renderer);
     }
 
