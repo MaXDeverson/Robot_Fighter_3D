@@ -176,6 +176,12 @@ public class Main_Menu : MonoBehaviour {
         PlayerPrefs.SetInt("ADSUNLOCK", 1);
         Debug.Log("Remove ads");
     }
+    // 19 is the last of the 20 levels, the same cap the level completion and the purchase use
+    public void UnlockAllLevels()
+    {
+        PlayerPrefs.SetInt("UnlockedLevels", 19);
+        Debug.Log("Unlock all levels");
+    }
     public void ResetGame()
     {
         PlayerPrefs.DeleteAll();

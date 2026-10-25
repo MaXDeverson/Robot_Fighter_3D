@@ -62,7 +62,7 @@ Already done:
 * **Boot**: `GameBoot` (Boot scene) takes `ICheatingService` and writes the admin mode to the log before the menu loads.
 * **Settings** (`Menu` scene, `Canvas/MainMenu/Settings`): the `ADMIN` checkbox in the bottom left (`IsAdminToggle`,
   `AdminToggle`), and a `CheatingContentActivator` on `Settings` that shows the `Admin` object (*Add 10K*,
-  *Reset Game*, *Ad Block*) only in the admin mode.
+  *Reset Game*, *Unlock Levels*, *Ad Block*) only in the admin mode.
 * **Device ID panel**: 5 quick taps on the game version in the bottom right of the settings (`GameVersion`:
   `GameVersionText` + `MultiTapReveal` → `DeviceIdPanel`). Works on every device, the admin mode is not needed. The menu
   is built on legacy `Text`, so it uses the game's `DeviceIdPanel` (`Assets/_Scripts/Cheats/`) in place of the module's
