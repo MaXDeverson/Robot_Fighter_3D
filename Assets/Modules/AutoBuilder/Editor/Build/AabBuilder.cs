@@ -14,8 +14,8 @@ using Debug = UnityEngine.Debug;
 namespace Game.AutoBuilder
 {
     /// <summary>
-    /// Builds the Android App Bundle and, once it is built, raises the game version and the version code for the next
-    /// one. A failed or cancelled build changes nothing in the project.
+    /// Builds the Android App Bundle (or an APK) and, once it is built, raises the game version and the version code
+    /// for the next one. A failed or cancelled build changes nothing in the project.
     /// </summary>
     internal static class AabBuilder
     {
@@ -50,9 +50,9 @@ namespace Game.AutoBuilder
             foreach (PreflightIssue warning in issues)
                 Debug.LogWarning($"{LogTag} {warning.Message}");
 
-            string directory = AutoBuilderPaths.ResolveDirectory(request.OutputDirectory);
-            result.OutputPath = Path.Combine(directory, AutoBuilderPaths.AabFileName(
-                PlayerSettings.productName, result.Version, result.VersionCode, request.Kind, startedAt));
+            string directory = AutoBuilderPaths.ResolveDirectory(request.OutputDirectory, request.Format);
+            result.OutputPath = Path.Combine(directory, AutoBuilderPaths.BuildFileName(
+                PlayerSettings.productName, result.Version, result.VersionCode, request.Kind, request.Format, startedAt));
 
             RunBuild(request, directory, result);
             result.Duration = stopwatch.Elapsed;
@@ -61,7 +61,7 @@ namespace Game.AutoBuilder
                 RaiseVersion(request.BumpPart, result);
 
             history.Add(ToRecord(request, result, git, startedAt));
-            LogOutcome(result);
+            LogOutcome(request, result);
             return result;
         }
 
@@ -75,8 +75,9 @@ namespace Game.AutoBuilder
             {
                 Directory.CreateDirectory(directory);
 
-                EditorUserBuildSettings.buildAppBundle = true;
-                if (request.IncludeSymbols)
+                bool appBundle = request.Format == AndroidPackageFormat.Aab;
+                EditorUserBuildSettings.buildAppBundle = appBundle;
+                if (appBundle && request.IncludeSymbols)
                 {
                     UserBuildSettings.DebugSymbols.level = DebugSymbolLevel.SymbolTable;
                     UserBuildSettings.DebugSymbols.format = DebugSymbolFormat.IncludeInBundle;
@@ -179,6 +180,7 @@ namespace Game.AutoBuilder
             {
                 Succeeded = result.Succeeded,
                 Error = result.Error,
+                Format = request.Format,
                 Kind = request.Kind,
                 Version = result.Version,
                 VersionCode = result.VersionCode,
@@ -193,22 +195,26 @@ namespace Game.AutoBuilder
             };
         }
 
-        private static void LogOutcome(AabBuildResult result)
+        private static void LogOutcome(AabBuildRequest request, AabBuildResult result)
         {
+            string format = FormatLabel(request.Format);
             if (!result.Succeeded)
             {
-                Debug.LogError($"{LogTag} v{result.Version} ({result.VersionCode}) — {result.Error}");
+                Debug.LogError($"{LogTag} {format} v{result.Version} ({result.VersionCode}) — {result.Error}");
                 return;
             }
 
             string raised = result.Bumped
                 ? $" The project is now v{result.NextVersion} ({result.NextVersionCode})."
                 : string.Empty;
-            Debug.Log($"{LogTag} Built v{result.Version} ({result.VersionCode}), {FormatSize(result.SizeBytes)} " +
+            Debug.Log($"{LogTag} Built {format} v{result.Version} ({result.VersionCode}), {FormatSize(result.SizeBytes)} " +
                       $"in {FormatDuration(result.Duration)}: {result.OutputPath}.{raised}");
             if (!string.IsNullOrEmpty(result.Error))
                 Debug.LogError($"{LogTag} {result.Error}");
         }
+
+        public static string FormatLabel(AndroidPackageFormat format) =>
+            format == AndroidPackageFormat.Apk ? "APK" : "AAB";
 
         public static string FormatSize(long bytes) =>
             string.Format(CultureInfo.InvariantCulture, "{0:0.0} MB", bytes / (1024.0 * 1024.0));

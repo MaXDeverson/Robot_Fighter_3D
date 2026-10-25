@@ -45,7 +45,9 @@ namespace Game.AutoBuilder
         public static List<PreflightIssue> Run(AabBuildRequest request, GitInfo git, AabBuildHistory history)
         {
             var issues = new List<PreflightIssue>();
-            bool release = request.Kind == AabBuildKind.Release;
+            bool apk = request.Format == AndroidPackageFormat.Apk;
+            // Only a release AAB goes to Google Play; for the rest its requirements are warnings.
+            bool forPlay = request.Kind == AabBuildKind.Release && !apk;
 
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 issues.Add(Error("Exit Play Mode to build."));
@@ -65,14 +67,18 @@ namespace Game.AutoBuilder
                 issues.Add(Error("No scene is enabled in the build list.", PreflightFix.OpenBuildSettings));
 
             if (PlayerSettings.GetScriptingBackend(NamedBuildTarget.Android) != ScriptingImplementation.IL2CPP)
-                issues.Add(Issue(release, "The scripting backend is not IL2CPP — Google Play needs 64-bit, which needs IL2CPP.",
+                issues.Add(Issue(forPlay, "The scripting backend is not IL2CPP — Google Play needs 64-bit, which needs IL2CPP.",
                     PreflightFix.OpenPlayerSettings));
 
             if ((PlayerSettings.Android.targetArchitectures & AndroidArchitecture.ARM64) == 0)
-                issues.Add(Issue(release, "ARM64 is not among the target architectures — Google Play requires it.",
+                issues.Add(Issue(forPlay, "ARM64 is not among the target architectures — Google Play requires it.",
                     PreflightFix.OpenPlayerSettings));
 
-            CheckSigning(request, issues);
+            if (apk && PlayerSettings.Android.buildApkPerCpuArchitecture)
+                issues.Add(Error("Split APKs by target architecture is on: the build would make one APK per architecture " +
+                                 "instead of a single file.", PreflightFix.OpenPlayerSettings));
+
+            CheckSigning(request, forPlay, issues);
 
             if (Enumerable.Range(0, EditorSceneManager.sceneCount)
                 .Any(i => EditorSceneManager.GetSceneAt(i).isDirty))
@@ -82,13 +88,14 @@ namespace Game.AutoBuilder
             if (git.IsAvailable && git.ChangedFiles > 0)
                 issues.Add(Warning($"{git.ChangedFiles} uncommitted change(s): the build will not match commit {git.Commit}."));
 
-            AabBuildRecord last = history.LastSucceeded();
+            // APKs are not uploaded, so only an earlier AAB can make this code a rejected upload.
+            AabBuildRecord last = apk ? null : history.LastSucceeded(AndroidPackageFormat.Aab);
             if (last != null && last.VersionCode >= PlayerSettings.Android.bundleVersionCode)
                 issues.Add(Warning($"Version code {last.VersionCode} was already built on {last.StartedAt}; " +
                                    $"Google Play rejects a code that is not higher than an uploaded one.",
                     PreflightFix.OpenPlayerSettings));
 
-            if (!release)
+            if (request.Kind == AabBuildKind.Development)
                 issues.Add(Warning("Development build: for our phones only, do not upload it to Google Play."));
 
             return issues;
@@ -129,13 +136,11 @@ namespace Game.AutoBuilder
                 : new SerializedObject(settings).FindProperty("AndroidKeystoreName")?.stringValue ?? string.Empty;
         }
 
-        private static void CheckSigning(AabBuildRequest request, List<PreflightIssue> issues)
+        private static void CheckSigning(AabBuildRequest request, bool forPlay, List<PreflightIssue> issues)
         {
-            bool release = request.Kind == AabBuildKind.Release;
-
             if (!PlayerSettings.Android.useCustomKeystore)
             {
-                issues.Add(Issue(release, "Signed with Unity's debug key: Google Play accepts only the upload key " +
+                issues.Add(Issue(forPlay, "Signed with Unity's debug key: Google Play accepts only the upload key " +
                                           "(Player Settings > Publishing Settings > Custom Keystore).",
                     PreflightFix.OpenPlayerSettings));
                 return;
@@ -156,9 +161,9 @@ namespace Game.AutoBuilder
                 issues.Add(Error("Enter the key alias password."));
         }
 
-        /// <summary>An error for release builds, a warning for development ones.</summary>
-        private static PreflightIssue Issue(bool release, string message, PreflightFix fix) =>
-            new PreflightIssue(release ? PreflightSeverity.Error : PreflightSeverity.Warning, message, fix);
+        /// <summary>An error for a build that goes to Google Play, a warning for any other.</summary>
+        private static PreflightIssue Issue(bool forPlay, string message, PreflightFix fix) =>
+            new PreflightIssue(forPlay ? PreflightSeverity.Error : PreflightSeverity.Warning, message, fix);
 
         private static PreflightIssue Error(string message, PreflightFix fix = PreflightFix.None) =>
             new PreflightIssue(PreflightSeverity.Error, message, fix);

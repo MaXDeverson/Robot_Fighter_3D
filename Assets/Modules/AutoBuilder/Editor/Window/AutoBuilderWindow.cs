@@ -8,10 +8,16 @@ using UnityEngine;
 
 namespace Game.AutoBuilder
 {
-    /// <summary>Tools > AutoBuilder: build the Android App Bundle, raise the version, keep a history of builds.</summary>
+    /// <summary>Tools > AutoBuilder: build the Android App Bundle or an APK, raise the version, keep a history of builds.</summary>
     internal sealed class AutoBuilderWindow : EditorWindow
     {
         private static readonly string[] KindLabels = { "Release", "Development" };
+
+        private static readonly GUIContent[] FormatLabels =
+        {
+            new GUIContent("AAB", "Android App Bundle — the file Google Play takes."),
+            new GUIContent("APK", "Installs directly on a phone or goes to testers. Google Play does not take it."),
+        };
 
         [SerializeField] private Vector2 _scroll;
         [SerializeField] private bool _showHistory = true;
@@ -141,6 +147,7 @@ namespace Game.AutoBuilder
         {
             Section("Build");
 
+            settings.Format = (AndroidPackageFormat)GUILayout.Toolbar((int)settings.Format, FormatLabels);
             settings.Kind = (AabBuildKind)GUILayout.Toolbar((int)settings.Kind, KindLabels);
             EditorGUILayout.Space(2f);
 
@@ -156,10 +163,13 @@ namespace Game.AutoBuilder
                 new GUIContent("Build & Run — install on the connected phone",
                     "Needs a phone with USB debugging. If the install fails, Unity reports the build as failed and the version is not raised."),
                 settings.BuildAndRun);
-            settings.IncludeSymbols = EditorGUILayout.ToggleLeft(
-                new GUIContent("Native symbols in the bundle",
-                    "Play Console reads them from the AAB and shows native crash stacks with function names."),
-                settings.IncludeSymbols);
+            using (new EditorGUI.DisabledScope(settings.Format == AndroidPackageFormat.Apk))
+            {
+                settings.IncludeSymbols = EditorGUILayout.ToggleLeft(
+                    new GUIContent("Native symbols in the bundle",
+                        "Play Console reads them from the AAB and shows native crash stacks with function names. AAB only."),
+                    settings.IncludeSymbols);
+            }
 
             using (new EditorGUILayout.HorizontalScope())
             {
@@ -167,18 +177,18 @@ namespace Game.AutoBuilder
                 if (GUILayout.Button("…", EditorStyles.miniButtonLeft, GUILayout.Width(24f)))
                     ChooseOutputDirectory(settings);
                 if (GUILayout.Button("Open", EditorStyles.miniButtonRight, GUILayout.Width(44f)))
-                    OpenFolder(AutoBuilderPaths.ResolveDirectory(settings.OutputDirectory));
+                    OpenFolder(AutoBuilderPaths.ResolveDirectory(settings.OutputDirectory, settings.Format));
             }
 
-            EditorGUILayout.LabelField("File", AutoBuilderPaths.AabFileName(PlayerSettings.productName,
-                PlayerSettings.bundleVersion, PlayerSettings.Android.bundleVersionCode, settings.Kind, DateTime.Now),
-                EditorStyles.miniLabel);
+            EditorGUILayout.LabelField("File", AutoBuilderPaths.BuildFileName(PlayerSettings.productName,
+                PlayerSettings.bundleVersion, PlayerSettings.Android.bundleVersionCode, settings.Kind, settings.Format,
+                DateTime.Now), EditorStyles.miniLabel);
         }
 
         private static void ChooseOutputDirectory(AutoBuilderUserSettings settings)
         {
-            string chosen = EditorUtility.OpenFolderPanel("AAB output folder",
-                AutoBuilderPaths.ResolveDirectory(settings.OutputDirectory), string.Empty);
+            string chosen = EditorUtility.OpenFolderPanel($"{AabBuilder.FormatLabel(settings.Format)} output folder",
+                AutoBuilderPaths.ResolveDirectory(settings.OutputDirectory, settings.Format), string.Empty);
             if (string.IsNullOrEmpty(chosen))
                 return;
 
@@ -278,7 +288,7 @@ namespace Game.AutoBuilder
         {
             EditorGUILayout.Space(6f);
             bool blocked = BuildPreflight.HasErrors(_issues);
-            string label = settings.BuildAndRun ? "Build & Run AAB" : "Build AAB";
+            string label = (settings.BuildAndRun ? "Build & Run " : "Build ") + AabBuilder.FormatLabel(settings.Format);
             string kind = settings.Kind == AabBuildKind.Development ? "  ·  development" : string.Empty;
 
             using (new EditorGUI.DisabledScope(blocked))
@@ -322,11 +332,12 @@ namespace Game.AutoBuilder
                 return;
 
             AabBuildRecord last = records[0];
+            string format = AabBuilder.FormatLabel(last.Format);
             Section("Last build");
 
             if (last.Succeeded)
             {
-                string message = $"v{last.Version} ({last.VersionCode}) {last.Kind}, {AabBuilder.FormatSize(last.SizeBytes)}, " +
+                string message = $"v{last.Version} ({last.VersionCode}) {format} {last.Kind}, {AabBuilder.FormatSize(last.SizeBytes)}, " +
                                  $"{FormatSeconds(last.DurationSeconds)}  ·  {last.StartedAt}\n{last.OutputPath}";
                 if (!string.IsNullOrEmpty(last.Error))
                     message += "\n" + last.Error;
@@ -346,7 +357,7 @@ namespace Game.AutoBuilder
             }
             else
             {
-                EditorGUILayout.HelpBox($"v{last.Version} ({last.VersionCode}) {last.Kind} failed  ·  {last.StartedAt}\n{last.Error}",
+                EditorGUILayout.HelpBox($"v{last.Version} ({last.VersionCode}) {format} {last.Kind} failed  ·  {last.StartedAt}\n{last.Error}",
                     MessageType.Error);
             }
         }
@@ -369,11 +380,12 @@ namespace Game.AutoBuilder
                     GUIContent icon = EditorGUIUtility.IconContent(record.Succeeded ? "TestPassed" : "TestFailed");
                     GUILayout.Label(icon, GUILayout.Width(18f), GUILayout.Height(18f));
 
+                    string format = AabBuilder.FormatLabel(record.Format);
                     string kind = record.Kind == AabBuildKind.Development ? " dev" : string.Empty;
                     string size = record.Succeeded ? $"  {AabBuilder.FormatSize(record.SizeBytes)}" : string.Empty;
                     string dirty = record.UncommittedFiles > 0 ? "*" : string.Empty;
                     GUILayout.Label(new GUIContent(
-                            $"v{record.Version} ({record.VersionCode}){kind}   {record.StartedAt}{size}   {FormatSeconds(record.DurationSeconds)}   {record.Branch}@{record.Commit}{dirty}",
+                            $"v{record.Version} ({record.VersionCode}) {format}{kind}   {record.StartedAt}{size}   {FormatSeconds(record.DurationSeconds)}   {record.Branch}@{record.Commit}{dirty}",
                             record.Succeeded ? record.OutputPath : record.Error),
                         EditorStyles.miniLabel);
                     GUILayout.FlexibleSpace();
@@ -394,7 +406,7 @@ namespace Game.AutoBuilder
             }
 
             if (GUILayout.Button("Clear history", EditorStyles.miniButton, GUILayout.Width(100f)) &&
-                EditorUtility.DisplayDialog("AutoBuilder", "Clear the build history? The .aab files stay on disk.", "Clear", "Cancel"))
+                EditorUtility.DisplayDialog("AutoBuilder", "Clear the build history? The .aab and .apk files stay on disk.", "Clear", "Cancel"))
                 AabBuildHistory.instance.Clear();
         }
 

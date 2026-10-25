@@ -9,11 +9,12 @@ namespace Game.AutoBuilder
     /// <code>
     /// Unity.exe -batchmode -projectPath &lt;project&gt; -buildTarget Android
     ///   -executeMethod Game.AutoBuilder.AutoBuilderCommandLine.Build
-    ///   [-abKind Release|Development] [-abBump Patch|Minor|Major|None] [-abOutput &lt;folder&gt;] -logFile -
+    ///   [-abFormat Aab|Apk] [-abKind Release|Development] [-abBump Patch|Minor|Major|None] [-abOutput &lt;folder&gt;]
+    ///   -logFile -
     /// </code>
     /// Anything not given comes from the AutoBuilder window's settings on this machine. The keystore passwords come
     /// from the AUTOBUILDER_KEYSTORE_PASS and AUTOBUILDER_KEYALIAS_PASS environment variables when they are set.
-    /// The editor exits with 0 when the bundle is built, 1 otherwise.
+    /// The editor exits with 0 when the AAB or APK is built, 1 otherwise.
     /// </summary>
     public static class AutoBuilderCommandLine
     {
@@ -22,8 +23,13 @@ namespace Game.AutoBuilder
             int exitCode = 1;
             try
             {
-                AabBuildRequest request = AutoBuilderUserSettings.instance.ToRequest();
+                AutoBuilderUserSettings settings = AutoBuilderUserSettings.instance;
+                AabBuildRequest request = settings.ToRequest();
                 string[] args = Environment.GetCommandLineArgs();
+
+                string format = Argument(args, "-abFormat");
+                if (format != null)
+                    request.Format = (AndroidPackageFormat)Enum.Parse(typeof(AndroidPackageFormat), format, true);
 
                 string kind = Argument(args, "-abKind");
                 if (kind != null)
@@ -38,7 +44,7 @@ namespace Game.AutoBuilder
                     request.BumpPart = (VersionPart)Enum.Parse(typeof(VersionPart), bump, true);
                 }
 
-                request.OutputDirectory = Argument(args, "-abOutput") ?? request.OutputDirectory;
+                request.OutputDirectory = Argument(args, "-abOutput") ?? settings.OutputDirectoryFor(request.Format);
                 request.KeystorePass = Environment.GetEnvironmentVariable("AUTOBUILDER_KEYSTORE_PASS") ?? request.KeystorePass;
                 request.KeyaliasPass = Environment.GetEnvironmentVariable("AUTOBUILDER_KEYALIAS_PASS") ?? request.KeyaliasPass;
                 request.BuildAndRun = false;

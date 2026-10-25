@@ -16,12 +16,14 @@ namespace Game.AutoBuilder
     {
         [SerializeField] private string _keystorePass = string.Empty;
         [SerializeField] private string _keyaliasPass = string.Empty;
+        [SerializeField] private AndroidPackageFormat _format = AndroidPackageFormat.Aab;
         [SerializeField] private AabBuildKind _kind = AabBuildKind.Release;
         [SerializeField] private VersionPart _bumpPart = VersionPart.Patch;
         [SerializeField] private bool _bumpAfterSuccess = true;
         [SerializeField] private bool _buildAndRun;
         [SerializeField] private bool _includeSymbols = true;
-        [SerializeField] private string _outputDirectory = AutoBuilderPaths.DefaultOutputDirectory;
+        [SerializeField] private string _outputDirectory = AutoBuilderPaths.DefaultAabOutputDirectory;
+        [SerializeField] private string _apkOutputDirectory = AutoBuilderPaths.DefaultApkOutputDirectory;
         [SerializeField] private string _releaseNotes = string.Empty;
 
         public string KeystorePass
@@ -34,6 +36,12 @@ namespace Game.AutoBuilder
         {
             get => _keyaliasPass;
             set => _keyaliasPass = value ?? string.Empty;
+        }
+
+        public AndroidPackageFormat Format
+        {
+            get => _format;
+            set => _format = value;
         }
 
         public AabBuildKind Kind
@@ -66,10 +74,23 @@ namespace Game.AutoBuilder
             set => _includeSymbols = value;
         }
 
+        /// <summary>The output folder of the chosen format: AABs and APKs each keep their own.</summary>
         public string OutputDirectory
         {
-            get => string.IsNullOrWhiteSpace(_outputDirectory) ? AutoBuilderPaths.DefaultOutputDirectory : _outputDirectory;
-            set => _outputDirectory = value ?? string.Empty;
+            get => OutputDirectoryFor(_format);
+            set
+            {
+                if (_format == AndroidPackageFormat.Apk)
+                    _apkOutputDirectory = value ?? string.Empty;
+                else
+                    _outputDirectory = value ?? string.Empty;
+            }
+        }
+
+        public string OutputDirectoryFor(AndroidPackageFormat format)
+        {
+            string directory = format == AndroidPackageFormat.Apk ? _apkOutputDirectory : _outputDirectory;
+            return string.IsNullOrWhiteSpace(directory) ? AutoBuilderPaths.DefaultOutputDirectory(format) : directory;
         }
 
         public string ReleaseNotes
@@ -80,6 +101,7 @@ namespace Game.AutoBuilder
 
         public AabBuildRequest ToRequest() => new AabBuildRequest
         {
+            Format = _format,
             Kind = _kind,
             BumpAfterSuccess = _bumpAfterSuccess,
             BumpPart = _bumpPart,

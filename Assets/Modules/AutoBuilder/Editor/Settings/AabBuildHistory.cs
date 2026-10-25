@@ -10,6 +10,7 @@ namespace Game.AutoBuilder
     {
         public bool Succeeded;
         public string Error = string.Empty;
+        public AndroidPackageFormat Format;
         public AabBuildKind Kind;
         public string Version = string.Empty;
         public int VersionCode;
@@ -50,12 +51,12 @@ namespace Game.AutoBuilder
             Save(true);
         }
 
-        /// <summary>The newest successful build, or null.</summary>
-        public AabBuildRecord LastSucceeded()
+        /// <summary>The newest successful build of that format, or null.</summary>
+        public AabBuildRecord LastSucceeded(AndroidPackageFormat format)
         {
             foreach (AabBuildRecord record in _records)
             {
-                if (record.Succeeded)
+                if (record.Succeeded && record.Format == format)
                     return record;
             }
 
