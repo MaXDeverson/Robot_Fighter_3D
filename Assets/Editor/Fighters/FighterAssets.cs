@@ -37,7 +37,8 @@ public static class FighterAssets
     {
         string n = root.name; if (n.StartsWith("Tail")) return new ClothTails.Tail { Root = root, Stiffness = 90, Weight = 0.45f, Wind = 1.2f, Limit = 42 };
         if (n.StartsWith("Bow")) return new ClothTails.Tail { Root = root, Stiffness = 160, Weight = 0.3f, Wind = 1.5f, Limit = 40 }; if (n.StartsWith("Sash")) return new ClothTails.Tail { Root = root, Stiffness = 55, Weight = 0.7f, Wind = 2.2f, Limit = 48 };
-        return new ClothTails.Tail { Root = root, Stiffness = 45, Weight = 0.5f, Wind = 3.2f, Limit = 58 };
+        // a headband: with wider bends its ribbons went through the neck and lay across the face in every jump
+        return new ClothTails.Tail { Root = root, Stiffness = 45, Weight = 0.5f, Wind = 3.2f, Limit = n.StartsWith("Ribbon") ? 32 : 58 };
     }
 
     /// <summary>A new picture starts with the import settings of a finished fighter, so that it is compressed only once.</summary>

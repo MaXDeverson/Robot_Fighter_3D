@@ -90,6 +90,8 @@ public sealed class FighterCanvas
     public Geo Out; public Color32[] Colour, Mask, Normal; public float Scale; public string Report;
     /// <summary>Own limit for the neon rim at a point of the figure (1 = as usual, 0 = none).</summary>
     public Func<Geo.Vert, float> Open;
+    /// <summary>Own shade of a point in the zones of VertexShade (1 = none, 0 = black).</summary>
+    public Func<Geo.Vert, float> Dim;
 
     /// <summary>Pixels per source pixel (base models) or pixels per metre (own parts), by zone.</summary>
     public Func<int, bool, float> Density = (zone, own) => own ? 760 : zone == Z.Head || zone == Z.Ear || zone == Z.Eye ? 1.35f : 1.12f;
@@ -180,7 +182,7 @@ public sealed class FighterCanvas
         });
         // soft shade of shared parts
         var soft = new bool[o2.V.Count]; for (int tri = 0; tri < Out.Tris; tri++) if (VertexShade(o2.Zone[tri] % 1000)) for (int k = 0; k < 3; k++) soft[o2.T[tri * 3 + k]] = true;
-        var tint = new Color[o2.V.Count]; Parallel.For(0, tint.Length, i => { Geo.Vert v = o2.V[i]; float s = shade.At(v.P, v.N, soft[i]), open = GeoTools.Step(0.30f, 0.72f, s) * (Open?.Invoke(v) ?? 1); tint[i] = soft[i] ? new Color(s, s, s, open) : new Color(1, 1, 1, open); });
+        var tint = new Color[o2.V.Count]; Parallel.For(0, tint.Length, i => { Geo.Vert v = o2.V[i]; float s = shade.At(v.P, v.N, soft[i]), open = GeoTools.Step(0.30f, 0.72f, s) * (Open?.Invoke(v) ?? 1); if (soft[i] && Dim != null) s *= Dim(v); tint[i] = soft[i] ? new Color(s, s, s, open) : new Color(1, 1, 1, open); });
         for (int i = 0; i < tint.Length; i++) { Geo.Vert v = o2.V[i]; v.Tint = tint[i]; o2.V[i] = v; }
         double t3 = UnityEditor.EditorApplication.timeSinceStartup;
         Spread(Colour, on); Spread(Mask, on); Spread(Normal, on);

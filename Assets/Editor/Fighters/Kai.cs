@@ -5,6 +5,8 @@ using UnityEngine;
 public sealed class Kai : Fighter
 {
     public static readonly Color Blue = Brush.Hex("1b3fd8"), Navy = Brush.Hex("212a5c"), White = Brush.Hex("d9dcea"), Neon = Brush.Hex("3aa0ff");
+    /// <summary>Hair: 0 = combed back, 1..5 = the cuts after the key art (Mane.Cut). The game has 5, the big locks.</summary>
+    public int Cut = 5;
 
     protected override void Make()
     {
@@ -20,7 +22,8 @@ public sealed class Kai : Fighter
         Geo rags = Gear.Rags(vest, v => Mathf.Abs(v.P.x) > 0.17f && v.P.y > 1.22f, 0.034f, Z.Tatter, 3, v => new Vector3(Mathf.Sign(v.P.x), -0.35f, 0), 0.019f);
         Geo hood = Gear.HoodDown(under), sash = Gear.Sash(Body, waist, 1.068f, 0.074f, -128, 0.44f), cords = Gear.Cords(under, 0.098f, 1.485f, 0.17f); GeoTools.Sink(legs, sash, 0.004f, 0.03f, v => v.P.y > 0.98f);
 
-        Geo cap = global::Hair.Cap(head, global::Hair.Hairline, 0.0050f), hair = cap.Copy().Add(new Hair(head, Body.On("Head"), 5).Swept().G), band = Gear.Headband(Body, head.Copy().Add(cap), 1.777f, -9, 0.034f, 1.752f);
+        Geo cap = global::Hair.Cap(head, global::Hair.Hairline, 0.0050f), hair = Cut == 0 ? cap.Copy().Add(new Hair(head, Body.On("Head"), 5).Swept().G) : Mane.Cut(Cut, head, cap, Body.On("Head"));
+        Geo band = Cut == 0 ? Gear.Headband(Body, head.Copy().Add(cap), 1.777f, -9, 0.034f, 1.752f) : Gear.Headband(Body, head.Copy().Add(cap), 1.775f, -2, 0.036f, 1.768f); // in the key art the band lies level, close above the brows
         G.Add(torso).Add(head).Add(vest).Add(rags).Add(hood).Add(cords).Add(sash).Add(gloves).Add(legs).Add(hair).Add(band);
         Body.Size("Head", 1.10f).Limb("UpperArm", "Forearm", 0.95f);
 
@@ -32,6 +35,7 @@ public sealed class Kai : Fighter
         Paints[Z.Head] = global::Paints.Face(face); Paints[Z.Eye] = global::Paints.Eye(face); Paints[Z.Skin] = Paints[Z.Bracer] = global::Paints.Skin(tone);
         Paints[Z.Hair] = global::Hair.Colour(Brush.Hex("0b0910"), Brush.Hex("231c2b"), Brush.Hex("7a6f9e"), null, 0.8f); Paints[Z.HairCap] = global::Hair.Combed(new Vector3(0, 1.82f, -0.041f), Brush.Hex("0b0910"), Brush.Hex("231c2b"), Brush.Hex("7a6f9e"), 0.35f);
         Canvas.Open = v => { Vector3 d = new Vector3(Mathf.Abs(v.O.x) - 0.078f, v.O.y - 1.692f, v.O.z - 0.036f); return GeoTools.Step(0.030f, 0.046f, d.magnitude); }; // no neon in the hollow before the ear
+        if (Cut > 0) Mane.Dye(this);
         Brush.LoadStamp("shin"); Paints[Z.Vest] = Vest; Paints[Z.Tatter] = (in Texel t, ref Pixel p) => { p.A = Brush.Times(White, 0.72f + 0.26f * t.Q.x); p.Gloss = 0.12f; };
         Paints[Z.Hood] = global::Paints.Woven(White, new Vector3(13, 26, 13), 0.0030f, 0.14f, 2, 0.42f).Then((in Texel t, ref Pixel p) => { float lining = Brush.Step(0.20f, 0.17f, t.Q.y); p.A = Color.Lerp(p.A, Brush.Times(Blue, 0.8f), lining); }); Paints[Z.Trim] = global::Paints.Cloth(Blue, 1, 0.3f);
         Paints[Z.Headband] = global::Paints.Woven(Blue, new Vector3(24, 90, 24), 0.0012f, 0.30f); Paints[Z.Ribbon] = global::Paints.Woven(Blue, new Vector3(60, 60, 9), 0.0010f, 0.30f, 5, 0.6f);
