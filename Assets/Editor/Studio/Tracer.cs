@@ -265,6 +265,9 @@ namespace Studio
         private static float Noise(float2 p) { int2 i = (int2)floor(p); float2 f = p - i; f = f * f * (3 - 2 * f); return lerp(lerp(Hash(i, 0), Hash(i + int2(1, 0), 0), f.x), lerp(Hash(i + int2(0, 1), 0), Hash(i + int2(1, 1), 0), f.x), f.y); }
         private static float Fbm(float2 p, int o) { float s = 0, a = 0.5f, n = 0; for (int i = 0; i < o; i++) { s += Noise(p) * a; n += a; p = p * 2.03f + float2(17.1f, 9.2f); a *= 0.5f; } return s / n; }
 
+        /// <summary>Colour of a painted surface without any light (linear); for things that are lit by the game.</summary>
+        public static float3 Flat(in Surface m, float2 uv) { var q = new Look { C = m.A }; default(Trace).Colour(m, uv, 0, ref q); return q.C; }
+
         // place inside a brick: xy = distance to the joint, zw = number of the brick
         private static float4 Course(float2 uv, float2 size) { float row = floor(uv.y / size.y); float x = uv.x / size.x + (((int)row & 1) == 0 ? 0f : 0.5f); float col = floor(x); float2 f = float2(x - col, uv.y / size.y - row); return float4(min(f, 1 - f) * size, col, row); }
 
