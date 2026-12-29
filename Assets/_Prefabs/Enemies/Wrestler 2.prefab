@@ -26,13 +26,13 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6681834263887152333}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 6679543229480876089}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &6686484987926723589
 MeshFilter:
@@ -59,6 +59,11 @@ MeshRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -80,9 +85,11 @@ MeshRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!114 &6713140874870362161
 MonoBehaviour:
@@ -131,6 +138,7 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6683298484993436245}
+  serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -4.57, y: 0, z: -0.48000002}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -140,7 +148,6 @@ Transform:
   - {fileID: 154449675504730175}
   - {fileID: 649734805446544190}
   m_Father: {fileID: 0}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!136 &6728358636368905713
 CapsuleCollider:
@@ -172,10 +179,10 @@ Rigidbody:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6683298484993436245}
-  serializedVersion: 4
+  serializedVersion: 5
   m_Mass: 3
-  m_Drag: 0
-  m_AngularDrag: 0
+  m_LinearDamping: 0
+  m_AngularDamping: 0
   m_CenterOfMass: {x: 0, y: 0, z: 0}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
   m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
@@ -207,7 +214,7 @@ MonoBehaviour:
   MaxHp: 25
   CurrentHp: 25
   invulnerable: 0
-  HUDPortrait: {fileID: 21300000, guid: c5383a00493b9c347b9e3f72c699660b, type: 3}
+  HUDPortrait: {fileID: 21300000, guid: 89ad4c1803c333b45a89c59298a584a0, type: 3}
   PlayerName: Fathug
 --- !u!114 &6711609346345607003
 MonoBehaviour:
@@ -354,13 +361,13 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7075229669519037169}
+  serializedVersion: 2
   m_LocalRotation: {x: -0.43780327, y: 0.46310097, z: 0.7036132, w: -0.31431532}
   m_LocalPosition: {x: -0.092, y: 0.065, z: -0.03}
   m_LocalScale: {x: 0.7852372, y: 0.78523743, z: 0.78523606}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 154449675504730125}
-  m_RootOrder: 4
   m_LocalEulerAnglesHint: {x: -25.754002, y: -115.43301, z: -121.49701}
 --- !u!1001 &154449675504868045
 PrefabInstance:

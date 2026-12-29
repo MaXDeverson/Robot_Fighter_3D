@@ -29,6 +29,7 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1139771854901368504}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 9.99, y: 0, z: -0.93}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -37,7 +38,6 @@ Transform:
   - {fileID: 1142784619471693492}
   - {fileID: 4242051403750492303}
   m_Father: {fileID: 0}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!54 &1086969921146816462
 Rigidbody:
@@ -46,10 +46,10 @@ Rigidbody:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1139771854901368504}
-  serializedVersion: 4
+  serializedVersion: 5
   m_Mass: 3
-  m_Drag: 0
-  m_AngularDrag: 0
+  m_LinearDamping: 0
+  m_AngularDamping: 0
   m_CenterOfMass: {x: 0, y: 0, z: 0}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
   m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
@@ -117,7 +117,7 @@ MonoBehaviour:
   MaxHp: 30
   CurrentHp: 30
   invulnerable: 0
-  HUDPortrait: {fileID: 21300000, guid: 48222b97327d3774e82229a9c605d26c, type: 3}
+  HUDPortrait: {fileID: 21300000, guid: 4810bb99f62dff04894e8c57bbf96b67, type: 3}
   PlayerName: VAMPIRE HUNTER
 --- !u!114 &1027294586157950284
 MonoBehaviour:
@@ -491,13 +491,13 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1139809491052653388}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1142232896417992088}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &1126433704208538990
 MeshFilter:
@@ -524,6 +524,11 @@ MeshRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -545,9 +550,11 @@ MeshRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!114 &1027640943387453638
 MonoBehaviour:
@@ -578,7 +585,7 @@ PrefabInstance:
     m_TransformParent: {fileID: 1142232896417992088}
     m_Modifications:
     - target: {fileID: 37458926211354235, guid: b97b0e92e68cc0648b414a599479ffd9, type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 3590ab2ea3c624e4783db37bc0045b97, type: 2}
     - target: {fileID: 475537934607908750, guid: b97b0e92e68cc0648b414a599479ffd9, type: 3}
@@ -586,7 +593,7 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 581023091552944622, guid: b97b0e92e68cc0648b414a599479ffd9, type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 3590ab2ea3c624e4783db37bc0045b97, type: 2}
     - target: {fileID: 2249449568500260988, guid: b97b0e92e68cc0648b414a599479ffd9, type: 3}
@@ -674,7 +681,7 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5403354615043992285, guid: b97b0e92e68cc0648b414a599479ffd9, type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 3590ab2ea3c624e4783db37bc0045b97, type: 2}
     - target: {fileID: 5644844738626854170, guid: b97b0e92e68cc0648b414a599479ffd9, type: 3}
@@ -682,7 +689,7 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5848722556371604245, guid: b97b0e92e68cc0648b414a599479ffd9, type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 3590ab2ea3c624e4783db37bc0045b97, type: 2}
     - target: {fileID: 6051459496559593862, guid: b97b0e92e68cc0648b414a599479ffd9, type: 3}
@@ -702,7 +709,7 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8384887710228712879, guid: b97b0e92e68cc0648b414a599479ffd9, type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 3590ab2ea3c624e4783db37bc0045b97, type: 2}
     m_RemovedComponents: []

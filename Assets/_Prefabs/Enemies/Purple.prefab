@@ -26,13 +26,13 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4069561184104109914}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3172352681363983789}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3866135184435346525
 MeshFilter:
@@ -59,6 +59,11 @@ MeshRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -80,9 +85,11 @@ MeshRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!114 &5083952289428257406
 MonoBehaviour:
@@ -131,6 +138,7 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7426994289264936538}
+  serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 5.07, y: 0, z: -2.2817783}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -140,7 +148,6 @@ Transform:
   - {fileID: 6338701505198652275}
   - {fileID: 7968168633548759234}
   m_Father: {fileID: 0}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!136 &1524811191366270012
 CapsuleCollider:
@@ -172,10 +179,10 @@ Rigidbody:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7426994289264936538}
-  serializedVersion: 4
+  serializedVersion: 5
   m_Mass: 3
-  m_Drag: 0
-  m_AngularDrag: 0
+  m_LinearDamping: 0
+  m_AngularDamping: 0
   m_CenterOfMass: {x: 0, y: 0, z: 0}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
   m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
@@ -207,7 +214,7 @@ MonoBehaviour:
   MaxHp: 40
   CurrentHp: 40
   invulnerable: 0
-  HUDPortrait: {fileID: 21300000, guid: adc0ca8242763ca4b976f3bb5b42b06f, type: 3}
+  HUDPortrait: {fileID: 21300000, guid: a08ebbfa06fc19142ad714b4e9d85509, type: 3}
   PlayerName: Hachumachi Hatama
 --- !u!114 &1551395307120125874
 MonoBehaviour:
@@ -340,23 +347,23 @@ PrefabInstance:
     m_TransformParent: {fileID: 3172352681363983789}
     m_Modifications:
     - target: {fileID: 321932200935935680, guid: e11b7d6645ced0b4fb70b9b015fcc1d4, type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 08e847c3d9f46c54183983976cbca89b, type: 2}
     - target: {fileID: 2279384259363469064, guid: e11b7d6645ced0b4fb70b9b015fcc1d4, type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 08e847c3d9f46c54183983976cbca89b, type: 2}
     - target: {fileID: 5087691716319897075, guid: e11b7d6645ced0b4fb70b9b015fcc1d4, type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 08e847c3d9f46c54183983976cbca89b, type: 2}
     - target: {fileID: 5498406944389669435, guid: e11b7d6645ced0b4fb70b9b015fcc1d4, type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 08e847c3d9f46c54183983976cbca89b, type: 2}
     - target: {fileID: 5624500555236715110, guid: e11b7d6645ced0b4fb70b9b015fcc1d4, type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 08e847c3d9f46c54183983976cbca89b, type: 2}
     - target: {fileID: 8608439370983034532, guid: e11b7d6645ced0b4fb70b9b015fcc1d4, type: 3}
