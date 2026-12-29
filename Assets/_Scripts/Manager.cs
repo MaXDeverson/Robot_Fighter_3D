@@ -71,7 +71,8 @@ public class Manager : MonoBehaviour
             levels[General.CurrentLevel].SetActive(true);
             levels[General.CurrentLevel].transform.GetChild(0).GetComponent<EnemyWaveSystem>().Init();
         }
-        barish.SetActive(General.CurrentLevel % 2 != 0);
+        StageLook look = FindFirstObjectByType<StageLook>(); // it does not rain under a roof
+        barish.SetActive(look != null && look.Rain);
         health = totalHealth = healthArray[General.CurrentLevel];
         score = scoreArray[General.CurrentLevel];
         objText.text = objTextArray[General.CurrentLevel];

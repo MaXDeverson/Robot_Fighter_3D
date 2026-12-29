@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// Dresses the interface of the scenes in the neon style: replaces the sprites, lays the fight HUD out anew and adds its new parts.
+/// Dresses the interface of the scenes in the cyberpunk style (graphite plates, one yellow accent, cold blue for details, red for damage only): replaces the sprites, lays the fight HUD out anew and adds its new parts.
 /// Can be run again: what it has added is named "Neon …" and is reused. Buttons keep their components and events.
 /// </summary>
 public static class NeonInterfaceBuilder
@@ -15,11 +15,16 @@ public static class NeonInterfaceBuilder
     private const string Scenes = "Assets/_Scenes/";
     private static readonly Vector2 TopLeft = new Vector2(0, 1), Mid = new Vector2(0.5f, 0.5f);
 
+    // the palette; the sprites are painted with the same colours in Tools/UiArt/art.js
+    private static readonly Color Ink = Hex("0A0D12"), Dark = Hex("10141A"), White = Hex("EDF1F5"), Trace = Hex("66778A"), Sun = Hex("F2CB2E"), Red = Hex("E0474C");
+    // plates of a light colour: words on them are dark
+    private static readonly HashSet<string> LightPlates = new HashSet<string> { "button_main", "button_buy", "header", "hud_tag" };
+
     // pictures of the levels in the menu, in the order of NeonStageBuilder
     private static readonly string[] LevelPictures =
     {
-        "alley", "bay", "metro", "alley", "bay", "metro2", "dusk", "baynight", "alley", "metro",
-        "baynight", "dusk", "bay", "metro2", "alley", "baynight", "metro", "dusk", "bay", "alley",
+        "town", "harbor", "club", "town", "harbor", "metro", "roofs", "harbornight", "town", "club",
+        "harbornight", "roofs", "harbor", "metro", "town", "harbornight", "club", "roofs", "harbor", "town",
     };
 
     // whole pictures: the old sprite and the new one
@@ -102,12 +107,12 @@ public static class NeonInterfaceBuilder
         Image tag = Child<Image>(bar, "Neon Tag");
         Plate(tag, "hud_tag", 44);
         Place(tag.rectTransform, TopLeft, TopLeft, new Vector2(-22, -146), new Vector2(112, 46));
-        Label(tag.transform, "Neon Label", font, "1P", 36, Color.white, TextAnchor.MiddleCenter);
+        Label(tag.transform, "Neon Label", font, "1P", 36, Dark, TextAnchor.MiddleCenter);
 
-        Style(old.nameField, 42, Color.white, TextAnchor.MiddleLeft);
+        Style(old.nameField, 42, White, TextAnchor.MiddleLeft);
         Place(old.nameField.rectTransform, TopLeft, TopLeft, new Vector2(218, 16), new Vector2(330, 48));
         var cash = bar.Find("Text_PlayerCash").GetComponent<Text>();
-        Style(cash, 42, new Color(1f, 0.86f, 0.3f), TextAnchor.MiddleRight);
+        Style(cash, 42, Sun, TextAnchor.MiddleRight);
         Place(cash.rectTransform, TopLeft, TopLeft, new Vector2(520, 16), new Vector2(264, 48));
 
         // health
@@ -130,20 +135,24 @@ public static class NeonInterfaceBuilder
         var fill = slider.fillRect.GetComponent<Image>();
         Plate(fill, "hud_bar_fill", 38);
         slider.fillRect.offsetMin = slider.fillRect.offsetMax = Vector2.zero;
-        Text health = Label(slider.transform, "Neon Health", font, "100 / 100", 38, Color.white, TextAnchor.MiddleCenter);
+        var ticks = Child<Image>(slider.transform, "Neon Ticks");
+        Picture(ticks, "hud_bar_ticks");
+        ticks.preserveAspect = false;
+        Stretch(ticks.rectTransform, 10, 9, 10, 9);
+        Text health = Label(slider.transform, "Neon Health", font, "100 / 100", 38, White, TextAnchor.MiddleCenter);
 
         // progress of the level
         Image panel = Child<Image>(bar, "Neon Progress");
-        Plate(panel, "hud_panel", 88);
-        Place(panel.rectTransform, TopLeft, TopLeft, new Vector2(178, -96), new Vector2(424, 88));
-        Text percent = Label(panel.transform, "Neon Percent", font, "0%", 48, Color.white, TextAnchor.MiddleLeft);
-        Stretch(percent.rectTransform, 58, 0, 200, 0);
+        Plate(panel, "hud_strip", 84);
+        Place(panel.rectTransform, TopLeft, TopLeft, new Vector2(200, -100), new Vector2(402, 84));
+        Text percent = Label(panel.transform, "Neon Percent", font, "0%", 48, White, TextAnchor.MiddleLeft);
+        Stretch(percent.rectTransform, 24, 0, 200, 0);
         var waves = new Image[4];
         for (int i = 0; i < waves.Length; i++)
         {
             waves[i] = Child<Image>(panel.transform, "Neon Wave " + (i + 1));
             Picture(waves[i], "hud_pip_off");
-            Place(waves[i].rectTransform, new Vector2(0, 0.5f), Mid, new Vector2(196 + i * 52, 0), new Vector2(60, 60));
+            Place(waves[i].rectTransform, new Vector2(0, 0.5f), Mid, new Vector2(172 + i * 54, 0), new Vector2(56, 56));
         }
 
         var hud = bar.GetComponent<PlayerHud>();
@@ -175,9 +184,9 @@ public static class NeonInterfaceBuilder
             var fill = Child<Image>(bar, name);
             Plate(fill, "enemy_bar_fill", 18);
             Place(fill.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(5, 0), new Vector2(158, 18));
-            fill.color = name == "Lag" ? Color.white : new Color(1f, 0.85f, 0.12f);
+            fill.color = name == "Lag" ? White : Red;
         }
-        Text title = Label(bar, "Name", font, "ENEMY", 24, Color.white, TextAnchor.LowerCenter);
+        Text title = Label(bar, "Name", font, "ENEMY", 24, White, TextAnchor.LowerCenter);
         Place(title.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 0), new Vector2(0, 1), new Vector2(260, 30));
         bar.gameObject.SetActive(false);
 
@@ -186,6 +195,8 @@ public static class NeonInterfaceBuilder
         var so = new SerializedObject(bars);
         so.FindProperty("_template").objectReferenceValue = bar;
         so.FindProperty("_heightOverHead").floatValue = 0f;
+        so.FindProperty("_high").colorValue = Red;
+        so.FindProperty("_low").colorValue = Hex("FF7A3D");
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 
@@ -233,35 +244,64 @@ public static class NeonInterfaceBuilder
     private static void Panels(Transform canvas)
     {
         // OBJECTIVE, CHOOSE WEAPON, GAME PAUSED: the title sits on the upper edge of the panel
-        Title(canvas.Find("LevelObjective/Bg/Panel/Image"), 560, 0);
+        Title(canvas.Find("LevelObjective/Bg/Panel/Image"), 460, 0);
+        Place((RectTransform)canvas.Find("LevelObjective/Bg/Panel/OK"), new Vector2(0.5f, 0), Mid, new Vector2(0, 92), new Vector2(280, 96));
         Transform weapons = canvas.Find("Level Weapon Choise/Bg/Panel");
-        Title(weapons.Find("Header"), 640, 10);
-        weapons.Find("Header").GetComponentInChildren<Text>(true).text = "CHOOSE WEAPON!";
+        Title(weapons.Find("Header"), 560, 0);
+        weapons.Find("Header").GetComponentInChildren<Text>(true).text = "CHOOSE WEAPON";
         foreach (Transform choice in weapons)
         {
             if (!choice.name.StartsWith("Choice")) continue;
-            Plate(choice.GetComponent<Image>(), "card", 200);
+            Plate(choice.GetComponent<Image>(), "card", 240);
             choice.Find("Image Back").GetComponent<Image>().enabled = false;
             var weapon = choice.Find("Text").GetComponent<Text>();
-            weapon.color = Color.white;
+            weapon.color = White;
             weapon.rectTransform.anchoredPosition = new Vector2(0, -106);
         }
         Plate(weapons.Find("OK").GetComponent<Image>(), "button_alt", 90);
 
+        Vector2 wide = new Vector2(402, 150);
         Transform paused = canvas.Find("LevelPauseScrn/Bg/Panel");
         var plate = Child<Image>(paused, "Neon Header");
-        Plate(plate, "header", 100);
-        Place(plate.rectTransform, new Vector2(0.5f, 1), Mid, Vector2.zero, new Vector2(600, 100));
+        Plate(plate, "header", 96);
+        Place(plate.rectTransform, new Vector2(0.5f, 1), Mid, Vector2.zero, new Vector2(460, 96));
         plate.transform.SetAsFirstSibling();
-        Place((RectTransform)paused.Find("Image"), new Vector2(0.5f, 1), Mid, new Vector2(0, -2), new Vector2(420, 74));
+        var title = paused.Find("Image").GetComponent<Text>();
+        Place(title.rectTransform, new Vector2(0.5f, 1), Mid, new Vector2(0, -2), new Vector2(320, 66));
+        Flat(title, Dark);
+        Place((RectTransform)paused.Find("Resume"), Mid, Mid, new Vector2(0, 142), wide);
+        Place((RectTransform)paused.Find("Restart"), Mid, Mid, new Vector2(0, -10), wide);
+        Place((RectTransform)paused.Find("Home"), Mid, Mid, new Vector2(0, -162), wide);
 
-        Place((RectTransform)canvas.Find("LevelFailScrn/Bg/Panel/Image"), new Vector2(0.5f, 1), Mid, new Vector2(0, -20), new Vector2(810, 180));
-        Place((RectTransform)canvas.Find("LevelCompleteScrn/Bg/Panel/Image"), new Vector2(0.5f, 1), Mid, new Vector2(0, -12), new Vector2(935, 170));
-        Plate(canvas.Find("LevelCompleteScrn/Bg/Panel/2x Money").GetComponent<Image>(), "button_buy", 121);
-        canvas.Find("LevelCompleteScrn/Bg/Panel/2x Money/2X").GetComponent<Text>().color = Color.white;
-        canvas.Find("LevelCompleteScrn/Bg/Panel/Score").GetComponent<Text>().color = new Color(1f, 0.86f, 0.3f);
-        paused.Find("Image").GetComponent<Text>().color = Color.white;
-        Backdrop(canvas.Find("Loading/Bg"), "key_menu");
+        Transform failed = canvas.Find("LevelFailScrn/Bg/Panel");
+        Place((RectTransform)failed, Mid, Mid, new Vector2(0, -12), new Vector2(1093, 565));
+        Place((RectTransform)failed.Find("Image"), new Vector2(0.5f, 1), Mid, new Vector2(0, -160), new Vector2(765, 170));
+        Picture(failed.Find("Restart").GetComponent<Image>(), "mb_retry");
+        Place((RectTransform)failed.Find("Restart"), Mid, Mid, new Vector2(216, -130), wide);
+        Place((RectTransform)failed.Find("Levels"), Mid, Mid, new Vector2(216, -130), wide);
+        Place((RectTransform)failed.Find("Home"), Mid, Mid, new Vector2(-216, -130), wide);
+
+        Transform complete = canvas.Find("LevelCompleteScrn/Bg/Panel");
+        Place((RectTransform)complete.Find("Image"), new Vector2(0.5f, 1), Mid, new Vector2(0, -120), new Vector2(935, 170));
+        Place((RectTransform)complete.Find("Next"), Mid, Mid, new Vector2(216, -164), wide);
+        Place((RectTransform)complete.Find("Home"), Mid, Mid, new Vector2(-216, -164), wide);
+        var score = complete.Find("Score").GetComponent<Text>();
+        score.color = Sun;
+        score.alignment = TextAnchor.MiddleLeft;
+        Place(score.rectTransform, Mid, new Vector2(0, 0.5f), new Vector2(-396, 0), new Vector2(520, 74));
+        var twice = complete.Find("2x Money").GetComponent<Image>();
+        Plate(twice, "button_buy", 100);
+        Place(twice.rectTransform, Mid, Mid, new Vector2(290, 0), new Vector2(236, 100));
+        Place((RectTransform)twice.transform.Find("2X"), Mid, Mid, new Vector2(-44, 0), new Vector2(120, 80));
+        var ad = (RectTransform)twice.transform.Find("Ad");
+        ad.localScale = Vector3.one;
+        Place(ad, Mid, Mid, new Vector2(54, 0), new Vector2(96, 58));
+
+        Transform dialog = canvas.Find("Dialog Window/Panel");
+        Place((RectTransform)dialog, Mid, Mid, new Vector2(0, -30), new Vector2(546, 341));
+        Place((RectTransform)dialog.Find("OK"), new Vector2(0.5f, 0), Mid, new Vector2(0, 62), new Vector2(180, 64));
+        Backdrop(canvas.Find("Loading/Bg"), "key_loading");
+        Finish(canvas);
     }
 
     private static void Title(Transform header, float width, float y)
@@ -269,9 +309,30 @@ public static class NeonInterfaceBuilder
         header.localScale = Vector3.one;
         Plate(header.GetComponent<Image>(), "header", 96);
         Place((RectTransform)header, new Vector2(0.5f, 1), Mid, new Vector2(0, y), new Vector2(width, 96));
-        var text = header.GetComponentInChildren<Text>(true);
-        text.color = Color.white;
-        Stretch(text.rectTransform, 70, 14, 70, 12);
+        Stretch(header.GetComponentInChildren<Text>(true).rectTransform, 70, 14, 70, 14);
+    }
+
+    /// <summary>Common to all screens: dark words on light plates, no coloured halos, no gloss running over the buttons.</summary>
+    private static void Finish(Transform canvas)
+    {
+        foreach (Text text in canvas.GetComponentsInChildren<Text>(true))
+        {
+            text.fontStyle = FontStyle.Normal; // the font has one weight, a thickened one looks smeared
+            var plate = text.transform.parent.GetComponent<Image>();
+            if (plate != null && plate.enabled && plate.sprite != null && LightPlates.Contains(plate.sprite.name)) Flat(text, Dark);
+            foreach (Shadow shadow in text.GetComponents<Shadow>()) shadow.effectColor = new Color(Ink.r, Ink.g, Ink.b, 0.85f);
+        }
+        foreach (_2dxFX_Shiny_Reflect gloss in canvas.GetComponentsInChildren<_2dxFX_Shiny_Reflect>(true))
+        {
+            gloss.enabled = false;
+            gloss.GetComponent<Image>().material = null;
+        }
+    }
+
+    private static void Flat(Text text, Color color)
+    {
+        text.color = color;
+        foreach (Shadow shadow in text.GetComponents<Shadow>()) shadow.enabled = false;
     }
 
     // ------------------------------------------------------------------------------------------------ menu
@@ -280,47 +341,181 @@ public static class NeonInterfaceBuilder
     {
         Scene scene = EditorSceneManager.OpenScene(Scenes + "Menu.unity");
         Transform canvas = All<EnableRespectivePanel>(scene).First().transform;
+        Fit(canvas);
         foreach (Transform screen in canvas) Dress(screen, 1.7f);
 
-        foreach (string name in new[] { "MainMenu", "LoadingPanel" }) Backdrop(canvas.Find(name), "key_menu");
+        Backdrop(canvas.Find("MainMenu"), "key_menu");
+        Backdrop(canvas.Find("LoadingPanel"), "key_loading");
         Backdrop(canvas.Find("MissionsPanel"), "bg_map");
         Backdrop(canvas.Find("SelectionPanel"), "bg_garage");
 
-        // coins: the plate with a gold number
-        var coins = canvas.Find("Coins/CoinsText").GetComponent<Text>();
-        coins.color = new Color(1f, 0.86f, 0.3f);
-        canvas.Find("Coins/Back").GetComponent<Image>().enabled = false;
-
-        // garage
-        Transform list = canvas.Find("SelectionPanel/panle");
-        var faces = new Dictionary<string, string> { { "CHAR1", "face_1" }, { "CHAR1 (1)", "face_2" }, { "CHAR1 (2)", "face_3" }, { "CHAR1 (3)", "face_4" } };
-        foreach (var face in faces)
-        {
-            Transform button = list.Find(face.Key);
-            Picture(button.GetComponent<Image>(), face.Value);
-            Transform frame = button.GetChild(0);
-            Picture(frame.GetComponent<Image>(), "frame_select");
-            Place((RectTransform)frame, Mid, Mid, Vector2.zero, new Vector2(158, 158));
-        }
-        Transform price = canvas.Find("SelectionPanel/Unlock/Image (1)");
-        price.Find("Back").GetComponent<Image>().enabled = false;
-
-        Levels(canvas.Find("MissionsPanel/Scroll View/Viewport/Content"), coins.font);
-        list.Find("Text").GetComponent<Text>().color = Color.white;
-        foreach (Text title in canvas.Find("MainMenu/Settings").GetComponentsInChildren<Text>(true))
-            if (title.text == "SETTINGS") title.color = Color.white;
-
-        // the fighters of the garage wear what they wear in the fight
-        foreach (GameObject fighter in canvas.GetComponentInChildren<Garrage>(true).characters) NeonCharacterSetup.CopyGear(fighter);
-        foreach (Text cost in canvas.Find("InAppOffer/Panel").GetComponentsInChildren<Text>(true)) cost.color = Color.white;
-        price.GetComponentInChildren<Text>(true).color = new Color(1f, 0.86f, 0.3f);
+        Coins(canvas.Find("Coins"));
+        Font font = canvas.Find("Coins/CoinsText").GetComponent<Text>().font;
+        MainScreen(canvas.Find("MainMenu"));
+        Garage(canvas.Find("SelectionPanel"), font);
+        Heading(canvas.Find("MissionsPanel"), font, "SELECT LEVEL");
+        Levels(canvas.Find("MissionsPanel/Scroll View"), font);
+        Heading(canvas.Find("InAppOffer"), font, "SHOP");
+        Shop(canvas.Find("InAppOffer/Panel"));
+        Settings(canvas.Find("MainMenu/Settings"), font);
+        Finish(canvas);
         Persist(canvas);
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
     }
 
-    private static void Levels(Transform content, Font font)
+    /// <summary>1280 x 720 always fits: long phones get more width, tablets more height.</summary>
+    private static void Fit(Transform canvas)
     {
+        var scaler = canvas.GetComponent<CanvasScaler>();
+        scaler.referenceResolution = new Vector2(1280, 720);
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+    }
+
+    private static void Heading(Transform screen, Font font, string words)
+    {
+        Text title = Label(screen, "Neon Title", font, words, 50, White, TextAnchor.MiddleLeft);
+        Place(title.rectTransform, TopLeft, TopLeft, new Vector2(162, -20), new Vector2(500, 70));
+        title.transform.SetSiblingIndex(screen.Find("header (1)").GetSiblingIndex() + 1);
+    }
+
+    private static void Coins(Transform coins)
+    {
+        Plate(coins.GetComponent<Image>(), "hud_panel", 70);
+        Place((RectTransform)coins, Vector2.one, Vector2.one, new Vector2(-20, -20), new Vector2(240, 70));
+        Cash(coins.Find("Back"), 18);
+        var number = coins.Find("CoinsText").GetComponent<Text>();
+        number.color = White;
+        number.alignment = TextAnchor.MiddleRight;
+        Stretch(number.rectTransform, 86, 10, 24, 8);
+    }
+
+    /// <summary>The banknote of the plates with money.</summary>
+    private static void Cash(Transform back, float left)
+    {
+        back.GetComponent<Image>().enabled = false;
+        back.localScale = Vector3.one;
+        Place((RectTransform)back, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(left, 0), new Vector2(58, 58));
+        var note = back.Find("Image (1)").GetComponent<Image>();
+        Picture(note, "icon_cash");
+        Stretch(note.rectTransform, 0, 0, 0, 0);
+    }
+
+    private static void MainScreen(Transform menu)
+    {
+        var footer = Child<Image>(menu, "Neon Footer");
+        Picture(footer, "header_bar");
+        footer.preserveAspect = false;
+        footer.transform.SetSiblingIndex(menu.Find("header").GetSiblingIndex());
+        footer.rectTransform.anchorMin = Vector2.zero;
+        footer.rectTransform.anchorMax = new Vector2(1, 0);
+        footer.rectTransform.pivot = Mid;
+        footer.rectTransform.sizeDelta = new Vector2(0, 180);
+        footer.rectTransform.anchoredPosition = new Vector2(0, 90);
+        footer.rectTransform.localScale = new Vector3(1, -1, 1);
+
+        // the one that disappears after the purchase is the last, so that it leaves no gap
+        string[] row = { "OptionBtn", "RateBtn", "MoreBtn", "Remove Ads" };
+        for (int i = 0; i < row.Length; i++) Place((RectTransform)menu.Find(row[i]), Vector2.zero, Vector2.zero, new Vector2(18 + i * 222, 17), new Vector2(218, 81.3f));
+        Place((RectTransform)menu.Find("Play"), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-16, 12), new Vector2(330, 123));
+    }
+
+    private static void Garage(Transform garage, Font font)
+    {
+        Heading(garage, font, "SELECT FIGHTER");
+        Transform list = garage.Find("panle");
+        Place((RectTransform)list, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(24, -46), new Vector2(404, 404));
+        list.Find("Image").GetComponent<Image>().enabled = false;
+        list.Find("Text").GetComponent<Text>().enabled = false;
+        string[] faces = { "CHAR1", "CHAR1 (1)", "CHAR1 (2)", "CHAR1 (3)" };
+        for (int i = 0; i < faces.Length; i++)
+        {
+            Transform button = list.Find(faces[i]);
+            Picture(button.GetComponent<Image>(), "face_" + (i + 1));
+            Place((RectTransform)button, Mid, Mid, new Vector2(i % 2 == 0 ? -91 : 91, i < 2 ? 91 : -91), new Vector2(172, 172));
+            Transform frame = button.GetChild(0);
+            Picture(frame.GetComponent<Image>(), "frame_select");
+            Place((RectTransform)frame, Mid, Mid, Vector2.zero, new Vector2(184, 184));
+        }
+
+        foreach (Transform specs in garage)
+        {
+            if (!specs.name.StartsWith("SpecsPanel")) continue;
+            Plate(specs.GetComponent<Image>(), "card", 220);
+            Place((RectTransform)specs, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-24, -10), new Vector2(252, 332));
+        }
+
+        Vector2 size = new Vector2(278, 103.7f);
+        foreach (string name in new[] { "Play", "Unlock" }) Place((RectTransform)garage.Find(name), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-20, 16), size);
+        var price = garage.Find("Unlock/Image (1)");
+        price.localScale = Vector3.one;
+        Plate(price.GetComponent<Image>(), "hud_panel", 70);
+        Place((RectTransform)price, new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(-6, 0), new Vector2(214, 70));
+        Cash(price.Find("Back"), 18);
+        var cost = price.Find("PriceText").GetComponent<Text>();
+        cost.transform.localScale = Vector3.one;
+        cost.color = White;
+        cost.alignment = TextAnchor.MiddleRight;
+        Stretch(cost.rectTransform, 86, 10, 24, 8);
+
+        Place((RectTransform)garage.Find("cashDialog/Panel"), Mid, Mid, new Vector2(0, -30), new Vector2(546, 341));
+        Place((RectTransform)garage.Find("cashDialog/Panel/OK"), new Vector2(0.5f, 0), Mid, new Vector2(0, 62), new Vector2(180, 64));
+    }
+
+    private static void Shop(Transform shop)
+    {
+        shop.GetComponent<Image>().enabled = false; // the cards are enough
+        ((RectTransform)shop).anchoredPosition = new Vector2(0, -52);
+        string[] cards = { "Start Purchase Ad", "Start Purchase Char", "Start Purchase Lev", "Start Purchase All" };
+        for (int i = 0; i < cards.Length; i++)
+        {
+            Transform card = shop.Find(cards[i]);
+            Place((RectTransform)card, Mid, Mid, new Vector2(-459 + i * 306, 0), new Vector2(296, 410));
+            var plate = card.Find("Image").GetComponent<Image>();
+            plate.transform.localScale = Vector3.one;
+            Plate(plate, "button_buy", 62);
+            Place(plate.rectTransform, Mid, Mid, new Vector2(0, -148), new Vector2(240, 62));
+            var price = card.Find("Text").GetComponent<Text>();
+            Place(price.rectTransform, Mid, Mid, new Vector2(0, -148), new Vector2(200, 46));
+            Flat(price, Dark);
+        }
+    }
+
+    private static void Settings(Transform settings, Font font)
+    {
+        foreach (Text title in settings.GetComponentsInChildren<Text>(true))
+        {
+            if (title.text == "SETTINGS") title.color = White;
+            else if (title.text == "DEVICE ID") title.color = Sun;
+            else if (title.text == "+" || title.text == "-") // keys of the volume
+            {
+                title.font = font;
+                title.color = White;
+                Plate(title.transform.parent.GetComponent<Image>(), "box", 64);
+                title.transform.localScale = Vector3.one;
+                Stretch(title.rectTransform, 4, 4, 4, 4);
+                title.alignment = TextAnchor.MiddleCenter;
+                var key = (RectTransform)title.transform.parent;
+                key.anchoredPosition = new Vector2(key.anchoredPosition.x, 0);
+            }
+        }
+        var box = settings.Find("IsAdminToggle/Background").GetComponent<Image>();
+        Plate(box, "box", 64);
+        box.transform.Find("Checkmark").GetComponent<Image>().color = Sun;
+    }
+
+    private static void Levels(Transform view, Font font)
+    {
+        const float step = 236, edge = 150;
+        var frame = (RectTransform)view;
+        frame.anchorMin = new Vector2(0, 0.5f);
+        frame.anchorMax = new Vector2(1, 0.5f);
+        frame.sizeDelta = new Vector2(0, 486);
+        frame.anchoredPosition = new Vector2(0, -50);
+        var content = (RectTransform)view.Find("Viewport/Content");
+        float width = edge * 2 + step * (LevelPictures.Length - 1);
+        Place(content, new Vector2(0, 0.5f), new Vector2(0, 0.5f), Vector2.zero, new Vector2(width, 440));
+
         var route = Child<RectTransform>(content, "Neon Route");
         Place(route, Mid, Mid, Vector2.zero, Vector2.zero);
         route.SetAsFirstSibling();
@@ -328,34 +523,44 @@ public static class NeonInterfaceBuilder
         for (int i = 0; i < LevelPictures.Length; i++)
         {
             var level = (RectTransform)content.Find("Level (" + (i + 1) + ")");
+            Vector2 here = new Vector2(edge + i * step - width / 2, i % 2 == 0 ? 104 : -104);
             Picture(level.GetComponent<Image>(), "level_" + LevelPictures[i]);
+            Place(level, Mid, Mid, here, new Vector2(200, 222));
             var locked = (RectTransform)level.Find("Lock");
             locked.localScale = Vector3.one;
             Stretch(locked, 0, 0, 0, 0);
-            Text number = Label(level, "Neon Number", font, (i + 1).ToString(), 34, Color.white, TextAnchor.MiddleCenter);
-            Place(number.rectTransform, new Vector2(0.5f, 0), Mid, new Vector2(0, 28), new Vector2(80, 40));
+            Text number = Label(level, "Neon Number", font, (i + 1).ToString("00"), 38, White, TextAnchor.MiddleCenter);
+            Place(number.rectTransform, new Vector2(0.5f, 0), Mid, new Vector2(0, 33), new Vector2(120, 44));
 
-            Vector2 here = level.anchoredPosition + new Vector2(0, 11); // the middle of the round picture
-            if (i > 0)
+            if (i > 0) // the cards hide the ends of the line
             {
                 Vector2 way = here - before;
                 var line = Child<Image>(route, "Line " + i);
                 line.sprite = null;
-                line.color = new Color(0.25f, 0.89f, 1f, 0.55f);
-                line.raycastTarget = false;
-                Place(line.rectTransform, Mid, Mid, (here + before) / 2, new Vector2(Mathf.Max(10, way.magnitude - 176), 5));
+                line.color = Trace;
+                Place(line.rectTransform, Mid, Mid, (here + before) / 2, new Vector2(way.magnitude, 5));
                 line.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg);
             }
             before = here;
         }
     }
 
+    /// <summary>Only the picture of the loading screen in the fight scene.</summary>
+    public static void FightLoading()
+    {
+        Scene scene = EditorSceneManager.OpenScene(Scenes + "GamePlay.unity");
+        Backdrop(All<UIJoystick>(scene).First().GetComponentInParent<Canvas>(true).rootCanvas.transform.Find("Loading/Bg"), "key_loading");
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+    }
+
     public static void Splash()
     {
         Scene scene = EditorSceneManager.OpenScene(Scenes + "Splash.unity");
         Transform panel = All<Canvas>(scene).Select(c => c.transform.Find("LoadingPanel")).First(t => t != null);
+        Fit(panel.GetComponentInParent<Canvas>(true).transform);
         Dress(panel, 1.7f);
-        Backdrop(panel, "key_menu");
+        Backdrop(panel, "key_loading");
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
     }
@@ -380,8 +585,8 @@ public static class NeonInterfaceBuilder
                 else Plate(image, "slider_bg", rect.rect.height);
             }
             else if (old == "UISprite" && image.color.a > 0.9f && image.color.b < 0.1f) Plate(image, "button_alt", rect.rect.height); // orange stubs
-            else if (old == "Dark_Background") image.color = new Color(0.04f, 0.01f, 0.1f, 0.25f);
-            else if (old == "Checkmark") image.color = new Color(1f, 0.27f, 0.85f);
+            else if (old == "Dark_Background") image.color = new Color(Ink.r, Ink.g, Ink.b, 0.25f);
+            else if (old == "Checkmark") image.color = Sun;
             else if (Plates.TryGetValue(old, out string plate))
             {
                 bool filled = image.type == Image.Type.Filled;
@@ -428,7 +633,7 @@ public static class NeonInterfaceBuilder
     {
         var old = screen.GetComponent<Image>();
         old.sprite = null;
-        old.color = new Color(0.03f, 0.015f, 0.08f, 1f);
+        old.color = Ink;
         var image = Child<Image>(screen, "Neon Backdrop");
         Picture(image, sprite);
         image.preserveAspect = false;
@@ -441,6 +646,8 @@ public static class NeonInterfaceBuilder
     }
 
     // ------------------------------------------------------------------------------------------------ parts
+
+    private static Color Hex(string hex) => ColorUtility.TryParseHtmlString("#" + hex, out Color color) ? color : Color.magenta;
 
     private static T Child<T>(Transform parent, string name) where T : Component
     {
@@ -466,7 +673,7 @@ public static class NeonInterfaceBuilder
         Stretch(label.rectTransform, 0, 0, 0, 0);
         var outline = label.GetComponent<Outline>();
         if (outline == null) outline = label.gameObject.AddComponent<Outline>();
-        outline.effectColor = new Color(0.03f, 0.01f, 0.1f, 0.9f);
+        outline.effectColor = new Color(Ink.r, Ink.g, Ink.b, 0.85f);
         outline.effectDistance = new Vector2(2, -2);
         return label;
     }
@@ -490,6 +697,8 @@ public static class NeonInterfaceBuilder
         rect.pivot = pivot;
         rect.sizeDelta = size;
         rect.anchoredPosition = position;
+        rect.localPosition = new Vector3(rect.localPosition.x, rect.localPosition.y, 0); // parts of the old menu were turned a little in depth
+        rect.localRotation = Quaternion.identity;
     }
 
     private static void Stretch(RectTransform rect, float left, float bottom, float right, float top)

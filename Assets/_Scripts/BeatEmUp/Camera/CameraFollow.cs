@@ -29,6 +29,7 @@ public class CameraFollow : MonoBehaviour {
 	private BoxCollider _currentAreaCollider { get; set; }
 	public float AreaColliderViewOffset;
 	private bool firstFrameActive;
+	private float _street, _above; // height of the ground under the targets, how long they have been above it
 
 
 	void Start(){
@@ -67,6 +68,7 @@ public class CameraFollow : MonoBehaviour {
 			currentX = Mathf.Lerp(currentX, MiddlePosition.x, DampX * Time.deltaTime);
 
 			//DampY
+			MiddlePosition.y = SteadyHeight(MiddlePosition.y);
 			currentY = Mathf.Lerp(currentY, MiddlePosition.y - heightOffset, DampY * Time.deltaTime);
 
 			//DampZ
@@ -96,6 +98,14 @@ public class CameraFollow : MonoBehaviour {
 			//Set cam rotation
 			transform.rotation = new Quaternion(0,180f,viewAngle,0);
 		}
+	}
+
+	// Jumps and throws lift the picture only a little, a fall to a lower floor moves it at once.
+	private float SteadyHeight(float height)
+	{
+		_above = height > _street + 0.4f ? _above + Time.deltaTime : 0f;
+		if (firstFrameActive || height < _street || _above > 2.5f) { _street = height; _above = 0f; }
+		return _street + (height - _street) * 0.3f;
 	}
 
 	public void SetRestrictionCollider(BoxCollider collider) 

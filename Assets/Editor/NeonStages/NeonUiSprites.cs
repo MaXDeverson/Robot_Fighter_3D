@@ -3,7 +3,7 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>Import settings of the neon interface sprites: borders of the stretched ones, digits of the combo counter.</summary>
+/// <summary>Import settings of the interface sprites, which are painted by Tools/UiArt (see build.sh there): borders of the stretched ones.</summary>
 public static class NeonUiSprites
 {
     public const string Dir = "Assets/Art/UI/Neon/";
@@ -11,11 +11,11 @@ public static class NeonUiSprites
     // left, bottom, right, top border in pixels
     private static readonly Dictionary<string, Vector4> Borders = new Dictionary<string, Vector4>
     {
-        { "panel", new Vector4(76, 76, 76, 76) }, { "card", new Vector4(58, 58, 58, 58) }, { "card_selected", new Vector4(58, 58, 58, 58) },
-        { "button_main", new Vector4(56, 56, 56, 56) }, { "button_alt", new Vector4(56, 56, 56, 56) }, { "button_buy", new Vector4(56, 56, 56, 56) },
-        { "header", new Vector4(84, 0, 84, 0) }, { "hud_panel", new Vector4(70, 0, 70, 0) }, { "hud_tag", new Vector4(24, 0, 24, 0) },
+        { "panel", new Vector4(80, 80, 80, 80) }, { "card", new Vector4(46, 46, 46, 46) }, { "card_selected", new Vector4(46, 46, 46, 46) }, { "box", new Vector4(10, 10, 10, 10) },
+        { "button_main", new Vector4(50, 50, 50, 50) }, { "button_alt", new Vector4(50, 50, 50, 50) }, { "button_buy", new Vector4(50, 50, 50, 50) },
+        { "header", new Vector4(64, 0, 64, 0) }, { "hud_panel", new Vector4(40, 0, 40, 0) }, { "hud_strip", new Vector4(40, 0, 40, 0) }, { "hud_tag", new Vector4(24, 0, 24, 0) },
         { "hud_bar_fill", new Vector4(30, 0, 30, 0) }, { "hud_bar_lag", new Vector4(30, 0, 30, 0) }, { "enemy_bar_fill", new Vector4(14, 0, 14, 0) },
-        { "slider_bg", new Vector4(26, 0, 26, 0) }, { "slider_fill", new Vector4(20, 0, 20, 0) },
+        { "slider_bg", new Vector4(10, 0, 10, 0) },
     };
 
     [MenuItem("Tools/Neon Stages/Import interface sprites")]
@@ -30,7 +30,7 @@ public static class NeonUiSprites
         foreach (string file in Directory.GetFiles(Dir + "Menu", "*.png"))
         {
             string name = Path.GetFileNameWithoutExtension(file);
-            bool wide = name == "key_menu" || name == "bg_garage" || name == "bg_map";
+            bool wide = name.StartsWith("key_") || name == "bg_garage" || name == "bg_map";
             ImportSprite(Dir + "Menu/" + name + ".png", Vector4.zero, wide ? 2048 : name.StartsWith("level_") || name.StartsWith("face_") || name.StartsWith("mb_") ? 512 : 1024);
         }
     }

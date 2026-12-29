@@ -24,7 +24,11 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 5bb777387a9ca1b44aa69a607a18bb20, type: 3}
+        m_Texture: {fileID: 2800000, guid: e4c0466d2c97c404b96266758bab27a9, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _LightMap:
+        m_Texture: {fileID: 2800000, guid: 03d773425efbb0141bd2d1d4f059e547, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _ReflectionMap:
@@ -32,22 +36,23 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _WetMap:
-        m_Texture: {fileID: 2800000, guid: 724bf672d7c11824a83ebc6aa29fefd3, type: 3}
+        m_Texture: {fileID: 2800000, guid: 1bf04b0519a819e4fb08eddafdef69f5, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Bump: 0.35
+    - _Bump: 0.12
     - _Spill: 1
     - _Tile: 6.4
     - _WallZ: -7.4
     m_Colors:
-    - _BaseColor: {r: 0.38, g: 0.31, b: 0.48, a: 1}
+    - _BaseColor: {r: 0.3, g: 0.25, b: 0.4, a: 1}
     - _EdgeColor: {r: 0, g: 0, b: 0, a: 0}
     - _EdgeZ: {r: -6.98, g: 0.26, b: 0, a: 0}
-    - _LineColor: {r: 0, g: 0, b: 0, a: 0}
-    - _LineZ: {r: 0.9, g: 0.045, b: 7, a: 0.62}
-    - _Reflect: {r: 0.3, g: 0.95, b: 0, a: 0}
-    - _StripRect: {r: 24, g: -34, b: -0.14, a: 5.86}
+    - _LightRect: {r: 24, g: -34, b: -7.4, a: 4.7999997}
+    - _LineColor: {r: 0.95, g: 0.92, b: 1, a: 0.9}
+    - _LineZ: {r: 1.6, g: 0.06, b: 5.2, a: 0.55}
+    - _Reflect: {r: 1, g: 1.25, b: 1.55, a: 0}
+    - _StripRect: {r: 24, g: -34, b: -0.14, a: 4.86}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
