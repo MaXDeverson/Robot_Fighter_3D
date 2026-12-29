@@ -33,6 +33,7 @@ Shader "Neon/Wet Floor"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma multi_compile_fragment _ LOW_QUALITY_SHADING
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             TEXTURE2D(_WetMap); SAMPLER(sampler_WetMap);
@@ -72,7 +73,12 @@ Shader "Neon/Wet Floor"
                 float t = (_WallZ - i.ws.z) / min(view.z, -0.01);
                 float2 hit = float2(i.ws.x + view.x * t, -view.y * t * (_Reflect.z + bump.y * _Bump * 4.0));
                 float2 suv = float2((hit.x - _StripRect.x) / (_StripRect.y - _StripRect.x), saturate((hit.y - _StripRect.z) / (_StripRect.w - _StripRect.z)) * 0.488 + 0.006);
-                half3 rough = SAMPLE_TEXTURE2D(_ReflectionMap, sampler_ReflectionMap, suv).rgb, clean = SAMPLE_TEXTURE2D(_ReflectionMap, sampler_ReflectionMap, suv + float2(0, 0.5)).rgb;
+                half3 rough = SAMPLE_TEXTURE2D(_ReflectionMap, sampler_ReflectionMap, suv).rgb;
+                #if defined(LOW_QUALITY_SHADING)
+                    half3 clean = rough;
+                #else
+                    half3 clean = SAMPLE_TEXTURE2D(_ReflectionMap, sampler_ReflectionMap, suv + float2(0, 0.5)).rgb;
+                #endif
                 half3 refl = lerp(rough * _Reflect.x, clean * _Reflect.y, wet) * 2.0h;
                 refl *= 0.18h + 0.82h * refl;                                                               // lamps and windows make streaks, dark walls leave the street dark
                 refl *= lerp(0.45h + 1.7h * ground.g, 1.0h, wet);                                           // the grain of the stones breaks the streaks up

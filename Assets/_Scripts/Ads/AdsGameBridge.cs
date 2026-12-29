@@ -44,7 +44,8 @@ public sealed class AdsGameBridge : IInitializable, IDisposable
 
     private void OnFullscreenAdFinished(AdResult result)
     {
-        bool interstitial = result.Type == AdType.Interstitial;
+        // The loading ad (an app open ad) goes as an interstitial: neither is asked for by the player.
+        bool interstitial = result.Type != AdType.Rewarded;
 
         switch (result.Status)
         {

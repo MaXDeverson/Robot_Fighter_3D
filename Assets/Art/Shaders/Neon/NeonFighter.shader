@@ -58,6 +58,7 @@ Shader "Neon/Fighter"
             HLSLPROGRAM
             #pragma vertex vertMirror
             #pragma fragment fragMirror
+            #pragma multi_compile_vertex _ LOW_QUALITY_SHADING
 
             struct MirrorIn { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; };
             struct MirrorOut { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float3 ws : TEXCOORD1; half4 light : TEXCOORD2; };
@@ -65,6 +66,11 @@ Shader "Neon/Fighter"
             MirrorOut vertMirror (MirrorIn v)
             {
                 MirrorOut o;
+                #if defined(LOW_QUALITY_SHADING)                                             // nothing is drawn
+                    o = (MirrorOut)0;
+                    o.positionCS = float4(0, 0, 0, -1);
+                    return o;
+                #else
                 float3 ws = TransformObjectToWorld(v.positionOS.xyz), n = TransformObjectToWorldNormal(v.normalOS), eye = _WorldSpaceCameraPos;
                 float high = ws.y - _StageFloor.w;                                          // w: height of the soles, a little above the street
                 ws.y = _StageFloor.w - high;
@@ -81,6 +87,7 @@ Shader "Neon/Fighter"
                 half lit = smoothstep(0.17h, 0.77h, (half)dot(n, _MainLightPosition.xyz) * 0.5h + 0.5h);
                 o.light = half4(lerp(_ShadowColor.rgb, half3(1,1,1), lit) * _MainLightColor.rgb + SampleSH(n) * (1.0h - 0.72h * lit), high);
                 return o;
+                #endif
             }
 
             half4 fragMirror (MirrorOut i) : SV_Target

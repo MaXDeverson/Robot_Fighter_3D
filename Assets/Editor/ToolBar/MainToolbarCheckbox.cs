@@ -7,19 +7,19 @@ public class MainToolbarCheckbox
 {
     public static bool CheckboxValue
     {
-        get => EditorPrefs.GetBool("MyTool_CheckboxValue", false);
+        get => EditorPrefs.GetBool("MyTool_CheckboxValue", true);
         set => EditorPrefs.SetBool("MyTool_CheckboxValue", value);
     }
 
     [MainToolbarElement("Project/LoadFromBoot", defaultDockPosition = MainToolbarDockPosition.Left)]
     public static MainToolbarElement FeatureCheckbox()
     {
-        var content = new MainToolbarContent("From Boot", "Enable/Disable Feature");
+        var content = new MainToolbarContent("From Boot", "Play always starts from the Boot scene. Off: from the open scene.");
         var checkbox = new MainToolbarToggle(content, CheckboxValue, OnCheckboxValueChanged);
 
         checkbox.populateContextMenu = (menu) => {
             menu.AppendAction("Reset", _ => {
-                CheckboxValue = false;
+                CheckboxValue = true;
                 MainToolbar.Refresh("Project/From Boot");
                 Debug.Log("Checkbox reset to: " + CheckboxValue);
             });

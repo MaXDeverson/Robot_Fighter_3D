@@ -18,6 +18,7 @@ namespace Game.Analytics.Tests
         private GlobalGameEvents _events;
         private AnalyticsService _analytics;
         private RecordingAnalyticsSink _sink;
+        private MemoryAnalyticsStorage _storage;
 
         [SetUp]
         public void SetUp()
@@ -30,10 +31,12 @@ namespace Game.Analytics.Tests
                 new AnalyticsConsent(settings, new MemoryAnalyticsStorage()),
                 new ManualAnalyticsClock(),
                 new RecordingAnalyticsLogger());
+            _storage = new MemoryAnalyticsStorage();
             _sink = new RecordingAnalyticsSink();
             _analytics.AddSink(_sink);
 
             _trackers.Add(new LevelAnalyticsTracker(_events, _analytics));
+            _trackers.Add(new GameAnalyticsTracker(_events, _analytics, _storage));
             for (int i = 0; i < _trackers.Count; i++)
             {
                 _trackers[i].Initialize();
@@ -89,6 +92,41 @@ namespace Game.Analytics.Tests
             _events.Publish(new LevelCompleted { LevelIndex = 0 });
 
             Assert.That(_sink.Names(), Is.EqualTo(new[] { TrackingPlan.Names.LevelStart, TrackingPlan.Names.LevelComplete }));
+        }
+
+        [Test]
+        public void ALaunchIsCountedAndReportedAsADesignEventAndAProgressionComplete()
+        {
+            _events.Publish(new GameLaunched());
+            _events.Publish(new GameLaunched());
+
+            Assert.That(_sink.Names(), Is.EqualTo(new[]
+            {
+                TrackingPlan.Names.GameLaunched, TrackingPlan.Names.GameLaunchComplete,
+                TrackingPlan.Names.GameLaunched, TrackingPlan.Names.GameLaunchComplete,
+            }));
+            Assert.That(Integer(_sink.Events[0], TrackingPlan.Keys.Launch), Is.EqualTo(1));
+            Assert.That(_sink.Events[0].HierarchyPath, Is.EqualTo("Game_Launched"));
+            Assert.That(_sink.Last.HierarchyPath, Is.EqualTo("Game_Launch"));
+            Assert.That(_sink.Last.ProgressionStatus, Is.EqualTo(ProgressionStatus.Complete));
+            Assert.That(Integer(_sink.Last, TrackingPlan.Keys.Launch), Is.EqualTo(2));
+            Assert.That(_analytics.RejectedCount, Is.Zero);
+        }
+
+        [Test]
+        public void APickedQualityLevelIsADesignEventOnItsNameWithItsIndexAsTheValue()
+        {
+            _events.Publish(new QualityCalibrated { QualityLevel = 1, QualityName = "High", StartQualityLevel = 2, Downgrades = 1 });
+
+            AnalyticsEvent calibrated = _sink.Last;
+            Assert.That(calibrated.Name, Is.EqualTo(TrackingPlan.Names.QualityCalibrated));
+            Assert.That(calibrated.Category, Is.EqualTo(AnalyticsCategory.Design));
+            Assert.That(calibrated.HierarchyPath, Is.EqualTo("AdaptivePerformanceQualityLv:High"));
+            Assert.That(calibrated.Value, Is.EqualTo(1));
+            Assert.That(calibrated.Source, Is.EqualTo("Quality.Calibrated"));
+            Assert.That(Integer(calibrated, TrackingPlan.Keys.StartLevel), Is.EqualTo(2));
+            Assert.That(Integer(calibrated, TrackingPlan.Keys.Downgrades), Is.EqualTo(1));
+            Assert.That(_analytics.RejectedCount, Is.Zero);
         }
 
         [Test]

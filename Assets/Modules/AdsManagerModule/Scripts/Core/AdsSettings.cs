@@ -19,6 +19,14 @@ namespace Game.Ads
         /// <summary>Seconds between the close of one interstitial and the next, unless the config says otherwise.</summary>
         public const double DefaultInterstitialCooldownSeconds = 180;
 
+        /// <summary>The level the loading ad starts at unless the config says otherwise.</summary>
+        public const int DefaultLoadingAdFromLevel = 6;
+
+        /// <summary>
+        /// Seconds the loading ad is waited for, when the network has none ready yet, unless the config says otherwise.
+        /// </summary>
+        public const double DefaultLoadingAdMaxWaitSeconds = 5;
+
         /// <summary>Creates settings. Every argument left out takes the documented default.</summary>
         /// <param name="bannerFromLevel">The level the player has to reach before banners. Below one is raised to one.</param>
         /// <param name="interstitialFromLevel">The same for interstitials.</param>
@@ -29,6 +37,13 @@ namespace Game.Ads
         /// <param name="rewardedRestartsInterstitialCooldown">A rewarded ad restarts the interstitial cooldown.</param>
         /// <param name="pauseGame">Freeze game time and mute the sound while a full screen ad is up.</param>
         /// <param name="logRequests">Log every request and what came of it.</param>
+        /// <param name="loadingAdFromLevel">
+        /// The level the player has to reach before the loading ad is shown. Below one is raised to one.
+        /// </param>
+        /// <param name="loadingAdMaxWaitSeconds">
+        /// Seconds of real time the loading ad is waited for while the network is still loading it. Negative is read as
+        /// none: shown only when it is ready at once.
+        /// </param>
         public AdsSettings(
             int bannerFromLevel = DefaultBannerFromLevel,
             int interstitialFromLevel = DefaultInterstitialFromLevel,
@@ -36,7 +51,9 @@ namespace Game.Ads
             double interstitialCooldownSeconds = DefaultInterstitialCooldownSeconds,
             bool rewardedRestartsInterstitialCooldown = true,
             bool pauseGame = true,
-            bool logRequests = true)
+            bool logRequests = true,
+            int loadingAdFromLevel = DefaultLoadingAdFromLevel,
+            double loadingAdMaxWaitSeconds = DefaultLoadingAdMaxWaitSeconds)
         {
             BannerFromLevel = Math.Max(1, bannerFromLevel);
             InterstitialFromLevel = Math.Max(1, interstitialFromLevel);
@@ -45,6 +62,8 @@ namespace Game.Ads
             RewardedRestartsInterstitialCooldown = rewardedRestartsInterstitialCooldown;
             PauseGame = pauseGame;
             LogRequests = logRequests;
+            LoadingAdFromLevel = Math.Max(1, loadingAdFromLevel);
+            LoadingAdMaxWaitSeconds = loadingAdMaxWaitSeconds > 0 ? loadingAdMaxWaitSeconds : 0;
         }
 
         /// <summary>The level the player has to reach before banners are shown.</summary>
@@ -58,6 +77,12 @@ namespace Game.Ads
 
         /// <summary>Seconds after an interstitial closes before the next one may be shown.</summary>
         public double InterstitialCooldownSeconds { get; }
+
+        /// <summary>The level the player has to reach before the loading ad is shown.</summary>
+        public int LoadingAdFromLevel { get; }
+
+        /// <summary>Seconds of real time the loading ad is waited for while the network is still loading it.</summary>
+        public double LoadingAdMaxWaitSeconds { get; }
 
         /// <summary>Whether a rewarded ad restarts the interstitial cooldown.</summary>
         public bool RewardedRestartsInterstitialCooldown { get; }
@@ -77,6 +102,8 @@ namespace Game.Ads
                     return BannerFromLevel;
                 case AdType.Interstitial:
                     return InterstitialFromLevel;
+                case AdType.LoadingAd:
+                    return LoadingAdFromLevel;
                 default:
                     return RewardedFromLevel;
             }

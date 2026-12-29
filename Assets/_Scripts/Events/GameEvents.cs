@@ -17,6 +17,16 @@ namespace Game.Gameplay.Events
     {
     }
 
+    /// <summary>The adaptive performance test ended and left the game on <c>QualityLevel</c> (0 is the lowest).</summary>
+    [EventPath("Quality.Calibrated")]
+    public struct QualityCalibrated : IGameEvent
+    {
+        public int QualityLevel;
+        public string QualityName;
+        public int StartQualityLevel;
+        public int Downgrades;
+    }
+
     /// <summary>The player picked a mission (was <c>level_N</c> and <c>level_up</c>).</summary>
     [EventPath("Level.Selected")]
     public struct LevelSelected : IGameEvent

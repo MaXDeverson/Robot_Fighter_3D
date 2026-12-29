@@ -14,6 +14,11 @@ namespace Game.Ads
             get { return "none"; }
         }
 
+        public bool HasLoadingAds
+        {
+            get { return false; }
+        }
+
         public bool IsAdAvailable(AdType type)
         {
             return false;
@@ -42,6 +47,11 @@ namespace Game.Ads
         }
 
         public void ShowRewarded(Action<AdStatus> onClosed)
+        {
+            onClosed(AdStatus.NotReady);
+        }
+
+        public void ShowLoadingAd(Action<AdStatus> onClosed)
         {
             onClosed(AdStatus.NotReady);
         }

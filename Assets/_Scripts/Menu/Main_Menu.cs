@@ -8,6 +8,7 @@ using Zenject;
 public class Main_Menu : MonoBehaviour {
 
     [Inject] private IPrivacyService _privacy;
+    [Inject] private SceneLoader _sceneLoader;
 
     public GameObject removeAdBtn, unlockallBtn, SelectionPanel;
 	public GameObject MissionSelectionPanel;
@@ -184,8 +185,8 @@ public class Main_Menu : MonoBehaviour {
     }
     public void ResetGame()
     {
-        PlayerPrefs.DeleteAll();
-        SceneManager.LoadScene(0);
+        // Not the scene alone: what the project context holds in memory (the quality level, the ads) would outlive the saves.
+        _sceneLoader.RestartFromBoot(PlayerPrefs.DeleteAll);
     }
     public void IncSound()
     {

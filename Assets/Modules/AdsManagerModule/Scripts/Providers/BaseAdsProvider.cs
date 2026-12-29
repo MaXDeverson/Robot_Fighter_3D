@@ -42,6 +42,7 @@ namespace Game.Ads
 
         private const string InterstitialTitle = "Interstitial Ad";
         private const string RewardedTitle = "Rewarded Ad";
+        private const string LoadingAdTitle = "Loading Ad";
 
         // Filled by GetWorldCorners: bottom left, top left, top right, bottom right.
         private static readonly Vector3[] Corners = new Vector3[4];
@@ -88,6 +89,11 @@ namespace Game.Ads
         {
             // Nothing comes from a network; analytics still has to tell these apart from real impressions.
             get { return "stub"; }
+        }
+
+        public bool HasLoadingAds
+        {
+            get { return true; }
         }
 
         public bool IsAdAvailable(AdType type)
@@ -138,6 +144,12 @@ namespace Game.Ads
         public void ShowRewarded(Action<AdStatus> onClosed)
         {
             Show(RewardedTitle, _rewardedDuration, true, onClosed);
+        }
+
+        public void ShowLoadingAd(Action<AdStatus> onClosed)
+        {
+            // Closed by the player whenever, like an interstitial: it counts however long it was up.
+            Show(LoadingAdTitle, _interstitialDuration, false, onClosed);
         }
 
         private void Awake()

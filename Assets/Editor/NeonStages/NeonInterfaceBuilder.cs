@@ -10,7 +10,7 @@ using UnityEngine.UI;
 /// Dresses the interface of the scenes in the cyberpunk style (graphite plates, one yellow accent, cold blue for details, red for damage only): replaces the sprites, lays the fight HUD out anew and adds its new parts.
 /// Can be run again: what it has added is named "Neon …" and is reused. Buttons keep their components and events.
 /// </summary>
-public static class NeonInterfaceBuilder
+public static partial class NeonInterfaceBuilder
 {
     private const string Scenes = "Assets/_Scenes/";
     private static readonly Vector2 TopLeft = new Vector2(0, 1), Mid = new Vector2(0.5f, 0.5f);
@@ -49,7 +49,7 @@ public static class NeonInterfaceBuilder
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         NeonUiSprites.ImportAll();
-        Gameplay(); Menu(); Splash();
+        Gameplay(); Menu(); Splash(); PerformanceTest();
     }
 
     // ------------------------------------------------------------------------------------------------ fight
@@ -502,6 +502,7 @@ public static class NeonInterfaceBuilder
         var box = settings.Find("IsAdminToggle/Background").GetComponent<Image>();
         Plate(box, "box", 64);
         box.transform.Find("Checkmark").GetComponent<Image>().color = Sun;
+        QualityRow(settings, font);
     }
 
     private static void Levels(Transform view, Font font)

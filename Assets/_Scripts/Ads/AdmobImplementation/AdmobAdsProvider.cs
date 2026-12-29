@@ -6,7 +6,8 @@ using UnityEngine;
 namespace Game.Ads.AdmobImplementation
 {
     /// <summary>
-    /// AdMob (the Google Mobile Ads SDK) as the ads manager's network: banners, interstitials and rewarded ads.
+    /// AdMob (the Google Mobile Ads SDK) as the ads manager's network: banners, interstitials, rewarded ads and the
+    /// loading ad (an app open ad, loaded only once the manager asks for one).
     /// </summary>
     /// <remarks>
     /// <para>
@@ -38,6 +39,8 @@ namespace Game.Ads.AdmobImplementation
         private const string TestInterstitialIos = "ca-app-pub-3940256099942544/4411468910";
         private const string TestRewardedAndroid = "ca-app-pub-3940256099942544/5224354917";
         private const string TestRewardedIos = "ca-app-pub-3940256099942544/1712485313";
+        private const string TestAppOpenAndroid = "ca-app-pub-3940256099942544/9257395921";
+        private const string TestAppOpenIos = "ca-app-pub-3940256099942544/5575463023";
 
         // AdMob lets a loaded full screen ad expire after an hour; one kept a little shorter is thrown away and reloaded.
         private static readonly TimeSpan AdLifetime = TimeSpan.FromMinutes(55);
@@ -75,6 +78,16 @@ namespace Game.Ads.AdmobImplementation
         [Tooltip("The rewarded ad unit ID for iOS, from the AdMob console.")]
         private string _iosRewardedUnitId;
 
+        [Header("Loading ad (app open) ad units")]
+        [SerializeField]
+        [Tooltip("The app open ad unit ID for Android, shown on the loading screen as the game starts: " +
+                 "ca-app-pub-XXXXXXXXXXXXXXXX/NNNNNNNNNN.")]
+        private string _androidLoadingAdUnitId;
+
+        [SerializeField]
+        [Tooltip("The app open ad unit ID for iOS, from the AdMob console.")]
+        private string _iosLoadingAdUnitId;
+
         [Header("Banner")]
         [SerializeField]
         [Tooltip("The edge of the screen the banner is anchored to. It is as wide as the screen's safe area; AdMob picks " +
@@ -102,6 +115,7 @@ namespace Game.Ads.AdmobImplementation
 
         private InterstitialSlot _interstitial;
         private RewardedSlot _rewarded;
+        private AppOpenSlot _loadingAd;
 
         private string _bannerUnitId;
         private LoadRetry _bannerRetry;
@@ -120,6 +134,12 @@ namespace Game.Ads.AdmobImplementation
             get { return "admob"; }
         }
 
+        // Without an ad unit the game start must not wait for an ad that can never come.
+        public bool HasLoadingAds
+        {
+            get { return !string.IsNullOrEmpty(_loadingAd.UnitId); }
+        }
+
         public bool IsAdAvailable(AdType type)
         {
             switch (type)
@@ -130,6 +150,10 @@ namespace Game.Ads.AdmobImplementation
                     return _interstitial.HasAd();
                 case AdType.Rewarded:
                     return _rewarded.HasAd();
+                case AdType.LoadingAd:
+                    // The manager asks only once the rules allow the ad: a player below its level never loads one.
+                    _loadingAd.Want();
+                    return _loadingAd.HasAd();
                 default:
                     return false;
             }
@@ -140,7 +164,9 @@ namespace Game.Ads.AdmobImplementation
             bool hasBanner = HasUnitId(_bannerUnitId, "banners");
             bool hasInterstitial = HasUnitId(_interstitial.UnitId, "interstitials");
             bool hasRewarded = HasUnitId(_rewarded.UnitId, "rewarded ads");
-            if (!hasBanner && !hasInterstitial && !hasRewarded)
+            // Optional, so not an error without one.
+            bool hasLoadingAd = HasLoadingAds;
+            if (!hasBanner && !hasInterstitial && !hasRewarded && !hasLoadingAd)
             {
                 return;
             }
@@ -149,7 +175,8 @@ namespace Game.Ads.AdmobImplementation
             {
                 Debug.Log(
                     "[Ads] AdMob starting; ad units: banner " + OrNone(_bannerUnitId) + ", interstitial " +
-                    OrNone(_interstitial.UnitId) + ", rewarded " + OrNone(_rewarded.UnitId) + ".", this);
+                    OrNone(_interstitial.UnitId) + ", rewarded " + OrNone(_rewarded.UnitId) + ", loading ad " +
+                    OrNone(_loadingAd.UnitId) + ".", this);
             }
 
             MobileAds.Initialize(status => OnMainThread(() => OnSdkInitialized(status)));
@@ -249,6 +276,11 @@ namespace Game.Ads.AdmobImplementation
             ShowFullscreen(_rewarded, onClosed);
         }
 
+        public void ShowLoadingAd(Action<AdStatus> onClosed)
+        {
+            ShowFullscreen(_loadingAd, onClosed);
+        }
+
         private void Awake()
         {
             _bannerUnitId = ChooseUnitId(_androidBannerUnitId, _iosBannerUnitId, TestBannerAndroid, TestBannerIos);
@@ -260,6 +292,9 @@ namespace Game.Ads.AdmobImplementation
             _rewarded = new RewardedSlot(
                 this,
                 ChooseUnitId(_androidRewardedUnitId, _iosRewardedUnitId, TestRewardedAndroid, TestRewardedIos));
+            _loadingAd = new AppOpenSlot(
+                this,
+                ChooseUnitId(_androidLoadingAdUnitId, _iosLoadingAdUnitId, TestAppOpenAndroid, TestAppOpenIos));
         }
 
         private void Update()
@@ -271,6 +306,7 @@ namespace Game.Ads.AdmobImplementation
 
             _interstitial.RetryIfDue();
             _rewarded.RetryIfDue();
+            _loadingAd.RetryIfDue();
         }
 
         private void OnDestroy()
@@ -286,6 +322,7 @@ namespace Game.Ads.AdmobImplementation
 
             _interstitial.Destroy();
             _rewarded.Destroy();
+            _loadingAd.Destroy();
         }
 
         private void OnSdkInitialized(InitializationStatus status)
@@ -300,14 +337,15 @@ namespace Game.Ads.AdmobImplementation
             _interstitial.Load();
             _rewarded.Load();
 
-            // Only if the manager has already asked for it.
+            // Only if the manager has already asked for them.
+            _loadingAd.Load();
             LoadBanner();
         }
 
         private void ShowFullscreen<TAd>(FullscreenSlot<TAd> slot, Action<AdStatus> onClosed) where TAd : class
         {
             // One full screen ad at a time, whatever its type.
-            if (_interstitial.IsShowing || _rewarded.IsShowing)
+            if (_interstitial.IsShowing || _rewarded.IsShowing || _loadingAd.IsShowing)
             {
                 onClosed(AdStatus.Failed);
                 return;
@@ -444,7 +482,11 @@ namespace Game.Ads.AdmobImplementation
         {
             private readonly string _format;
             private readonly LoadRetry _retry;
+            private readonly bool _loadsOnDemand;
             private bool _loading;
+
+            // Whether ads of this type are loaded at all; for a type loaded on demand, only once it is asked for.
+            private bool _wanted;
 
             // Loaded and not shown yet; null while there is none.
             private TAd _loaded;
@@ -457,12 +499,18 @@ namespace Game.Ads.AdmobImplementation
             /// <param name="owner">The provider, which brings the SDK's answers to the main thread.</param>
             /// <param name="format">The type as the log names it: <c>interstitial</c>, <c>rewarded ad</c>.</param>
             /// <param name="unitId">The ad unit to load from; null or empty when the platform has none.</param>
-            protected FullscreenSlot(AdmobAdsProvider owner, string format, string unitId)
+            /// <param name="loadsOnDemand">
+            /// Nothing is loaded until <see cref="Want"/>, and nothing more after one has been shown: for an ad shown once
+            /// per launch, and only to some players.
+            /// </param>
+            protected FullscreenSlot(AdmobAdsProvider owner, string format, string unitId, bool loadsOnDemand = false)
             {
                 Owner = owner;
                 UnitId = unitId;
                 _format = format;
                 _retry = new LoadRetry(owner);
+                _loadsOnDemand = loadsOnDemand;
+                _wanted = !loadsOnDemand;
             }
 
             public string UnitId { get; }
@@ -494,11 +542,26 @@ namespace Game.Ads.AdmobImplementation
                 return false;
             }
 
-            /// <summary>Loads the next ad, unless one is loaded, loading, on screen or waiting to be tried again.</summary>
+            /// <summary>Starts loading a type loaded on demand, unless one is loaded or loading already.</summary>
+            public void Want()
+            {
+                if (_wanted)
+                {
+                    return;
+                }
+
+                _wanted = true;
+                Load();
+            }
+
+            /// <summary>
+            /// Loads the next ad, unless one is loaded, loading, on screen or waiting to be tried again, or the type is
+            /// not wanted.
+            /// </summary>
             public void Load()
             {
-                if (!Owner._sdkReady || string.IsNullOrEmpty(UnitId) || _loading || _retry.Pending || _loaded != null ||
-                    _showing != null)
+                if (!_wanted || !Owner._sdkReady || string.IsNullOrEmpty(UnitId) || _loading || _retry.Pending ||
+                    _loaded != null || _showing != null)
                 {
                     return;
                 }
@@ -613,8 +676,13 @@ namespace Game.Ads.AdmobImplementation
                 _showing = null;
                 _onClosed = null;
 
-                // A full screen ad is good for one show only.
+                // A full screen ad is good for one show only. One shown once per launch is not loaded again.
                 DestroyAd(ad);
+                if (_loadsOnDemand)
+                {
+                    _wanted = false;
+                }
+
                 Load();
                 onClosed(status);
             }
@@ -703,6 +771,45 @@ namespace Game.Ads.AdmobImplementation
             {
                 // Closed before the end: nothing earned.
                 return _rewardEarned ? AdStatus.Completed : AdStatus.Cancelled;
+            }
+        }
+
+        /// <summary>
+        /// Loading ads, AdMob's app open ads: <see cref="AdStatus.Completed"/> however the ad was closed. Loaded on
+        /// demand — the first time the manager asks whether one is ready, which it does only once the rules allow it — and
+        /// not again after one has been shown.
+        /// </summary>
+        private sealed class AppOpenSlot : FullscreenSlot<AppOpenAd>
+        {
+            public AppOpenSlot(AdmobAdsProvider owner, string unitId)
+                : base(owner, "loading ad", unitId, loadsOnDemand: true)
+            {
+            }
+
+            protected override void LoadAd(string unitId, Action<AppOpenAd, LoadAdError> onLoaded)
+            {
+                AppOpenAd.Load(unitId, new AdRequest(), onLoaded);
+            }
+
+            protected override void ListenTo(AppOpenAd ad, Action onClosed, Action<AdError> onShowFailed)
+            {
+                ad.OnAdFullScreenContentClosed += onClosed;
+                ad.OnAdFullScreenContentFailed += onShowFailed;
+            }
+
+            protected override bool CanShowAd(AppOpenAd ad)
+            {
+                return ad.CanShowAd();
+            }
+
+            protected override void ShowAd(AppOpenAd ad)
+            {
+                ad.Show();
+            }
+
+            protected override void DestroyAd(AppOpenAd ad)
+            {
+                ad.Destroy();
             }
         }
 

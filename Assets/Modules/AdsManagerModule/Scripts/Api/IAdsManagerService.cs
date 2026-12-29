@@ -105,6 +105,21 @@ namespace Game.Ads
         void ShowRewarded(Action<AdResult> onFinished, string placement = null);
 
         /// <summary>
+        /// Shows the loading ad (AdMob's app open ad) on the loading screen as the game starts, unless the ad block, the
+        /// level (Loading Ad From Level in the config) or the network stop it. Call it once per launch.
+        /// </summary>
+        /// <remarks>
+        /// When the rules allow the ad but the network has not loaded one yet — usual on a cold start — the request waits
+        /// up to Loading Ad Max Wait seconds for it and then answers <see cref="AdStatus.NotReady"/>. Below its level, or
+        /// with an ad block, it answers at once. It restarts the interstitial cooldown like an interstitial.
+        /// </remarks>
+        /// <param name="onFinished">
+        /// Called exactly once: when the ad has closed, or when it is not shown — so the loading screen always goes on.
+        /// </param>
+        /// <param name="placement">For analytics. Left out, it is <c>loading_ad</c>.</param>
+        void ShowLoadingAd(Action<AdResult> onFinished, string placement = null);
+
+        /// <summary>
         /// Adds a temporary ad block of so many days. The days add up: seven more on top of three left make ten.
         /// </summary>
         void AddAdBlock(int days);

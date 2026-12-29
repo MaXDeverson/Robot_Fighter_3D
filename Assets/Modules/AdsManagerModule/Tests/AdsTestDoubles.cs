@@ -27,6 +27,10 @@ namespace Game.Ads.Tests
 
         internal int RewardedShows { get; private set; }
 
+        internal int LoadingAdShows { get; private set; }
+
+        internal bool LoadingAdReady { get; set; } = true;
+
         internal int BannerShows { get; private set; }
 
         internal bool BannerOnScreen { get; private set; }
@@ -54,6 +58,8 @@ namespace Game.Ads.Tests
         /// <summary>The callback of the ad on screen, kept after <see cref="Close"/> to answer twice.</summary>
         internal Action<AdStatus> LastCallback { get; private set; }
 
+        public bool HasLoadingAds { get; set; } = true;
+
         public bool IsAdAvailable(AdType type)
         {
             switch (type)
@@ -62,6 +68,8 @@ namespace Game.Ads.Tests
                     return InterstitialReady;
                 case AdType.Rewarded:
                     return RewardedReady;
+                case AdType.LoadingAd:
+                    return LoadingAdReady;
                 default:
                     return true;
             }
@@ -92,6 +100,12 @@ namespace Game.Ads.Tests
         public void ShowRewarded(Action<AdStatus> onClosed)
         {
             RewardedShows++;
+            Show(onClosed);
+        }
+
+        public void ShowLoadingAd(Action<AdStatus> onClosed)
+        {
+            LoadingAdShows++;
             Show(onClosed);
         }
 

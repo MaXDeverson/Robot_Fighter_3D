@@ -16,6 +16,12 @@ namespace Game.Ads
     /// ready. The first one that stops the ad is the status the caller gets.
     /// </para>
     /// <para>
+    /// The loading ad follows the interstitial's rules but its own level and no cooldown, and waits a little for the
+    /// network: when only the network keeps it back, the request is held for up to Loading Ad Max Wait seconds and looked
+    /// at again every <see cref="LoadingAdPollInterval"/> seconds in <see cref="Tick"/>. A network that has no loading ads
+    /// at all (<see cref="IAdsProvider.HasLoadingAds"/>) is not waited for.
+    /// </para>
+    /// <para>
     /// With an <see cref="IAdsConsentSource"/> bound, the provider is not started before the player's privacy choices
     /// allow ads, and until then every full screen ad is <see cref="AdStatus.NotReady"/> and the banner stays hidden. The
     /// provider starts, and a requested banner comes up, the moment the source reports that they do.
@@ -36,6 +42,12 @@ namespace Game.Ads
         /// <summary>How often, in seconds of real time, the ad block and the banner are looked at again.</summary>
         internal const double RefreshInterval = 1;
 
+        /// <summary>How often, in seconds of real time, a waiting loading ad asks the network again.</summary>
+        internal const double LoadingAdPollInterval = 0.2;
+
+        /// <summary>The analytics placement of the loading ad when the caller names none.</summary>
+        internal const string LoadingAdPlacement = "loading_ad";
+
         // Far enough for any promo, short of what DateTime and TimeSpan can hold.
         private const int MaxAdBlockDays = 36500;
 
@@ -50,6 +62,11 @@ namespace Game.Ads
 
         private FullscreenRequest _fullscreen;
         private double? _cooldownStartedAt;
+
+        // A loading ad waiting for the network to load one; null otherwise.
+        private LoadingAdWait _loadingAdWait;
+        private double _nextLoadingAdPollAt;
+
         private double _nextRefreshAt;
         private bool _providerInitialized;
         private bool _bannerRequested;
@@ -205,7 +222,8 @@ namespace Game.Ads
             }
 
             double now = _clock.RealtimeSinceStartup;
-            if (now < _nextRefreshAt)
+            UpdateLoadingAdWait(now);
+            if (_disposed || now < _nextRefreshAt)
             {
                 return;
             }
@@ -234,6 +252,9 @@ namespace Game.Ads
             {
                 _consent.Changed -= OnConsentChanged;
             }
+
+            // Like a pending callback of an ad on screen: dropped as the game quits.
+            _loadingAdWait = null;
 
             if (_fullscreen != null)
             {
@@ -299,6 +320,43 @@ namespace Game.Ads
         public void ShowRewarded(Action<AdResult> onFinished, string placement = null)
         {
             ShowFullscreen(AdType.Rewarded, placement, onFinished);
+        }
+
+        /// <inheritdoc />
+        public void ShowLoadingAd(Action<AdResult> onFinished, string placement = null)
+        {
+            if (_disposed)
+            {
+                Debug.LogWarning("[Ads] A " + AdType.LoadingAd + " was asked for after the ads manager was disposed; " +
+                                 "ignored.");
+                return;
+            }
+
+            if (string.IsNullOrEmpty(placement))
+            {
+                placement = LoadingAdPlacement;
+            }
+
+            if (_loadingAdWait != null)
+            {
+                LogHeldBack(Label(AdType.LoadingAd, placement) + " not shown", AdType.LoadingAd, AdStatus.Busy);
+                Deliver(new AdResult(AdType.LoadingAd, AdStatus.Busy, placement, ReadNetwork(_provider)), onFinished);
+                return;
+            }
+
+            // Only the network keeps it back — usual on a cold start, where the network is still loading: wait for it.
+            if (_provider.HasLoadingAds && _settings.LoadingAdMaxWaitSeconds > 0 &&
+                IsWorthWaitingFor(CheckFullscreen(AdType.LoadingAd)))
+            {
+                double now = _clock.RealtimeSinceStartup;
+                _loadingAdWait = new LoadingAdWait(placement, onFinished, now + _settings.LoadingAdMaxWaitSeconds);
+                _nextLoadingAdPollAt = now + LoadingAdPollInterval;
+                Log(Label(AdType.LoadingAd, placement) + " waits up to " +
+                    _settings.LoadingAdMaxWaitSeconds.ToString(CultureInfo.InvariantCulture) + " s for the network.");
+                return;
+            }
+
+            ShowFullscreen(AdType.LoadingAd, placement, onFinished);
         }
 
         /// <inheritdoc />
@@ -382,6 +440,10 @@ namespace Game.Ads
                 {
                     _provider.ShowInterstitial(status => OnClosed(request, status));
                 }
+                else if (type == AdType.LoadingAd)
+                {
+                    _provider.ShowLoadingAd(status => OnClosed(request, status));
+                }
                 else
                 {
                     _provider.ShowRewarded(status => OnClosed(request, status));
@@ -392,6 +454,37 @@ namespace Game.Ads
                 Debug.LogException(exception);
                 OnClosed(request, AdStatus.Failed);
             }
+        }
+
+        /// <summary>
+        /// Looks at the waiting loading ad again: shows it once the network has it, answers once something else keeps it
+        /// back or its time is up.
+        /// </summary>
+        private void UpdateLoadingAdWait(double now)
+        {
+            if (_loadingAdWait == null || now < _nextLoadingAdPollAt)
+            {
+                return;
+            }
+
+            _nextLoadingAdPollAt = now + LoadingAdPollInterval;
+            AdStatus? blocked = CheckFullscreen(AdType.LoadingAd);
+            if (IsWorthWaitingFor(blocked) && now < _loadingAdWait.Deadline)
+            {
+                return;
+            }
+
+            LoadingAdWait wait = _loadingAdWait;
+            _loadingAdWait = null;
+
+            // Checked again inside: the answer is the same, and the show goes the way every other one does.
+            ShowFullscreen(AdType.LoadingAd, wait.Placement, wait.Callback);
+        }
+
+        /// <summary>Whether only the network, still loading, or another ad about to close keeps the loading ad back.</summary>
+        private static bool IsWorthWaitingFor(AdStatus? blocked)
+        {
+            return blocked == AdStatus.NotReady || blocked == AdStatus.Busy;
         }
 
         private void OnClosed(FullscreenRequest request, AdStatus reported)
@@ -644,7 +737,8 @@ namespace Game.Ads
                 return false;
             }
 
-            return type == AdType.Interstitial || _settings.RewardedRestartsInterstitialCooldown;
+            // The loading ad too: no interstitial straight after the one the game opened with.
+            return type != AdType.Rewarded || _settings.RewardedRestartsInterstitialCooldown;
         }
 
         private void EnsureProviderInitialized()
@@ -735,8 +829,9 @@ namespace Game.Ads
         }
 
         /// <summary>
-        /// What the provider said, in the terms the game gets. An interstitial closed early has still been seen; the
-        /// statuses that belong to the rules are the manager's to give, so a provider using one is taken to have failed.
+        /// What the provider said, in the terms the game gets. An interstitial or a loading ad closed early has still been
+        /// seen; the statuses that belong to the rules are the manager's to give, so a provider using one is taken to have
+        /// failed.
         /// </summary>
         private static AdStatus Normalize(AdType type, AdStatus reported)
         {
@@ -747,7 +842,7 @@ namespace Game.Ads
                 case AdStatus.Failed:
                     return reported;
                 case AdStatus.Cancelled:
-                    return type == AdType.Interstitial ? AdStatus.Completed : AdStatus.Cancelled;
+                    return type == AdType.Rewarded ? AdStatus.Cancelled : AdStatus.Completed;
                 default:
                     return AdStatus.Failed;
             }
@@ -802,6 +897,24 @@ namespace Game.Ads
             public Action<AdResult> Callback { get; }
 
             public bool Closed { get; set; }
+        }
+
+        /// <summary>A loading ad asked for while the network had none ready, until it shows or its time is up.</summary>
+        private sealed class LoadingAdWait
+        {
+            public LoadingAdWait(string placement, Action<AdResult> callback, double deadline)
+            {
+                Placement = placement;
+                Callback = callback;
+                Deadline = deadline;
+            }
+
+            public string Placement { get; }
+
+            public Action<AdResult> Callback { get; }
+
+            /// <summary>Real time since startup at which the wait gives up.</summary>
+            public double Deadline { get; }
         }
     }
 }

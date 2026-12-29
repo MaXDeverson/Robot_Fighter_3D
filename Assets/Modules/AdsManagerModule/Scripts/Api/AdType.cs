@@ -11,5 +11,11 @@ namespace Game.Ads
 
         /// <summary>A full screen ad the player chooses to watch for a reward.</summary>
         Rewarded = 2,
+
+        /// <summary>
+        /// A full screen ad on the loading screen as the game starts (AdMob's app open ad). Shown once per launch, from
+        /// its own level on.
+        /// </summary>
+        LoadingAd = 3,
     }
 }

@@ -31,6 +31,19 @@ namespace Game.Ads
                  "from showing one every time.")]
         private float _interstitialCooldown = (float)AdsSettings.DefaultInterstitialCooldownSeconds;
 
+        [Header("Loading ad (app open)")]
+        [SerializeField]
+        [Min(1)]
+        [Tooltip("The level the player has to reach before the loading ad is shown as the game starts.")]
+        private int _loadingAdFromLevel = AdsSettings.DefaultLoadingAdFromLevel;
+
+        [SerializeField]
+        [Min(0f)]
+        [Tooltip("Seconds the loading screen waits for the loading ad when the network has not loaded one yet. When " +
+                 "none comes in time the game goes on without it. Only players at Loading Ad From Level or above wait. " +
+                 "Real time.")]
+        private float _loadingAdMaxWait = (float)AdsSettings.DefaultLoadingAdMaxWaitSeconds;
+
         [Header("Rewarded")]
         [SerializeField]
         [Min(1)]
@@ -65,7 +78,9 @@ namespace Game.Ads
                 _interstitialCooldown,
                 _rewardedRestartsInterstitialCooldown,
                 _pauseGame,
-                _logRequests && isDebugBuild);
+                _logRequests && isDebugBuild,
+                _loadingAdFromLevel,
+                _loadingAdMaxWait);
         }
     }
 }

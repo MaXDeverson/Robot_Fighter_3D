@@ -42,7 +42,7 @@ named from outside the module. `AdsModuleBoundaryTests` fails the moment anythin
                                         │                               SDK provider     (later)
          ad block · levels · cooldown · one full screen ad at a time
                                         │
-                     AdBlock ──► PlayerPrefs "Ads.*"        IAdsLevelSource ◄── ProgressionAdsLevelSource
+                     AdBlock ──► PlayerPrefs "Ads.*"        IAdsLevelSource ◄── GameAdsLevelSource
                                                           IAdsConsentSource ◄── PrivacyAdsConsentSource
                                                                                  (game side, BootInstaller)
 ```
@@ -120,13 +120,13 @@ listener that throws is logged; the other listeners and the callback still run.
 
 ### Levels
 
-Each type of ad starts at a level (config: banner 10, interstitial 6, rewarded 1). The level is **the furthest level the
+Each type of ad starts at a level (config; the loading ad starts at 6). The level is **the furthest level the
 player has reached** — one past the highest level ever completed — not the level being played: a player who has got to
 level 20 and replays level 3 sees ads.
 
 The module cannot see the game's progress (it lives in `Assembly-CSharp`, which no module can reference), so it asks
-through `IAdsLevelSource`. `ProgressionAdsLevelSource` (in `Assets/_Scripts/Ads/`) answers from
-`LevelsProgressionController.ReachedLevelIndex` and is bound in `BootInstaller`. Without a binding there are no level
+through `IAdsLevelSource`. `GameAdsLevelSource` (in `Assets/_Scripts/Ads/`) answers with the
+furthest open mission (`UnlockedLevels` + 1) and is bound in `BootInstaller`. Without a binding there are no level
 limits, and the manager says so with a warning on start. A level source that throws holds every ad back rather than
 show one too early, and is reported once.
 
@@ -167,6 +167,19 @@ minutes at most.
 * A rewarded ad restarts it as well (config, on by default), so a player who has just watched an ad by choice is not
   shown another one right after.
 
+### Loading ad
+
+An app open ad on the boot screen: `GameBoot` calls `ShowLoadingAd` after the consent and before the first scene, and goes
+on when it is answered.
+
+* Only from `Loading Ad From Level` on, so a new player does not open the game on an ad, and never with an ad block.
+* On a cold start the network is still loading: the request waits up to `Loading Ad Max Wait` seconds, then the game goes on
+  without the ad.
+* Without an ad unit (`HasLoadingAds` is false) nothing is waited for. **The Android ad unit of this game is not set yet**:
+  create an app open ad unit in the AdMob console and put it in `Android Loading Ad Unit Id` of
+  `Prefabs/AdmobAdsProvider`. Development builds use Google's test ad.
+* It starts the interstitial cooldown.
+
 ### Banner
 
 `ShowBanner` is a request, not a command. The banner is on screen whenever the request stands and the rules allow it:
@@ -195,7 +208,7 @@ Already done in this project:
 * `Assets/Resources/ProjectContext.prefab` has an `Ads` child with `AdsManagerInstaller` (config
   `Configs/AdsConfig.asset`, provider prefab `Prefabs/BaseAdsProvider.prefab`), last in the context's **Mono
   Installers** list.
-* `BootInstaller` binds `IAdsLevelSource` to `ProgressionAdsLevelSource` and `IAdsConsentSource` to
+* `BootInstaller` binds `IAdsLevelSource` to `GameAdsLevelSource` and `IAdsConsentSource` to
   `PrivacyAdsConsentSource`.
 
 It has to be the `ProjectContext`: every death reloads the gameplay scene, and the cooldown and the banner request must
@@ -208,6 +221,8 @@ survive that. A second `AdsManagerInstaller` in the same or a child context is s
 | `Banner From Level` | 10 | The level the player has to reach before banners. |
 | `Interstitial From Level` | 6 | The same for interstitials. |
 | `Interstitial Cooldown` | 180 | Seconds after an interstitial closes before the next one. |
+| `Loading Ad From Level` | 6 | The level for the loading ad. |
+| `Loading Ad Max Wait` | 5 | Seconds the start of the game waits for the network to load it. |
 | `Rewarded From Level` | 1 | The level for rewarded ads; 1 means from the start. |
 | `Rewarded Restarts Interstitial Cooldown` | on | A rewarded ad restarts the interstitial cooldown. |
 | `Pause Game` | on | Time and sound held while a full screen ad is up. |
@@ -257,6 +272,8 @@ A network is one more implementation of `IAdsProvider`, inside the module:
 | `BannerScreenArea` | Where the banner is while it is on screen with an ad, in screen pixels; empty otherwise. Asked every frame: no SDK call. |
 | `ShowInterstitial(onClosed)` | `Completed` once it was on screen and closed; `NotReady`; `Failed`. |
 | `ShowRewarded(onClosed)` | `Completed` when the reward is earned; `Cancelled` when closed before; `NotReady`; `Failed`. |
+| `HasLoadingAds` | Whether a loading ad can ever come here: false without an ad unit. |
+| `ShowLoadingAd(onClosed)` | Like `ShowInterstitial`. |
 
 The callbacks are to be invoked exactly once and **on the main thread** — SDKs that answer from their own thread have to
 hop back first. The provider applies no rules: the ad block, the levels, the cooldown and "one at a time" are the
@@ -293,12 +310,11 @@ PlayerPrefs, `Time.timeScale` or the audio listener.
 
 ## Outside the module
 
-* `Assets/_Scripts/Ads/ProgressionAdsLevelSource.cs` — the game's `IAdsLevelSource`.
+* `Assets/_Scripts/Ads/GameAdsLevelSource.cs` — the game's `IAdsLevelSource`.
 * `Assets/_Scripts/Ads/PrivacyAdsConsentSource.cs` — the game's `IAdsConsentSource`, over the privacy module.
 * `Assets/_Scripts/UI/SafeAreaFitter.cs` — keeps the gameplay HUD inside the safe area and clear of the banner.
 * `Assets/_Scripts/Ads/AdsEventsPublisher.cs` — puts `FullscreenAdFinished` on the global event bus as `Ads.*`
   (`Assets/_Scripts/Events/Meta/AdEvents.cs`).
-* `LevelsProgressionController.ReachedLevelIndex` — the furthest level reached, zero based.
 * `BootInstaller` — binds the level source, the consent source and the events publisher.
 * `ProjectContext.prefab` — the `Ads` child with the installer.
 * `LooseGameState` — the interstitial after a loss, placement `level_fail`.

@@ -180,7 +180,8 @@ In the game:
 
 * `Assets/Resources/ProjectContext.prefab` — the `PrivacyService` child (this module's prefab), second in the Mono
   Installers, right after `BootInstaller`. Its Provider is Network, with `Prefabs/UmpPrivacyConsentProvider`.
-* `GameBoot.RunBoot` — waits for `GatherConsent`, and only then raises `GameLaunched` and loads the menu.
+* `GameBoot.RunBoot` — waits for `GatherConsent`, and only then raises `GameLaunched`, shows the loading ad and loads the
+  first scene (the adaptive performance test or the menu).
 * `Assets/_Scripts/Ads/PrivacyAdsConsentSource.cs` — the ads module's `IAdsConsentSource`: the ad network starts only
   when `CanRequestAds` is true (see the ads module README, Consent).
 * `Assets/_Scripts/Privacy/PrivacyAnalyticsConsent.cs` — hands `AnalyticsAllowed` to `IAnalyticsConsent`: granted when

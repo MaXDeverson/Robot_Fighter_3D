@@ -6,14 +6,15 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
 /// <summary>
-/// Tools > URP Migration > 1. Setup Mobile URP: creates the URP asset tuned for phones, makes it the active pipeline
-/// for every quality level and trims the Toony Colors Pro 2 Hybrid shader down to the URP features that asset uses.
+/// Tools > URP Migration > 1. Setup Mobile URP: creates the URP asset tuned for phones, makes it the default pipeline
+/// (the one of the Ultra quality level; Low and High have cheaper copies of it next to it) and trims the Toony Colors
+/// Pro 2 Hybrid shader down to the URP features that asset uses.
 /// Running it again re-applies the same settings to the existing asset.
 /// </summary>
 public static class MobileUrpSetup
 {
     private const string MenuRoot = "Tools/URP Migration/";
-    private const string PipelinePath = "Assets/ProjectSettings/URP-Mobile.asset";
+    private const string PipelinePath = "Assets/ProjectSettings/QualityLevels/Ultra_RPAsset.asset";
     private const string RendererPath = "Assets/ProjectSettings/URP-Mobile_Renderer.asset";
     private const string Tcp2ShaderPath = "Assets/JMO Assets/Toony Colors Pro/Shaders/Hybrid 2/TCP2 Hybrid Shader 2.tcp2shader";
     private const string GamePlayScenePath = "Assets/_Scenes/GamePlay.unity";
@@ -54,7 +55,6 @@ public static class MobileUrpSetup
         ConfigureRenderer((UniversalRendererData)pipeline.rendererDataList[0]);
 
         GraphicsSettings.defaultRenderPipeline = pipeline;
-        ClearQualityLevelOverrides();
         ConfigureShaderStripping();
         AssetDatabase.SaveAssets();
 
@@ -157,19 +157,6 @@ public static class MobileUrpSetup
         // GamePlay uses URP post-processing (Assets/Post Processing/GamePlay Volume Profile), which needs the default data.
         renderer.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>(PostProcessDataPath);
         EditorUtility.SetDirty(renderer);
-    }
-
-    private static void ClearQualityLevelOverrides()
-    {
-        var qualitySettings = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/QualitySettings.asset").FirstOrDefault();
-        if (qualitySettings == null)
-            return;
-
-        var so = new SerializedObject(qualitySettings);
-        var levels = so.FindProperty("m_QualitySettings");
-        for (int i = 0; i < levels.arraySize; i++)
-            levels.GetArrayElementAtIndex(i).FindPropertyRelative("customRenderPipeline").objectReferenceValue = null;
-        so.ApplyModifiedPropertiesWithoutUndo();
     }
 
     private static void ConfigureShaderStripping()

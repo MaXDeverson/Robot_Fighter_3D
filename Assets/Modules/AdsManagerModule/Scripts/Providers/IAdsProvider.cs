@@ -63,5 +63,23 @@ namespace Game.Ads
         /// <see cref="AdStatus.Failed"/> when it was not shown.
         /// </param>
         void ShowRewarded(Action<AdStatus> onClosed);
+
+        /// <summary>
+        /// Whether this network can ever have a loading ad here: false without an ad unit for it. The start of the game does
+        /// not wait for one then.
+        /// </summary>
+        bool HasLoadingAds { get; }
+
+        /// <summary>Shows the loading ad (AdMob's app open ad) as the game starts.</summary>
+        /// <param name="onClosed">
+        /// <see cref="AdStatus.Completed"/> once it was on screen and has closed, however it was closed;
+        /// <see cref="AdStatus.NotReady"/> when there was nothing to show; <see cref="AdStatus.Failed"/> when it could
+        /// not be shown.
+        /// </param>
+        /// <remarks>
+        /// The manager asks <see cref="IsAdAvailable"/> for <see cref="AdType.LoadingAd"/> only once the rules allow
+        /// one, so a network may start loading it on that first question rather than for every player.
+        /// </remarks>
+        void ShowLoadingAd(Action<AdStatus> onClosed);
     }
 }
