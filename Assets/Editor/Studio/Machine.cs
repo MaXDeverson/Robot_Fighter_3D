@@ -45,7 +45,7 @@ namespace Studio
                 View view = Plate.Camera(target, front ? 0 : -90, 0, H, 2.5f, wide / H); using (var plate = Plate.Shoot(k, view, w, Px, int.Parse(samples))) { Texture2D made = plate.Develop(film); Color32[] c = made.GetPixels32(); Object.DestroyImmediate(made); for (int i = 0; i < c.Length; i++) c[i] = Color32.Lerp(new Color32(20, 18, 38, 255), new Color32(c[i].r, c[i].g, c[i].b, 255), c[i].a / 255f); for (int y = 0; y < Px; y++) System.Array.Copy(c, y * w, px, y * Px + (front ? 0 : FrontPx), w); log += plate.Report + "\n"; }
             }
             var t = new Texture2D(Px, Px, TextureFormat.RGB24, false); t.SetPixels32(px); Directory.CreateDirectory(Path.GetDirectoryName(Tex)); File.WriteAllBytes(Tex, t.EncodeToPNG()); Object.DestroyImmediate(t); AssetDatabase.ImportAsset(Tex);
-            var im = (TextureImporter)AssetImporter.GetAtPath(Tex); im.sRGBTexture = true; im.mipmapEnabled = true; im.wrapMode = TextureWrapMode.Clamp; im.maxTextureSize = 512; im.textureCompression = TextureImporterCompression.CompressedHQ; im.SaveAndReimport();
+            var im = (TextureImporter)AssetImporter.GetAtPath(Tex); im.sRGBTexture = true; im.mipmapEnabled = true; im.wrapMode = TextureWrapMode.Clamp; im.maxTextureSize = 512; im.textureCompression = TextureImporterCompression.CompressedHQ; im.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = "Android", overridden = true, maxTextureSize = im.maxTextureSize, format = TextureImporterFormat.ASTC_6x6 }); im.SaveAndReimport();
             return log + Install();
         }
 

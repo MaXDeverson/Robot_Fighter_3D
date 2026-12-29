@@ -550,7 +550,7 @@ public static class NeonStageBuilder
         File.WriteAllBytes(path, t.EncodeToPNG());
         UnityEngine.Object.DestroyImmediate(t);
         AssetDatabase.ImportAsset(path);
-        Import(path, false, true, TextureWrapMode.Clamp, false, 2048, 1);
+        Import(path, false, true, TextureWrapMode.Clamp, false, 2048, 1, TextureImporterFormat.ASTC_8x8);
         return path;
     }
 
@@ -564,11 +564,11 @@ public static class NeonStageBuilder
             bool wall = System.Enum.GetValues(typeof(Theme)).Cast<Theme>().Any(t => Walls(t).Contains(n) && Open(t)), floor = n.StartsWith("floor_"), normal = n.EndsWith("_n"), far = n.StartsWith("far_"), sky = n.StartsWith("sky_"), ring = n == "floor_ring";
             bool known = wall || floor || far || sky || n == "gate" || Walls(Theme.Club).Contains(n) || Walls(Theme.Metro).Contains(n);
             if (!known) continue; // pictures of the former levels
-            Import(path, wall || far || ring, !normal, (floor && !ring) || far || sky ? TextureWrapMode.Repeat : TextureWrapMode.Clamp, true, floor ? 1024 : 2048, floor ? 4 : 1);
+            Import(path, wall || far || ring, !normal, (floor && !ring) || far || sky ? TextureWrapMode.Repeat : TextureWrapMode.Clamp, true, floor ? 1024 : 2048, floor ? 4 : 1, far || (floor && !normal) ? TextureImporterFormat.ASTC_6x6 : TextureImporterFormat.ASTC_8x8); // the ground and the skyline lose their fine detail in 8x8
         }
     }
 
-    public static void Import(string path, bool alpha, bool srgb, TextureWrapMode wrap, bool mips, int size, int aniso)
+    public static void Import(string path, bool alpha, bool srgb, TextureWrapMode wrap, bool mips, int size, int aniso, TextureImporterFormat phone = TextureImporterFormat.ASTC_6x6)
     {
         var ti = (TextureImporter)AssetImporter.GetAtPath(path);
         if (ti == null) return;
@@ -581,8 +581,8 @@ public static class NeonStageBuilder
         ti.anisoLevel = aniso;
         ti.maxTextureSize = size;
         ti.wrapModeV = wrap == TextureWrapMode.Repeat && Path.GetFileName(path).StartsWith("floor_") ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
-        ti.npotScale = TextureImporterNPOTScale.None;
-        ti.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = "Android", overridden = true, maxTextureSize = size, format = TextureImporterFormat.ASTC_6x6 });
+        ti.npotScale = mips ? TextureImporterNPOTScale.ToNearest : TextureImporterNPOTScale.None; // Unity leaves a picture with mipmaps uncompressed when its sides are not powers of two
+        ti.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = "Android", overridden = true, maxTextureSize = size, format = phone });
         ti.SaveAndReimport();
     }
 }

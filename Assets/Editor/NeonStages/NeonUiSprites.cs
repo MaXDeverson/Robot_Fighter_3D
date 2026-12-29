@@ -57,7 +57,7 @@ public static class NeonUiSprites
         ti.ReadTextureSettings(settings);
         settings.spriteMeshType = SpriteMeshType.FullRect;
         ti.SetTextureSettings(settings);
-        ti.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = "Android", overridden = true, maxTextureSize = size, format = TextureImporterFormat.ASTC_5x5 });
+        ti.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = "Android", overridden = true, maxTextureSize = size, format = TextureImporterFormat.ASTC_6x6 });
         ti.SaveAndReimport();
     }
 }

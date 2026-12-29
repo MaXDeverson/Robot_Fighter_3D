@@ -36,7 +36,7 @@ namespace Studio
         private static void Write(string file, Color[] c, int wide, int size)
         {
             var t = new Texture2D(wide, Px, TextureFormat.RGB24, false); t.SetPixels(c); Directory.CreateDirectory(Path.GetDirectoryName(file)); File.WriteAllBytes(file, t.EncodeToPNG()); Object.DestroyImmediate(t); AssetDatabase.ImportAsset(file);
-            var im = (TextureImporter)AssetImporter.GetAtPath(file); im.sRGBTexture = true; im.mipmapEnabled = true; im.wrapModeU = TextureWrapMode.Repeat; im.wrapModeV = TextureWrapMode.Clamp; im.maxTextureSize = size; im.textureCompression = TextureImporterCompression.CompressedHQ; im.SaveAndReimport();
+            var im = (TextureImporter)AssetImporter.GetAtPath(file); im.sRGBTexture = true; im.mipmapEnabled = true; im.wrapModeU = TextureWrapMode.Repeat; im.wrapModeV = TextureWrapMode.Clamp; im.maxTextureSize = size; im.textureCompression = TextureImporterCompression.CompressedHQ; im.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = "Android", overridden = true, maxTextureSize = im.maxTextureSize, format = TextureImporterFormat.ASTC_6x6 }); im.SaveAndReimport();
         }
 
         private static void PaintWhole()
