@@ -2,12 +2,26 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using Zenject;
 
 public class InAppScr : MonoBehaviour
 {
     public GameObject removeAds, unlock_players, unlock_levels, unlock_everything;
 
-    public void OnEnable()
+    [Inject] private Purchaser _purchaser;
+
+    private void OnEnable()
+    {
+        _purchaser.Changed += Refresh;
+        Refresh();
+    }
+
+    private void OnDisable()
+    {
+        _purchaser.Changed -= Refresh;
+    }
+
+    private void Refresh()
     {
         bool unlockCharacters = true;
         for (int count = 0; count <= 5; count++)

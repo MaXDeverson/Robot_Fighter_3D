@@ -145,10 +145,7 @@ public class Garrage : MonoBehaviour {
         characters[count].transform.GetChild(0).transform.eulerAngles = POS_ROT.transform.eulerAngles;
         characters[count].transform.GetChild(0).transform.localPosition = POS_ROT.transform.position;
 
-        count = count - 1;
-        if (count < 0) {
-            count = characters.Length - 1;
-		}
+        do count = (count + characters.Length - 1) % characters.Length; while (characters[count] == null);
         ActiveVehicles(count);
     }
     public void RightArrow()
@@ -158,10 +155,7 @@ public class Garrage : MonoBehaviour {
         characters[count].transform.GetChild(0).transform.eulerAngles = POS_ROT.transform.eulerAngles;
         characters[count].transform.GetChild(0).transform.localPosition = POS_ROT.transform.position;
 
-        count = count + 1;
-		if (count >= characters.Length) {
-            count = 0;
-		}
+        do count = (count + 1) % characters.Length; while (characters[count] == null);
         ActiveVehicles(count);
     }
 	public void Ok()
@@ -181,6 +175,7 @@ public class Garrage : MonoBehaviour {
 	{
         count = j;
 		for (int i = 0; i < characters.Length; i++) {
+			if (characters[i] == null) continue; // the number of a fighter who was removed
 			if (i == j) {
                 characters[i].SetActive (true);
                 active_characters[i].SetActive(true);
@@ -197,6 +192,7 @@ public class Garrage : MonoBehaviour {
 	void HideAllVehicles ()
 	{
 		for (int i = 0; i < characters.Length; i++) {
+			if (characters[i] == null) continue; // the number of a fighter who was removed
             characters[i].SetActive (false);
 		}
 	}

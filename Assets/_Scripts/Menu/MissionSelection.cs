@@ -82,7 +82,7 @@ public class MissionSelection : MonoBehaviour {
 
         foreach (var item in characters)
         {
-            item.SetActive(false);
+            if (item != null) item.SetActive(false);
         }
 
         UnlockLevelButtons();

@@ -17,7 +17,8 @@ public static class FighterGarage
     {
         var scene = EditorSceneManager.OpenScene(Scene); var garage = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Garrage>(true)).First(); FighterCasting.Role[] heroes = FighterCasting.Roles.Where(r => r.Hero).ToArray(); string log = "";
         RuntimeAnimatorController brain = garage.characters[0].GetComponentsInChildren<Animator>(true).Select(a => a.runtimeAnimatorController).First(c => c != null);
-        for (int i = 0; i < garage.characters.Length; i++) log += Dress(garage.characters[i], heroes[i], brain) + "\n";
+        GameObject[] places = garage.characters.Where(c => c != null).ToArray(); // the number of a fighter who is gone stays empty
+        for (int i = 0; i < places.Length; i++) log += Dress(places[i], heroes[i], brain) + "\n";
         Light sun = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Light>(true)).First(l => l.type == LightType.Directional); sun.color = new Color(1f, 0.93f, 0.88f); sun.intensity = 1.12f; sun.shadows = LightShadows.None; sun.transform.rotation = Quaternion.Euler(44, 28, 0);
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight; RenderSettings.ambientSkyColor = new Color(0.36f, 0.30f, 0.54f); RenderSettings.ambientEquatorColor = new Color(0.30f, 0.21f, 0.42f); RenderSettings.ambientGroundColor = new Color(0.20f, 0.12f, 0.27f);
         EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); return log;

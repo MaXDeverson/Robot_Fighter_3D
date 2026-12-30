@@ -7,8 +7,8 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Kira
-  m_Shader: {fileID: 4800000, guid: 000634f12dbd5e34ca926f29f063c60a, type: 3}
+  m_Name: Drum Mirror
+  m_Shader: {fileID: 4800000, guid: 5e338c496c737bb44bc7f0df372d0040, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -24,31 +24,27 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 1dfc6c6e7fb745c45b70afce9990940e, type: 3}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
-    - _BumpMap:
-        m_Texture: {fileID: 2800000, guid: 0c7a30d6ed6473647852d9207a2f154f, type: 3}
+        m_Texture: {fileID: 2800000, guid: 1b6a8d504207a654a96437563ef5938a, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MaskMap:
-        m_Texture: {fileID: 2800000, guid: ab265e315387b47498c493a67532146d, type: 3}
+        m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _GlowPower: 2.2
-    - _RampSmooth: 0.26
-    - _RampThreshold: 0.55
-    - _Relief: 2
-    - _RimMax: 0.95
+    - _GlowPower: 0
+    - _RampSmooth: 0.3
+    - _RampThreshold: 0.5
+    - _Relief: 0
+    - _RimMax: 1
     - _RimMin: 0.5
-    - _SpecStrength: 1.1
+    - _SpecStrength: 0
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
-    - _RimLeft: {r: 0.1, g: 0.8, b: 1, a: 1}
-    - _RimRight: {r: 1, g: 0.2, b: 0.8, a: 1}
-    - _Scatter: {r: 0.24, g: 0.07, b: 0.05, a: 1}
-    - _ShadowColor: {r: 0.3, g: 0.23, b: 0.44, a: 1}
+    - _RimLeft: {r: 0, g: 0, b: 0, a: 1}
+    - _RimRight: {r: 0, g: 0, b: 0, a: 1}
+    - _Scatter: {r: 0, g: 0, b: 0, a: 1}
+    - _ShadowColor: {r: 0.36, g: 0.28, b: 0.55, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

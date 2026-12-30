@@ -24,6 +24,7 @@ public class PlayerSpawnPoint : MonoBehaviour
 
 
         int selectedChar = PlayerPrefs.GetInt("SelectedCharacter");
+        if (Players[selectedChar] == null) selectedChar = 0; // chosen before the fighter was removed
         ////////////////////////////////////////////////
         ////get selected player from character selection screen
         //if(GlobalGameSettings.Player1Prefab) {

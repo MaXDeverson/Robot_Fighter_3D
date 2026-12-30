@@ -424,15 +424,19 @@ public static partial class NeonInterfaceBuilder
     {
         Heading(garage, font, "SELECT FIGHTER");
         Transform list = garage.Find("panle");
-        Place((RectTransform)list, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(24, -46), new Vector2(404, 404));
         list.Find("Image").GetComponent<Image>().enabled = false;
         list.Find("Text").GetComponent<Text>().enabled = false;
-        string[] faces = { "CHAR1", "CHAR1 (1)", "CHAR1 (2)", "CHAR1 (3)" };
-        for (int i = 0; i < faces.Length; i++)
+        // one under another. The number of the button is the number of the fighter in Garrage, in PlayerSpawnPoint and in the saved
+        // purchases, so the others keep their numbers: 2 is empty (the fighter was removed), 4 is Jin, who is not offered
+        const float face = 172, step = 184;
+        (string button, string picture)[] offered = { ("CHAR1", "face_1"), ("CHAR1 (1)", "face_2"), ("CHAR1 (3)", "face_3") };
+        Place((RectTransform)list, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(24, -46), new Vector2(face + 24, step * offered.Length + 12));
+        foreach (Transform button in list) if (button.name.StartsWith("CHAR1")) button.gameObject.SetActive(offered.Any(o => o.button == button.name));
+        for (int i = 0; i < offered.Length; i++)
         {
-            Transform button = list.Find(faces[i]);
-            Picture(button.GetComponent<Image>(), "face_" + (i + 1));
-            Place((RectTransform)button, Mid, Mid, new Vector2(i % 2 == 0 ? -91 : 91, i < 2 ? 91 : -91), new Vector2(172, 172));
+            Transform button = list.Find(offered[i].button);
+            Picture(button.GetComponent<Image>(), offered[i].picture);
+            Place((RectTransform)button, Mid, Mid, new Vector2(0, ((offered.Length - 1) / 2f - i) * step), new Vector2(face, face));
             Transform frame = button.GetChild(0);
             Picture(frame.GetComponent<Image>(), "frame_select");
             Place((RectTransform)frame, Mid, Mid, Vector2.zero, new Vector2(184, 184));

@@ -166,10 +166,10 @@ function menuButtons() {
   sprite('frame_select', 306, 306, g => { cut(g, 15, 15, 276, 276, 0, 0, 46, 0); line(g, C.sun, 9); g.fillStyle = C.sun; g.fillRect(15, 15, 58, 16); });
   sprite('tag_ads', 226, 136, g => { cut(g, 5, 14, 216, 108, 0, 0, 26, 0); fill(g, C.dark); line(g, C.sun, 5); icon(g, 'play', 54, 68, .5, C.sun); text(g, 'ADS', 136, 71, 84, C.sun); });
 }
-const heroes = [['Kai', '#3F78C9'], ['Rick', '#C79A2B'], ['Alex', '#A8612F'], ['Kira', '#C2562A'], ['Jin', '#3B9A68']];
+const heroes = [['Kai', '#3F78C9'], ['Rick', '#C79A2B'], ['Alex', '#A8612F'], ['Jin', '#3B9A68']];
 async function menuPictures() {
   const head = {}; for (const [n] of heroes) head[n] = await load(`src/heads/${n}.png`);
-  let i = 1; for (const [n, tint] of heroes.slice(0, 4)) sprite('face_' + i++, 300, 300, g => {
+  let i = 1; for (const [n, tint] of heroes.slice(0, 3)) sprite('face_' + i++, 300, 300, g => {
     cut(g, 6, 6, 288, 288, 0, 0, 44, 0); g.save(); g.clip(); g.fillStyle = down(g, 0, 300, '#26313D', '#10151C'); g.fillRect(0, 0, 300, 300); const f = g.createRadialGradient(190, 90, 10, 150, 150, 210); f.addColorStop(0, tint); f.addColorStop(1, tint + '00'); g.globalAlpha = .42; g.fillStyle = f; g.fillRect(0, 0, 300, 300); g.globalAlpha = 1;
     g.drawImage(head[n], 6, 10, 290, 290); g.restore(); cut(g, 6, 6, 288, 288, 0, 0, 44, 0); line(g, '#566678', 5);
   });
@@ -178,11 +178,11 @@ async function menuPictures() {
   const glow = (g, y = 340) => { const f = g.createRadialGradient(267, y, 20, 267, y, 270); f.addColorStop(0, 'rgba(86,120,150,.38)'); f.addColorStop(1, 'rgba(86,120,150,0)'); g.fillStyle = f; g.fillRect(0, 113, 534, 620); };
   const fade = (g, from, to) => { const f = g.createLinearGradient(0, from, 0, to); f.addColorStop(0, 'rgba(14,18,25,0)'); f.addColorStop(1, 'rgba(14,18,25,1)'); g.fillStyle = f; g.fillRect(8, from, 518, 740 - from); };
   card('shop_noads', 'REMOVE ADS', g => { glow(g); icon(g, 'noads', 267, 345, 3.2, C.text, C.red); });
-  card('shop_chars', 'ALL CHARACTERS', g => { glow(g); g.drawImage(soft('Rick'), 10, 130, 280, 280); g.drawImage(soft('Kira'), 240, 130, 280, 280); g.drawImage(soft('Alex'), -30, 270, 290, 290); g.drawImage(soft('Jin'), 262, 270, 290, 290); g.drawImage(soft('Kai'), 98, 240, 340, 340); fade(g, 500, 580); });
+  card('shop_chars', 'ALL CHARACTERS', g => { glow(g); g.drawImage(soft('Rick'), 0, 140, 310, 310); g.drawImage(soft('Alex'), 226, 140, 310, 310); g.drawImage(soft('Kai'), 98, 240, 340, 340); fade(g, 500, 580); });
   const t = [await stage('town'), await stage('harbor'), await stage('club')];
   const thumb = (g, c, x, y, w, h) => { cut(g, x, y, w, h, 0, 0, 24, 0); g.save(); g.clip(); g.drawImage(c, x, y, w, h); g.restore(); cut(g, x, y, w, h, 0, 0, 24, 0); line(g, C.mute, 4); };
   card('shop_levels', 'ALL LEVELS', g => { glow(g); thumb(g, t[1], 40, 146, 270, 180); thumb(g, t[2], 222, 262, 270, 180); thumb(g, t[0], 72, 384, 270, 180); });
-  card('shop_all', 'EVERYTHING', g => { glow(g); g.drawImage(soft('Rick'), 0, 130, 300, 300); g.drawImage(soft('Kira'), 236, 130, 300, 300); g.drawImage(soft('Kai'), 82, 190, 370, 370); fade(g, 440, 560); thumb(g, t[0], 60, 474, 150, 100); icon(g, 'noads', 420, 524, 1.05, C.text, C.red); });
+  card('shop_all', 'EVERYTHING', g => { glow(g); g.drawImage(soft('Rick'), 0, 130, 300, 300); g.drawImage(soft('Alex'), 236, 130, 300, 300); g.drawImage(soft('Kai'), 82, 190, 370, 370); fade(g, 440, 560); thumb(g, t[0], 60, 474, 150, 100); icon(g, 'noads', 420, 524, 1.05, C.text, C.red); });
 }
 // ---------------------------------------------------------------- pictures of the levels
 const Stages = { town: ['town_ramen', 'sky_town', .02, .56], harbor: ['harbor_stack', 'sky_harbor', .05, .72], harbornight: ['harbor_cargo', 'sky_night', 0, .62], roofs: ['roof_hut', 'sky_old', 0, .6], club: ['club_wall', null, 0, .66], metro: ['metro_wall', null, .05, .66] };
@@ -209,7 +209,7 @@ for (const n in LOGO) LOGO[n] = LOGO[n].map(([x, y]) => [x / 868, y / 434]);
   try {
     const f = new FontFace('Bebas', "url('../../Assets/Art/UI/Fonts/Bebas-Regular.ttf')"); await f.load(); document.fonts.add(f);
     const what = new URLSearchParams(location.search).get('what') || 'all';
-    if (what !== 'backdrops') { plates(); await controls(); words(); menuButtons(); await menuPictures(); await levels(); for (const n of ['Kai', 'Rick', 'Kira', 'Alex', 'Jin', 'Riot', 'Jax', 'Kao', 'Brick', 'Blaze', 'Vexa', 'Krane', 'Zero']) { const h = await load(`src/heads/${n}.png`); sprite('head_' + n, 256, 256, g => { g.imageSmoothingQuality = 'high'; g.drawImage(h, 0, 0, 256, 256); }); } }
+    if (what !== 'backdrops') { plates(); await controls(); words(); menuButtons(); await menuPictures(); await levels(); for (const n of ['Kai', 'Rick', 'Alex', 'Jin', 'Riot', 'Jax', 'Kao', 'Brick', 'Blaze', 'Vexa', 'Krane', 'Zero']) { const h = await load(`src/heads/${n}.png`); sprite('head_' + n, 256, 256, g => { g.imageSmoothingQuality = 'high'; g.drawImage(h, 0, 0, 256, 256); }); } }
     if (what !== 'plates') await backdrops();
   } catch (e) { const a = document.createElement('i'); a.id = 'ERROR'; a.textContent = e.stack; out.appendChild(a); }
   document.title = 'done';

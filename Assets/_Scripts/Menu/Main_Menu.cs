@@ -9,6 +9,7 @@ public class Main_Menu : MonoBehaviour {
 
     [Inject] private IPrivacyService _privacy;
     [Inject] private SceneLoader _sceneLoader;
+    [Inject] private Purchaser _purchaser;
 
     public GameObject removeAdBtn, unlockallBtn, SelectionPanel;
 	public GameObject MissionSelectionPanel;
@@ -26,10 +27,8 @@ public class Main_Menu : MonoBehaviour {
         //PlayerPrefs.DeleteAll();
         
         EnableRespectivePanel.menuPanelNum = 1;
-        if (PlayerPrefs.GetInt("ADSUNLOCK") != 0)
-        {
-            removeAdBtn.SetActive(false);
-        }
+        _purchaser.Changed += HideRemoveAdsWhenOwned;
+        HideRemoveAdsWhenOwned();
         if (PlayerPrefs.GetInt("UnlockedLevels") >= 19 && PlayerPrefs.GetInt("ADSUNLOCK") != 0
             && PlayerPrefs.GetInt("jetPrice_01") == 0 && PlayerPrefs.GetInt("jetPrice_02") == 0
             && PlayerPrefs.GetInt("jetPrice_03") == 0 && PlayerPrefs.GetInt("jetPrice_04") == 0)
@@ -51,6 +50,17 @@ public class Main_Menu : MonoBehaviour {
         inappCounterVar++;
        
         //iconAd.SetActive(true);
+    }
+
+    void OnDisable()
+    {
+        _purchaser.Changed -= HideRemoveAdsWhenOwned;
+    }
+
+    void HideRemoveAdsWhenOwned()
+    {
+        if (Purchaser.IsAdsRemoved)
+            removeAdBtn.SetActive(false);
     }
 
     void Start()
@@ -82,7 +92,7 @@ public class Main_Menu : MonoBehaviour {
     void FirstTime()
     {
         PlayerPrefs.SetInt("FirstTime", 1);
-        PlayerPrefs.SetInt("UnlockedLevels", 0);
+        // UnlockedLevels starts at 0 by itself: after a reinstall the store may have given the bought levels back already.
         PlayerPrefs.SetFloat("Volume", 1f);
         PlayerPrefs.SetFloat("Music", 1f);
         PlayerPrefs.SetInt("jetPrice_01", 7000); PlayerPrefs.SetInt("jetPrice_02", 13500);
@@ -172,9 +182,10 @@ public class Main_Menu : MonoBehaviour {
     {
          PlayerPrefs.SetInt("TotalScore", PlayerPrefs.GetInt("TotalScore") + 10000);
     }
+    // The admin button: the same as the purchase, without the store
     public void RemoveAds()
     {
-        PlayerPrefs.SetInt("ADSUNLOCK", 1);
+        _purchaser.Unlock(Purchaser.RemoveAdsId);
         Debug.Log("Remove ads");
     }
     // 19 is the last of the 20 levels, the same cap the level completion and the purchase use

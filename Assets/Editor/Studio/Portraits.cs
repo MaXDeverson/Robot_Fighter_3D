@@ -19,7 +19,7 @@ namespace Studio
 
         public static readonly Dictionary<string, Look> Looks = new Dictionary<string, Look>
         {
-            { "Kai", new Look { Left = "2a7cff", Right = "bfe0ff", Mirrored = true, Up = -0.004f } }, { "Rick", new Look { Left = "ffb020", Right = "7fb8ff" } }, { "Kira", new Look { Left = "ff6a20", Right = "8fc4ff" } }, { "Alex", new Look { Left = "ff8a30", Right = "7fb8ff" } }, { "Jin", new Look { Left = "30e890", Right = "ff8a30" } },
+            { "Kai", new Look { Left = "2a7cff", Right = "bfe0ff", Mirrored = true, Up = -0.004f } }, { "Rick", new Look { Left = "ffb020", Right = "7fb8ff" } }, { "Alex", new Look { Left = "ff8a30", Right = "7fb8ff" } }, { "Jin", new Look { Left = "30e890", Right = "ff8a30" } },
             { "Riot", new Look { Left = "ff3a50", Right = "8fb4ff", Size = 0.54f, Up = 0.02f } }, { "Jax", new Look { Left = "ff8a40", Right = "3a7cff" } }, { "Kao", new Look { Left = "ff5a30", Right = "ffc080" } }, { "Brick", new Look { Left = "6fb0ff", Right = "ff4040", Size = 0.52f } }, { "Blaze", new Look { Left = "ff7a10", Right = "ff2a40" } },
             { "Vexa", new Look { Left = "40e0ff", Right = "c8d8ff" } }, { "Krane", new Look { Left = "40d0ff", Right = "ff8030", Size = 0.52f } }, { "Zero", new Look { Left = "30ffe0", Right = "7fa8ff" } },
         };

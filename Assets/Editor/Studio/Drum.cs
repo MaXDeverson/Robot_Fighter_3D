@@ -12,7 +12,7 @@ namespace Studio
     {
         private const float Size = 1.247f, Wall = 0.287f, Coals = 0.72f; private const int Px = 512, Wide = 1024, Sides = 26; // Size: the barrel of the game is 1.10 high, the painted one 0.88
         private const string Prefab = "Assets/_Prefabs/BeatEmUp/Props/DrumBarrel.prefab", Broken = "Assets/_Prefabs/BeatEmUp/Props/DrumBarrelDestroyed.prefab", OldTex = "Assets/Art/Textures/BeatEmUp/DrumBarrel_D.png";
-        private const string Tex = "Assets/Art/Textures/Neon/Things/drum.png", ScrapTex = "Assets/Art/Textures/Neon/Things/drum_scrap.png", MeshAt = "Assets/Art/Models/Environment/Neon Drum.asset", Mat = "Assets/Art/Materials/Neon/";
+        private const string Tex = "Assets/Art/Textures/Neon/Things/drum.png", ScrapTex = "Assets/Art/Textures/Neon/Things/drum_scrap.png", MeshAt = "Assets/Art/Models/Environment/Neon Drum.asset", Mat = "Assets/Art/Materials/Neon/", SpotTex = "Assets/Art/Textures/Neon/Things/drum_shadow.png", Quad = "Assets/Art/Models/BeatEmUp/Player/Quad.FBX";
         // radius, height from below to above: the outside of Props.Barrel with an open top
         private static readonly Vector2[] Outside = { new Vector2(0.300f, 0f), new Vector2(0.300f, 0.012f), new Vector2(0.292f, 0.028f), new Vector2(0.287f, 0.034f), new Vector2(0.287f, 0.285f), new Vector2(0.299f, 0.297f), new Vector2(0.299f, 0.306f), new Vector2(0.287f, 0.318f), new Vector2(0.287f, 0.565f), new Vector2(0.299f, 0.577f), new Vector2(0.299f, 0.586f), new Vector2(0.287f, 0.598f), new Vector2(0.287f, 0.850f), new Vector2(0.300f, 0.866f), new Vector2(0.298f, 0.880f), new Vector2(0.284f, 0.882f) };
         private static readonly Vector2[] Inside = { new Vector2(0.284f, 0.882f), new Vector2(0.274f, 0.872f), new Vector2(0.274f, Coals) };
@@ -92,6 +92,34 @@ namespace Studio
             var m = AssetDatabase.LoadAssetAtPath<Material>(Mat + name + ".mat"); if (m == null) AssetDatabase.CreateAsset(m = new Material(Shader.Find("Neon/Character")), Mat + name + ".mat"); m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(tex)); m.SetFloat("_SpecStrength", 0.30f); m.SetFloat("_RampSmooth", 0.42f); EditorUtility.SetDirty(m); return m;
         }
 
+        /// <summary>The game has no shadow maps: a dark spot under the barrel and its image in the wet street show that it stands on the ground.</summary>
+        public static string Ground()
+        {
+            const int px = 128; const float wide = 1.5f; var t = new Texture2D(px, px, TextureFormat.RGBA32, false); // wide: metres of the spot, the foot of the barrel covers half of it
+            for (int y = 0; y < px; y++) for (int x = 0; x < px; x++) { float r = new Vector2(x + 0.5f - px / 2f, y + 0.5f - px / 2f).magnitude / (px / 2f); t.SetPixel(x, y, new Color(1, 1, 1, Mathf.Pow(1 - Mathf.Clamp01((r - 0.46f) / 0.52f), 2.4f))); }
+            File.WriteAllBytes(SpotTex, t.EncodeToPNG()); Object.DestroyImmediate(t); AssetDatabase.ImportAsset(SpotTex);
+            var im = (TextureImporter)AssetImporter.GetAtPath(SpotTex); im.alphaIsTransparency = true; im.wrapMode = TextureWrapMode.Clamp; im.maxTextureSize = px; im.SaveAndReimport();
+
+            Material spot = Get("Drum Shadow", "Legacy Shaders/Particles/Alpha Blended"), mirror = Get("Drum Mirror", "Neon/Street Mirror");
+            spot.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>(SpotTex)); spot.SetColor("_TintColor", new Color(0, 0, 0, 0.42f)); mirror.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex)); EditorUtility.SetDirty(spot); EditorUtility.SetDirty(mirror);
+
+            GameObject root = PrefabUtility.LoadPrefabContents(Prefab);
+            Transform s = Child(root, "Contact Shadow", AssetDatabase.LoadAllAssetsAtPath(Quad).OfType<Mesh>().First(), spot); s.localPosition = Vector3.up * 0.02f; s.localScale = Vector3.one * wide;
+            Child(root, "Street Mirror", AssetDatabase.LoadAssetAtPath<Mesh>(MeshAt), mirror);
+            PrefabUtility.SaveAsPrefabAsset(root, Prefab); PrefabUtility.UnloadPrefabContents(root); AssetDatabase.SaveAssets(); return "shadow and mirror image are in the prefab";
+        }
+
+        private static Material Get(string name, string shader)
+        {
+            var m = AssetDatabase.LoadAssetAtPath<Material>(Mat + name + ".mat"); if (m == null) AssetDatabase.CreateAsset(m = new Material(Shader.Find(shader)), Mat + name + ".mat"); return m;
+        }
+
+        private static Transform Child(GameObject root, string name, Mesh mesh, Material m)
+        {
+            Transform t = root.transform.Find(name); if (t == null) { t = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer)).transform; t.SetParent(root.transform, false); }
+            t.gameObject.layer = root.layer; t.GetComponent<MeshFilter>().sharedMesh = mesh; var r = t.GetComponent<MeshRenderer>(); r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false; return t;
+        }
+
         /// <summary>Paints the barrel and its parts, builds the mesh and puts everything into the prefabs of the game.</summary>
         public static string Make()
         {
@@ -99,7 +127,7 @@ namespace Studio
             Material whole = Load("Drum", Tex), scrap = Load("Drum Scrap", ScrapTex);
             GameObject root = PrefabUtility.LoadPrefabContents(Prefab); root.GetComponent<MeshFilter>().sharedMesh = mesh; root.GetComponent<MeshRenderer>().sharedMaterial = whole; PrefabUtility.SaveAsPrefabAsset(root, Prefab); PrefabUtility.UnloadPrefabContents(root);
             root = PrefabUtility.LoadPrefabContents(Broken); int parts = 0; foreach (MeshRenderer r in root.GetComponentsInChildren<MeshRenderer>(true)) { r.sharedMaterials = r.sharedMaterials.Select(m => scrap).ToArray(); parts++; } PrefabUtility.SaveAsPrefabAsset(root, Broken); PrefabUtility.UnloadPrefabContents(root);
-            AssetDatabase.SaveAssets(); return $"mesh {mesh.vertexCount} vertices, {mesh.triangles.Length / 3} triangles, {parts} broken parts painted";
+            AssetDatabase.SaveAssets(); Ground(); return $"mesh {mesh.vertexCount} vertices, {mesh.triangles.Length / 3} triangles, {parts} broken parts painted";
         }
     }
 }

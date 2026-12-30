@@ -139,14 +139,6 @@ public class Manager : MonoBehaviour
         dia_pause.SetActive(true);
 
         print("LEVEL PAUSED...");
-
-        if (PlayerPrefs.GetInt("ADSUNLOCK") == 0)
-        {
-            //UnityAdsManager.Instance.ShowUnityVideoAd();
-            //MobileAds.Instance.Show_InterstitialAd();
-            //  McFairyAdsMediation.Instance.ShowInterstitialAd(1);
-
-        }
     }
     void ShowObjective()
     {
@@ -173,35 +165,34 @@ public class Manager : MonoBehaviour
 
     public void Btn_MainMenu()
     {
-        //MobileAds.Instance.Show_InterstitialAd();
-        EnableRespectivePanel.menuPanelNum = 1;
-        Time.timeScale = 1f;
-        StartCoroutine(AsynchronousLoad("Menu"));
+        // Up before the ad: it covers the buttons, so the menu is not asked for twice
         loadingScreenBG.SetActive(true);
-        AudioListener.pause = false;
-
+        _ads.ShowInterstitial(_ =>
+        {
+            EnableRespectivePanel.menuPanelNum = 1;
+            Time.timeScale = 1f;
+            StartCoroutine(AsynchronousLoad("Menu"));
+            AudioListener.pause = false;
+        }, "home");
     }
 
     // Esc / P / gamepad Start press the pause button, and Resume in the pause screen (Esc / gamepad B too):
     // a GamepadButtonShortcut on each. The pause button answers only while no screen with buttons is open.
     public void Btn_Paused()
     {
-        _ads.ShowInterstitial(_ => {
-            AudioListener.pause = true;
-            GameObject.Find("AudioSource").GetComponent<AudioSource>().enabled = false;
+        AudioListener.pause = true;
+        GameObject.Find("AudioSource").GetComponent<AudioSource>().enabled = false;
 
-            PauseFunction();
-        }, "pause");
-
+        PauseFunction();
     }
 
     public void Btn_Restart()
     {
+        loadingScreenBG.SetActive(true);
         _ads.ShowInterstitial(_ =>
         {
             Time.timeScale = 1f;
             StartCoroutine(AsynchronousLoad("GamePlay"));
-            loadingScreenBG.SetActive(true);
             AudioListener.pause = false;
         }, "restart");
 
@@ -210,14 +201,10 @@ public class Manager : MonoBehaviour
 
     public void Btn_Resume()
     {
-        _ads.ShowInterstitial(_ => {
-            AudioListener.pause = false;
-            GameObject.Find("AudioSource").GetComponent<AudioSource>().enabled = true;
-            Time.timeScale = 1;
-            dia_pause.SetActive(false);
-        }, "resume");
-
-
+        AudioListener.pause = false;
+        GameObject.Find("AudioSource").GetComponent<AudioSource>().enabled = true;
+        Time.timeScale = 1;
+        dia_pause.SetActive(false);
     }
 
     public void Btn_Next()

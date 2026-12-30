@@ -175,9 +175,8 @@ on when it is answered.
 * Only from `Loading Ad From Level` on, so a new player does not open the game on an ad, and never with an ad block.
 * On a cold start the network is still loading: the request waits up to `Loading Ad Max Wait` seconds, then the game goes on
   without the ad.
-* Without an ad unit (`HasLoadingAds` is false) nothing is waited for. **The Android ad unit of this game is not set yet**:
-  create an app open ad unit in the AdMob console and put it in `Android Loading Ad Unit Id` of
-  `Prefabs/AdmobAdsProvider`. Development builds use Google's test ad.
+* Without an ad unit (`HasLoadingAds` is false) nothing is waited for. The Android one (`loading` in the AdMob console) is in
+  `Android Loading Ad Unit Id` of `Prefabs/AdmobAdsProvider`. Development builds use Google's test ad.
 * It starts the interstitial cooldown.
 
 ### Banner

@@ -31,6 +31,8 @@ public class BootInstaller : MonoInstaller
         // The physics steps per second of every quality level, kept up in every scene.
         Container.BindInterfacesTo<PhysicsRateApplier>().AsSingle().WithArguments(_adaptivePerformance);
         Container.BindInterfacesTo<AdsGameBridge>().AsSingle();
+        // The store connects at launch and gives back what the player owns, whatever scene comes next.
+        Container.BindInterfacesAndSelfTo<Purchaser>().AsSingle().NonLazy();
         // The ad network starts only once the player's privacy choices allow ads (PrivacyModule).
         Container.Bind<IAdsConsentSource>().To<PrivacyAdsConsentSource>().AsSingle();
         // The levels in the AdsConfig are the missions of the game.
