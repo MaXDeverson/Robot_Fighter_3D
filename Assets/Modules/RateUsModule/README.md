@@ -166,8 +166,8 @@ the particles' materials, `UI/Additive` from the UIParticle package but for the 
 * The game's moment is a **won mission**: `EnemyWaveSystem.LevelComplete` calls `TryShowAtMoment()` once the results are
   on the screen. The config (`Assets/Resources/Configs/RateUsConfig.asset`) is on **At Moment From Level**, from mission
   2, with the offer off. Missed there (offline), it asks after a later mission.
-* Banners and interstitials start at mission 3 (`AdsConfig`). `GameAdsLevelSource` counts a mission only once it is
-  played, so no ad comes up on the way out of mission 2, right after the rating.
+* Banners and interstitials start at mission 3 (`AdsConfig`). `GameAdsLevelSource` counts a mission opened by a
+  win only from the start of the next mission played, so no ad comes up on the way out of mission 2, right after the rating.
 * `Assets/_Scripts/Analytics/RateUsAnalyticsReporter.cs` (bound in the same installer) sends `RateUs:WindowShow`,
   `RateUs:Rate` (with an `online` field) and `RateUs:Rated` (not with the offer off).
 * `Packages/com.google.play.core` is the registry's 1.8.6 with one change: it depends on

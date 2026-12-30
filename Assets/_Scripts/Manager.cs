@@ -11,6 +11,7 @@ public class Manager : MonoBehaviour
 {
     [Inject] private IEventPublisher _events;
     [Inject] private IAdsManagerService _ads;
+    [Inject] private GameAdsLevelSource _adsLevel;
     [SerializeField] private UIManager _uiManager;
     public GameObject barish;
     public static Manager instance;
@@ -86,14 +87,9 @@ public class Manager : MonoBehaviour
 
     void Start()
     {
-        if(General.CurrentLevel > 0)
-        {
-            _ads.ShowBanner();
-        }
-        else
-        {
-            _ads.HideBanner();
-        }
+        // On every mission, the first one too: AdsConfig decides, by how far the player has got
+        _adsLevel.OnMissionStarted();
+        _ads.ShowBanner();
         HUD.SetActive(true);
         TouchPanel.SetActive(InputManager.ShowTouchControls);
 

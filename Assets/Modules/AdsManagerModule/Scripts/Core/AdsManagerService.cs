@@ -58,7 +58,6 @@ namespace Game.Ads
         private readonly IAdsLevelSource _levels;
         private readonly IAdsConsentSource _consent;
         private readonly AdBlock _adBlock;
-        private readonly string _network;
 
         private FullscreenRequest _fullscreen;
         private double? _cooldownStartedAt;
@@ -123,7 +122,6 @@ namespace Game.Ads
             _levels = levels;
             _consent = consent;
             _adBlock = new AdBlock(storage, clock);
-            _network = ReadNetwork(provider);
         }
 
         /// <inheritdoc />
@@ -420,7 +418,7 @@ namespace Game.Ads
             if (blocked.HasValue)
             {
                 LogHeldBack(Label(type, placement) + " not shown", type, blocked.Value);
-                Deliver(new AdResult(type, blocked.Value, placement, _network), onFinished);
+                Deliver(new AdResult(type, blocked.Value, placement, ReadNetwork(_provider)), onFinished);
                 return;
             }
 
@@ -517,7 +515,7 @@ namespace Game.Ads
             }
 
             Log(Label(request.Type, request.Placement) + " closed: " + status + ".");
-            Deliver(new AdResult(request.Type, status, request.Placement, _network), request.Callback);
+            Deliver(new AdResult(request.Type, status, request.Placement, ReadNetwork(_provider)), request.Callback);
         }
 
         private AdStatus? CheckFullscreen(AdType type)
@@ -743,7 +741,8 @@ namespace Game.Ads
 
         private void EnsureProviderInitialized()
         {
-            if (_providerInitialized || !ConsentAllowsAds())
+            // The real consent only: an offline stand-in on screen does not start the ad network early.
+            if (_providerInitialized || !ConsentGiven())
             {
                 return;
             }
@@ -759,9 +758,24 @@ namespace Game.Ads
             }
         }
 
+        /// <summary>
+        /// Whether ads may be shown now: the player's privacy choices allow them, or the provider on screen needs no
+        /// consent (offline: without internet UMP never answers on a fresh install).
+        /// </summary>
         private bool ConsentAllowsAds()
         {
+            return ConsentGiven() || ProviderWorksWithoutConsent();
+        }
+
+        private bool ConsentGiven()
+        {
             return _consent == null || _consent.CanRequestAds;
+        }
+
+        private bool ProviderWorksWithoutConsent()
+        {
+            IConsentFreeAdsProvider free = _provider as IConsentFreeAdsProvider;
+            return free != null && free.WorksWithoutConsent;
         }
 
         private void OnConsentChanged()
@@ -771,7 +785,7 @@ namespace Game.Ads
                 return;
             }
 
-            if (!_providerInitialized && ConsentAllowsAds())
+            if (!_providerInitialized && ConsentGiven())
             {
                 Log("The player's privacy choices allow ads: starting the ad network.");
             }
@@ -855,8 +869,9 @@ namespace Game.Ads
         }
 
         /// <summary>
-        /// The provider's name for analytics, read once. A provider that fails to name itself is still a network that
-        /// shows ads, so it is reported as <c>unknown</c> rather than breaking the manager.
+        /// The provider's name for analytics, read for every result: the offline stand-in can take over from the network
+        /// while the game runs. A provider that fails to name itself is still a network that shows ads, so it is reported
+        /// as <c>unknown</c> rather than breaking the manager.
         /// </summary>
         private static string ReadNetwork(IAdsProvider provider)
         {

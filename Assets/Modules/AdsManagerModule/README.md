@@ -33,6 +33,7 @@ except the manager's interface and the types it speaks in:
 | `AdType` | Banner, interstitial, rewarded. |
 | `IAdsLevelSource` | How far the player has got — asked of the game (see [Levels](#levels)). |
 | `IAdsConsentSource` | Whether the player's privacy choices allow ads — asked of the game (see [Consent](#consent)). |
+| `IAdsStubSource` | Whether the stub stands in for the network — optional, not bound in this game. |
 
 `BaseAdsProvider`, `IAdsProvider`, `AdsManagerService` itself, the config, the storage and the installer cannot even be
 named from outside the module. `AdsModuleBoundaryTests` fails the moment anything else turns public.
@@ -120,13 +121,15 @@ listener that throws is logged; the other listeners and the callback still run.
 
 ### Levels
 
-Each type of ad starts at a level (config; the loading ad starts at 6). The level is **the furthest level the
+Each type of ad starts at a level (config; the loading ad starts at 4). The level is **the furthest level the
 player has reached** — one past the highest level ever completed — not the level being played: a player who has got to
 level 20 and replays level 3 sees ads.
 
 The module cannot see the game's progress (it lives in `Assembly-CSharp`, which no module can reference), so it asks
 through `IAdsLevelSource`. `GameAdsLevelSource` (in `Assets/_Scripts/Ads/`) answers with the
-furthest open mission (`UnlockedLevels` + 1) and is bound in `BootInstaller`. Without a binding there are no level
+furthest open mission, whichever one is being played, and is bound in `BootInstaller`. A mission opened by a win counts
+from the start of the next mission played (`Manager` calls `OnMissionStarted`), so no ad lands on the results of the win
+that opened it. `Manager` asks for the banner on every mission, the first too. Without a binding there are no level
 limits, and the manager says so with a warning on start. A level source that throws holds every ad back rather than
 show one too early, and is reported once.
 
@@ -258,6 +261,32 @@ It is internal to the module, like every provider.
 
 ---
 
+## OfflineAdsProvider — no internet
+
+When **Provider** is `Network` and the device has no internet (`Application.internetReachability` is `NotReachable`,
+looked at twice a second), `SwitchableAdsProvider` hands everything to `Prefabs/OfflineAdsProvider.prefab` instead of the
+network, and back once the connection returns. Analytics get `offline` as the network. It sends nothing anywhere, so it
+is shown before the consent too; the network still waits for it.
+
+* **Banner:** a strip against the top of the safe area, where AdMob's banner is, saying `Offline banner`, with a countdown
+  (40 s) on its right that pulses every second (`Pulse Scale`, `Pulse Seconds`). The rules are the banner's own: its level, the ad block. `BannerScreenArea` reports it, so the HUD
+  keeps clear of it.
+* **Interstitial:** a full screen page with a "no connection" icon, `Please check internet connection` and an `OK (5s)`
+  button that works only after 5 s. It comes up **by itself when the banner countdown runs out** (not through the
+  manager's rules), and the countdown starts over once OK is pressed. `Pause Game` on the component holds the game, time
+  and sound, meanwhile: it can come up in the middle of a fight. An interstitial the game asks for through the manager
+  shows the same page, is paused by the manager and answers `Completed` on OK.
+* **Rewarded:** never available, `NotReady`. **Loading ad:** none, and the start of the game does not wait for one.
+
+The labels are plain `Text` in the game's font: there are no TextMesh Pro fonts or settings in this project. The seconds
+are `Banner Seconds` and `Ok Delay Seconds` on the prefab's component. It is assigned to **Offline Provider Prefab** on the
+installer. To see it in the editor or a development build, tick **Simulate Offline** on `ProjectContext/Ads` — it can be
+switched while the game runs.
+
+`SwitchableAdsProvider` can also put the stub in place of the network: bind an `IAdsStubSource`. This game binds none.
+
+---
+
 ## Adding a real ad network
 
 A network is one more implementation of `IAdsProvider`, inside the module:
@@ -300,6 +329,8 @@ already bound is used, and the stub is not created. Nothing in game code, and no
   the levels, the banner;
 * `AdBlockTests` — what an ad block stops, how days add up and run out, what survives a restart;
 * `AdsInstallerTests` — the installer in a real container, the config asset and the stub prefab;
+* `SwitchableAdsProviderTests` — the offline stand-in and the stub taking over from the network and back;
+* `OfflineAdsProviderTests` — the pulse of the banner's timer;
 * `AdsModuleBoundaryTests` — the rule above: nothing but the manager's interface and its types is public.
 
 The manager is built over test doubles for the network, the clocks, the storage and the pause, so no test touches

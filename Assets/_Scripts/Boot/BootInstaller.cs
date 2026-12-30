@@ -58,7 +58,7 @@ public class BootInstaller : MonoInstaller
         // The ad network starts only once the player's privacy choices allow ads (PrivacyModule).
         Container.Bind<IAdsConsentSource>().To<PrivacyAdsConsentSource>().AsSingle();
         // The levels in the AdsConfig are the missions of the game.
-        Container.Bind<IAdsLevelSource>().To<GameAdsLevelSource>().AsSingle();
+        Container.BindInterfacesAndSelfTo<GameAdsLevelSource>().AsSingle();
         // Asks for a Google Play rating (RateUsModule) after a won mission, from the one set in the RateUsConfig on. Here, so
         // its window outlives scene loads. The module has no DI, so the level and the storage are handed to it as it is created.
         Container.Bind<IRateUsLevelSource>().To<MissionRateUsLevelSource>().AsSingle();

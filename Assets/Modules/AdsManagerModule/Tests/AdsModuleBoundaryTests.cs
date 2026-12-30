@@ -31,6 +31,7 @@ namespace Game.Ads.Tests
                 "Game.Ads.IAdsLevelSource",
                 "Game.Ads.IAdsManagerService",
                 "Game.Ads.IAdsStorage",
+                "Game.Ads.IAdsStubSource",
             }));
         }
     }

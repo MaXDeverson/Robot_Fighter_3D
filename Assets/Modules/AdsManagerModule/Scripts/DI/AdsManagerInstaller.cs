@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using Zenject;
 
@@ -24,6 +25,11 @@ namespace Game.Ads
     /// <b>Mono Installers</b> list that has bound an <see cref="IAdsProvider"/> already still wins over the choice.
     /// Storage, clock and pause are bound with <c>IfNotBound</c> the same way.
     /// </para>
+    /// <para>
+    /// With <see cref="ProviderChoice.Network"/> and an <see cref="IAdsStubSource"/> bound by an earlier installer, the
+    /// stub stands in for the network whenever the source says so; this game binds none. Without internet the
+    /// <see cref="OfflineAdsProvider"/> takes over: see <see cref="SwitchableAdsProvider"/>.
+    /// </para>
     /// </remarks>
     internal sealed class AdsManagerInstaller : MonoInstaller
     {
@@ -43,7 +49,8 @@ namespace Game.Ads
 
         [SerializeField]
         [Tooltip("Which ad network the manager uses. Base: the stub from Base Provider Prefab, black screens with a " +
-                 "timer. Network: the real network from Network Provider Prefab.")]
+                 "timer. Network: the real network from Network Provider Prefab, and the Offline Provider Prefab " +
+                 "while there is no internet.")]
         private ProviderChoice _provider = ProviderChoice.Base;
 
         [SerializeField]
@@ -55,6 +62,17 @@ namespace Game.Ads
         [Tooltip("The real ad network (Prefabs/AdmobAdsProvider): a prefab with an ads provider on its root, created on " +
                  "a GameObject of its own under this one when Provider is Network.")]
         private GameObject _networkProviderPrefab;
+
+        [SerializeField]
+        [Tooltip("Stands in for the network while the device has no internet (Prefabs/OfflineAdsProvider): a " +
+                 "banner with a countdown, then a 'check your connection' notice; no rewarded ads. Only when Provider " +
+                 "is Network.")]
+        private OfflineAdsProvider _offlineProviderPrefab;
+
+        [SerializeField]
+        [Tooltip("Development builds and the editor only: act as if there were no internet, to see the offline ads. " +
+                 "Can be switched while the game runs.")]
+        private bool _simulateOffline;
 
         /// <inheritdoc />
         public override void InstallBindings()
@@ -113,11 +131,77 @@ namespace Game.Ads
                 return;
             }
 
+            if (_provider == ProviderChoice.Network)
+            {
+                // The offline stand-in always applies; the stub only when a source asks for it and there is a prefab.
+                GameObject stubPrefab = _baseProviderPrefab != null ? _baseProviderPrefab.gameObject : null;
+                if (stubPrefab == null && Container.HasBinding<IAdsStubSource>())
+                {
+                    Debug.LogWarning(
+                        "[Ads] No Base Provider Prefab assigned on '" + name + "', so the stub cannot stand in for the " +
+                        "network when the game asks for it.", this);
+                }
+
+                GameObject offlinePrefab = _offlineProviderPrefab != null ? _offlineProviderPrefab.gameObject : null;
+                if (offlinePrefab == null)
+                {
+                    Debug.LogWarning(
+                        "[Ads] No Offline Provider Prefab assigned on '" + name + "', so without internet the network " +
+                        "is asked for ads all the same. Assign Prefabs/OfflineAdsProvider.", this);
+                }
+
+                Container.BindInterfacesTo<SwitchableAdsProvider>()
+                    .FromMethod(context => new SwitchableAdsProvider(
+                        stubPrefab != null && context.Container.HasBinding<IAdsStubSource>()
+                            ? context.Container.Resolve<IAdsStubSource>()
+                            : new NoStubSource(),
+                        () => CreateProvider(stubPrefab),
+                        () => CreateProvider(prefab),
+                        offlinePrefab != null ? (Func<IAdsProvider>)(() => CreateProvider(offlinePrefab)) : null,
+                        IsOffline))
+                    .AsSingle();
+                return;
+            }
+
             Container.Bind<IAdsProvider>()
                 .FromComponentInNewPrefab(prefab)
                 .WithGameObjectName(prefab.name)
                 .UnderTransform(transform)
                 .AsSingle();
+        }
+
+        private bool IsOffline()
+        {
+            if (_simulateOffline && Debug.isDebugBuild)
+            {
+                return true;
+            }
+
+            return Application.internetReachability == NetworkReachability.NotReachable;
+        }
+
+        /// <summary>No stub is ever wanted: the stand-in used when the game binds no <see cref="IAdsStubSource"/>.</summary>
+        private sealed class NoStubSource : IAdsStubSource
+        {
+            public bool UseStub
+            {
+                get { return false; }
+            }
+
+            public event Action Changed
+            {
+                add { }
+                remove { }
+            }
+        }
+
+        private IAdsProvider CreateProvider(GameObject prefab)
+        {
+            return (IAdsProvider)Container.InstantiatePrefabForComponent(
+                typeof(IAdsProvider),
+                prefab,
+                new object[0],
+                new GameObjectCreationParameters { Name = prefab.name, ParentTransform = transform });
         }
 
         private GameObject ChooseProviderPrefab()

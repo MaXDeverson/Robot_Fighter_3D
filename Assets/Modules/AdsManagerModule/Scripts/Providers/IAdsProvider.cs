@@ -22,7 +22,7 @@ namespace Game.Ads
         /// <summary>
         /// The network's name for analytics, as <see cref="AdResult.Network"/> carries it: <c>levelplay</c>,
         /// <c>admob</c>. Lower case letters, digits and <c>_</c>, at most 32 characters — what GameAnalytics takes as an
-        /// ad SDK name. Read once, when the manager is created.
+        /// ad SDK name. Read for every result.
         /// </summary>
         string Network { get; }
 

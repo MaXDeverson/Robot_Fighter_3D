@@ -8,7 +8,7 @@ namespace Game.Ads.Tests
     /// An ad network the test drives by hand: a full screen ad stays up until <see cref="Close"/>, unless it is told to
     /// answer inside the show call. Counts every call.
     /// </summary>
-    internal sealed class FakeAdsProvider : IAdsProvider
+    internal sealed class FakeAdsProvider : IAdsProvider, IConsentFreeAdsProvider
     {
         public string Network { get; set; } = "fake";
 
@@ -59,6 +59,8 @@ namespace Game.Ads.Tests
         internal Action<AdStatus> LastCallback { get; private set; }
 
         public bool HasLoadingAds { get; set; } = true;
+
+        public bool WorksWithoutConsent { get; set; }
 
         public bool IsAdAvailable(AdType type)
         {
@@ -232,6 +234,25 @@ namespace Game.Ads.Tests
         internal void Set(bool canRequestAds)
         {
             CanRequestAds = canRequestAds;
+            Changed?.Invoke();
+        }
+    }
+
+    /// <summary>Whether the stub is wanted, changed by the test with <see cref="Set"/>.</summary>
+    internal sealed class FakeStubSource : IAdsStubSource
+    {
+        public bool UseStub { get; private set; }
+
+        public event Action Changed;
+
+        internal int Subscribers
+        {
+            get { return Changed == null ? 0 : Changed.GetInvocationList().Length; }
+        }
+
+        internal void Set(bool useStub)
+        {
+            UseStub = useStub;
             Changed?.Invoke();
         }
     }
