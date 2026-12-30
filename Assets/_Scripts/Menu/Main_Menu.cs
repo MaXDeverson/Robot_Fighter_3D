@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using Game.Privacy;
+using Game.SaveSystem;
 using Zenject;
 
 public class Main_Menu : MonoBehaviour {
@@ -10,6 +11,9 @@ public class Main_Menu : MonoBehaviour {
     [Inject] private IPrivacyService _privacy;
     [Inject] private SceneLoader _sceneLoader;
     [Inject] private Purchaser _purchaser;
+    [Inject] private PlayerProgress _progress;
+    [Inject] private SettingsManager _settings;
+    [Inject] private SaveManager _saves;
 
     public GameObject removeAdBtn, unlockallBtn, SelectionPanel;
 	public GameObject MissionSelectionPanel;
@@ -24,14 +28,11 @@ public class Main_Menu : MonoBehaviour {
     // Use this for initialization
     void OnEnable () {
         //GameObject.Find("Canvas").gameObject.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
-        //PlayerPrefs.DeleteAll();
         
         EnableRespectivePanel.menuPanelNum = 1;
         _purchaser.Changed += HideRemoveAdsWhenOwned;
         HideRemoveAdsWhenOwned();
-        if (PlayerPrefs.GetInt("UnlockedLevels") >= 19 && PlayerPrefs.GetInt("ADSUNLOCK") != 0
-            && PlayerPrefs.GetInt("jetPrice_01") == 0 && PlayerPrefs.GetInt("jetPrice_02") == 0
-            && PlayerPrefs.GetInt("jetPrice_03") == 0 && PlayerPrefs.GetInt("jetPrice_04") == 0)
+        if (IsEverythingUnlocked())
         {
             unlockallBtn.SetActive(false);
         }
@@ -39,9 +40,7 @@ public class Main_Menu : MonoBehaviour {
         if(inappCounterVar % 3 == 0)
         {
             print("Counter Panel : " + inappCounterVar);
-            if (PlayerPrefs.GetInt("UnlockedLevels") < 19 || PlayerPrefs.GetInt("ADSUNLOCK") == 0
-            || PlayerPrefs.GetInt("jetPrice_01") != 0 || PlayerPrefs.GetInt("jetPrice_02") != 0
-            || PlayerPrefs.GetInt("jetPrice_03") != 0 || PlayerPrefs.GetInt("jetPrice_04") != 0)
+            if (!IsEverythingUnlocked())
             {
                 Invoke("InAppPanel", 0.5f);
             }
@@ -57,58 +56,33 @@ public class Main_Menu : MonoBehaviour {
         _purchaser.Changed -= HideRemoveAdsWhenOwned;
     }
 
+    bool IsEverythingUnlocked()
+    {
+        return _progress.AreAllLevelsOpen && _progress.IsAdsRemoved && _progress.OwnsAllCharacters;
+    }
+
     void HideRemoveAdsWhenOwned()
     {
-        if (Purchaser.IsAdsRemoved)
+        if (_purchaser.IsAdsRemoved)
             removeAdBtn.SetActive(false);
     }
 
     void Start()
-	{ 
-        if (PlayerPrefs.GetInt("ADSUNLOCK") == 0)
-        {
-            //McFairyAdsMediation.Instance.HideBanner();
-            // McFairyAdsMediation.Instance.ShowBanner(0);
-        }
-       
-
-
-        if (PlayerPrefs.GetInt("FirstTime") != 1)
-        {
-            FirstTime();
-        }
+	{
         music = GameObject.Find("AudioSource").GetComponent<AudioSource>();
 
-        soundB.fillAmount = PlayerPrefs.GetFloat("Volume");
-        musicB.fillAmount = PlayerPrefs.GetFloat("Music");
-
-     
-
-      //  PlayerPrefs.SetInt("TotalScore", 750000);
-        //PlayerPrefs.SetInt("jetPrice_01", 0); PlayerPrefs.SetInt("jetPrice_02", 0);
-
+        soundB.fillAmount = _settings.SfxVolume;
+        musicB.fillAmount = _settings.MusicVolume;
     }
 
-    void FirstTime()
-    {
-        PlayerPrefs.SetInt("FirstTime", 1);
-        // UnlockedLevels starts at 0 by itself: after a reinstall the store may have given the bought levels back already.
-        PlayerPrefs.SetFloat("Volume", 1f);
-        PlayerPrefs.SetFloat("Music", 1f);
-        PlayerPrefs.SetInt("jetPrice_01", 7000); PlayerPrefs.SetInt("jetPrice_02", 13500);
-        PlayerPrefs.SetInt("jetPrice_03", 16000); PlayerPrefs.SetInt("jetPrice_04", 20000);
-        //PlayerPrefs.SetInt("jetPrice_03", 18000);
-        //PlayerPrefs.SetInt("jetPrice_04", 28500); PlayerPrefs.SetInt("jetPrice_05", 35000);
-    }
     // Esc, Android back and gamepad B press the Back button of the open panel (GamepadButtonShortcut)
     void Update()
 	{
         AudioListener.volume = soundB.fillAmount;
         music.volume = musicB.fillAmount;
-        PlayerPrefs.SetFloat("Volume", soundB.fillAmount);
-        PlayerPrefs.SetFloat("Music", musicB.fillAmount);
+        _settings.SetVolumes(musicB.fillAmount, soundB.fillAmount);
 
-        TotalEarning.text = PlayerPrefs.GetInt ("TotalScore").ToString () + "$";
+        TotalEarning.text = _progress.Cash + "$";
 	}
 	
 	public void Play()
@@ -180,7 +154,7 @@ public class Main_Menu : MonoBehaviour {
 
     public void Add10K()
     {
-         PlayerPrefs.SetInt("TotalScore", PlayerPrefs.GetInt("TotalScore") + 10000);
+        _progress.AddCash(10000);
     }
     // The admin button: the same as the purchase, without the store
     public void RemoveAds()
@@ -188,16 +162,15 @@ public class Main_Menu : MonoBehaviour {
         _purchaser.Unlock(Purchaser.RemoveAdsId);
         Debug.Log("Remove ads");
     }
-    // 19 is the last of the 20 levels, the same cap the level completion and the purchase use
     public void UnlockAllLevels()
     {
-        PlayerPrefs.SetInt("UnlockedLevels", 19);
+        _progress.OpenAllLevels();
         Debug.Log("Unlock all levels");
     }
     public void ResetGame()
     {
         // Not the scene alone: what the project context holds in memory (the quality level, the ads) would outlive the saves.
-        _sceneLoader.RestartFromBoot(PlayerPrefs.DeleteAll);
+        _sceneLoader.RestartFromBoot(() => GameSaves.DeleteAll(_saves));
     }
     public void IncSound()
     {

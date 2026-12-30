@@ -10,6 +10,7 @@ public class PlayerSpawnPoint : MonoBehaviour
 {
     [Inject] private IEventPublisher _events;
     [Inject] private IAdsManagerService _ads;
+    [Inject] private PlayerProgress _progress;
 
     //public GameObject defaultPlayerPrefab;
     [SerializeField] private Transform _playerSpawnPosiiton;
@@ -20,10 +21,7 @@ public class PlayerSpawnPoint : MonoBehaviour
     private GameObject _currentPlayer;
     void Awake()
     {
-        //PlayerPrefs.SetInt("SelectedCharacter", 1);//////////////////.....................
-
-
-        int selectedChar = PlayerPrefs.GetInt("SelectedCharacter");
+        int selectedChar = _progress.SelectedCharacter;
         if (Players[selectedChar] == null) selectedChar = 0; // chosen before the fighter was removed
         ////////////////////////////////////////////////
         ////get selected player from character selection screen

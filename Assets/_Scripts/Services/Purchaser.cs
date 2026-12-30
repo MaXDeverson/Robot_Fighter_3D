@@ -29,23 +29,22 @@ public sealed class Purchaser : IInitializable, IDisposable
     public const string LevelsId = "levels";
     public const string EverythingId = "all";
 
-    // 19 is the last of the 20 levels, the same cap the level completion uses.
-    private const int LastLevel = 19;
-
     private readonly IAdsManagerService _ads;
+    private readonly PlayerProgress _progress;
     private StoreController _store;
     private bool _connecting;
     private bool _disposed;
 
-    public Purchaser(IAdsManagerService ads)
+    public Purchaser(IAdsManagerService ads, PlayerProgress progress)
     {
         _ads = ads;
+        _progress = progress;
     }
 
     /// <summary>The store has answered with the prices, or something was unlocked.</summary>
     public event Action Changed;
 
-    public static bool IsAdsRemoved => PlayerPrefs.GetInt(AdsGameBridge.AdsUnlockKey) != 0;
+    public bool IsAdsRemoved => _progress.IsAdsRemoved;
 
     public void Initialize()
     {
@@ -112,40 +111,28 @@ public sealed class Purchaser : IInitializable, IDisposable
                 RemoveAds();
                 break;
             case CharactersId:
-                UnlockCharacters();
+                _progress.GiveAllCharacters();
                 break;
             case LevelsId:
-                UnlockLevels();
+                _progress.OpenAllLevels();
                 break;
             case EverythingId:
                 RemoveAds();
-                UnlockCharacters();
-                UnlockLevels();
+                _progress.GiveAllCharacters();
+                _progress.OpenAllLevels();
                 break;
             default:
                 Debug.LogError($"[Purchases] Unknown product '{productId}': nothing to give for it.");
                 return;
         }
 
-        PlayerPrefs.Save();
         Changed?.Invoke();
     }
 
     private void RemoveAds()
     {
-        PlayerPrefs.SetInt(AdsGameBridge.AdsUnlockKey, 1);
+        _progress.RemoveAds();
         if (!_ads.IsAdBlockPermanent) _ads.AddPermanentAdBlock();
-    }
-
-    private static void UnlockCharacters()
-    {
-        for (int i = 0; i <= 5; i++)
-            PlayerPrefs.SetInt("Unlocked" + i, i);
-    }
-
-    private static void UnlockLevels()
-    {
-        PlayerPrefs.SetInt("UnlockedLevels", LastLevel);
     }
 
     private async UniTaskVoid ConnectAsync()

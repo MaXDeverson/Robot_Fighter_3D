@@ -9,6 +9,7 @@ public class InAppScr : MonoBehaviour
     public GameObject removeAds, unlock_players, unlock_levels, unlock_everything;
 
     [Inject] private Purchaser _purchaser;
+    [Inject] private PlayerProgress _progress;
 
     private void OnEnable()
     {
@@ -23,25 +24,17 @@ public class InAppScr : MonoBehaviour
 
     private void Refresh()
     {
-        bool unlockCharacters = true;
-        for (int count = 0; count <= 5; count++)
-        {
-            if(PlayerPrefs.GetInt("Unlocked" + count) != count)
-            {
-                unlockCharacters = false;
-                break;
-            }
-        }
+        bool unlockCharacters = _progress.OwnsAllCharacters;
         unlock_players.GetComponent<Button>().interactable = !unlockCharacters;
-        if (PlayerPrefs.GetInt("ADSUNLOCK") != 0)
+        if (_progress.IsAdsRemoved)
         {
             removeAds.GetComponent<Button>().interactable = false;
         }
-        if (PlayerPrefs.GetInt("UnlockedLevels") >= 19)
+        if (_progress.AreAllLevelsOpen)
         {
             unlock_levels.GetComponent<Button>().interactable = false;
         }
-        if (PlayerPrefs.GetInt("UnlockedLevels") >= 19 && PlayerPrefs.GetInt("ADSUNLOCK") != 0 && unlockCharacters)
+        if (_progress.AreAllLevelsOpen && _progress.IsAdsRemoved && unlockCharacters)
         {
             unlock_everything.GetComponent<Button>().interactable = false;
         }

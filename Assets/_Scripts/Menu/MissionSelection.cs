@@ -12,6 +12,7 @@ public class MissionSelection : MonoBehaviour {
     public static MissionSelection instance;
 
     [Inject] private IEventPublisher _events;
+    [Inject] private PlayerProgress _progress;
 
     public GameObject iconAd,SelectionPanel;
     public GameObject loadingUI, unlockallBtn, p1, p2;//, p3;
@@ -26,16 +27,12 @@ public class MissionSelection : MonoBehaviour {
 
 	void OnEnable()
 	{
-        if (PlayerPrefs.GetInt("ADSUNLOCK") == 0)
-        {
-            //ConsoliAds.Instance.DestoryIconAd(iconAd, 0);
-        }
         //GameObject.Find("Canvas").gameObject.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
         EnableRespectivePanel.menuPanelNum = 3;
 
-        if (PlayerPrefs.GetInt("UnlockedLevels") >= 0 && PlayerPrefs.GetInt("UnlockedLevels") < 15)
+        if (_progress.FurthestOpenLevel < 15)
             panelNum = 1;
-        else if (PlayerPrefs.GetInt("UnlockedLevels") >= 15 && PlayerPrefs.GetInt("UnlockedLevels") < 19)
+        else if (!_progress.AreAllLevelsOpen)
             panelNum = 2;
 
         if (panelNum == 1)
@@ -49,11 +46,11 @@ public class MissionSelection : MonoBehaviour {
             p2.SetActive(true);
         }
 
-        if (PlayerPrefs.GetInt("UnlockedLevels") >= 19)
+        if (_progress.AreAllLevelsOpen)
             unlockallBtn.SetActive(false);
 
         // the gamepad starts on the last unlocked level, so the buttons are unlocked right away, not on the next Update
-        unlockedLevels = Mathf.Min(PlayerPrefs.GetInt("UnlockedLevels"), Buttons.Length - 1);
+        unlockedLevels = Mathf.Min(_progress.FurthestOpenLevel, Buttons.Length - 1);
         UnlockLevelButtons();
         if (TryGetComponent(out GamepadNavigationScope gamepadScope))
             gamepadScope.FirstSelected = Buttons[unlockedLevels].GetComponent<Button>();
@@ -62,16 +59,9 @@ public class MissionSelection : MonoBehaviour {
 	// Use this for initialization
 	void Start () {
 		instance = this;
-        //PlayerPrefs.SetInt("UnlockedLevels", 19);
-
-        unlockedLevels = PlayerPrefs.GetInt ("UnlockedLevels");
-        if(unlockedLevels >= Buttons.Length)
-        {
-            PlayerPrefs.SetInt("UnlockedLevels", Buttons.Length - 1);
-            unlockedLevels = PlayerPrefs.GetInt("UnlockedLevels");
-        }
+        unlockedLevels = Mathf.Min(_progress.FurthestOpenLevel, Buttons.Length - 1);
 		General.CurrentLevel = unlockedLevels;//-1;
-        Buttons[PlayerPrefs.GetInt("UnlockedLevels")].gameObject.transform.GetChild(0).gameObject.SetActive(true);
+        Buttons[unlockedLevels].gameObject.transform.GetChild(0).gameObject.SetActive(true);
 
     }
     
@@ -151,12 +141,6 @@ public class MissionSelection : MonoBehaviour {
         SelectionPanel.GetComponent<Garrage> ().enabled = true;
 		GetComponent<MissionSelection> ().enabled = false;
 
-        if (PlayerPrefs.GetInt("ADSUNLOCK") == 0)
-        {
-            //UnityAdsManager.Instance.ShowUnityVideoAd();
-           //MobileAds.Instance.Show_InterstitialAd();
-            //  McFairyAdsMediation.Instance.ShowInterstitialAd(0);
-        }
         //GameObject.Find("Canvas").gameObject.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceCamera;
     }
 

@@ -2,11 +2,10 @@ using System;
 using Game.Ads;
 using Game.Events;
 using Game.Gameplay.Events;
-using UnityEngine;
 using Zenject;
 
 /// <summary>
-/// Connects the ads manager to what the game already has: the <c>ADSUNLOCK</c> purchase flag and the <c>Ads.*</c>
+/// Connects the ads manager to what the game already has: the "remove ads" purchase and the <c>Ads.*</c>
 /// analytics events.
 /// </summary>
 /// <remarks>
@@ -14,22 +13,21 @@ using Zenject;
 /// </remarks>
 public sealed class AdsGameBridge : IInitializable, IDisposable
 {
-    public const string AdsUnlockKey = "ADSUNLOCK";
-
     private readonly IAdsManagerService _ads;
     private readonly IEventPublisher _events;
+    private readonly PlayerProgress _progress;
 
-    public AdsGameBridge(IAdsManagerService ads, IEventPublisher events)
+    public AdsGameBridge(IAdsManagerService ads, IEventPublisher events, PlayerProgress progress)
     {
         _ads = ads;
         _events = events;
+        _progress = progress;
     }
 
     public void Initialize()
     {
-        // The "remove ads" purchase was only ever written to PlayerPrefs, so a player who bought it before the ads
-        // manager existed gets the permanent ad block here.
-        if (PlayerPrefs.GetInt(AdsUnlockKey) != 0 && !_ads.IsAdBlockPermanent)
+        // A player who bought "remove ads" before the ads manager existed gets the permanent ad block here.
+        if (_progress.IsAdsRemoved && !_ads.IsAdBlockPermanent)
         {
             _ads.AddPermanentAdBlock();
         }

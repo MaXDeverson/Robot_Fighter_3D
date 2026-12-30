@@ -5,10 +5,22 @@ using System;
 
 public class PlayerData
 {
-    public int AllCash { get => PlayerPrefs.GetInt("TotalScore"); private set => PlayerPrefs.SetInt("TotalScore", value); }
+    public int AllCash { get => _progress.Cash; private set => _progress.AddCash(value - _progress.Cash); }
     public int CurrentCash { get => _currentLevelCash; }
     private Action<int, int> _currentCashUpdate;
     private static PlayerData _currentPlayerData;
+    private static PlayerProgress _progress;
+
+    // Enter Play Mode Options keep static state between play sessions: the cash of the last level would outlive the saves
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetState()
+    {
+        _currentPlayerData = null;
+        _progress = null;
+    }
+
+    /// <summary>The saved progress all the cash goes to. Called at boot, before any scene object wakes.</summary>
+    public static void UseProgress(PlayerProgress progress) => _progress = progress;
 
     private int _currentLevelCash;
     private PlayerData()
@@ -37,10 +49,6 @@ public class PlayerData
         _currentLevelCash += cashCount;
         _currentCashUpdate.Invoke(AllCash, _currentLevelCash);
         Debug.Log("Add Cash");
-    }
-    public void SpendMoney(int count)
-    {
-        AllCash -= count;
     }
     public void SetActionCashUpdate(Action<int,int> action)
     {

@@ -12,7 +12,7 @@ namespace Game.Ads.Tests
     {
         /// <summary>
         /// Everything a script outside the module can name is the manager's interface, the types it speaks in and the
-        /// ports the game fills in. A provider, the storage or the installer turning public fails this — on purpose.
+        /// ports the game fills in. A provider, the default storage or the installer turning public fails this — on purpose.
         /// </summary>
         [Test]
         public void OnlyTheManagerAndTheTypesItSpeaksInArePublic()
@@ -30,6 +30,7 @@ namespace Game.Ads.Tests
                 "Game.Ads.IAdsConsentSource",
                 "Game.Ads.IAdsLevelSource",
                 "Game.Ads.IAdsManagerService",
+                "Game.Ads.IAdsStorage",
             }));
         }
     }

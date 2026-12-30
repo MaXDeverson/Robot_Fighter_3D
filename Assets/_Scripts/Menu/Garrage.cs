@@ -3,8 +3,11 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using Zenject;
 
 public class Garrage : MonoBehaviour {
+    [Inject] private PlayerProgress _progress;
+
 	public GameObject MissionSelectionPanel;
     public GameObject MainMenuPanel, POS_ROT;
     
@@ -13,7 +16,8 @@ public class Garrage : MonoBehaviour {
     public GameObject[] active_characters;
     public GameObject[] specs;
 	public float speed = 2.5f;
-	public int[] prices;
+	// By the number of the fighter; the first one is free.
+	private static readonly int[] Prices = { 0, 7000, 13500, 16000, 20000 };
 	public GameObject nextBtn,buyBtn, unlockallBtn;
 	public GameObject lockPic;
 	private int currCarPrice;
@@ -33,14 +37,13 @@ public class Garrage : MonoBehaviour {
         characters[count].transform.GetChild(0).transform.eulerAngles = POS_ROT.transform.eulerAngles;
         characters[count].transform.GetChild(0).transform.localPosition = POS_ROT.transform.position;
 
-        if (PlayerPrefs.GetInt("jetPrice_01") == 0 && PlayerPrefs.GetInt("jetPrice_02") == 0 && PlayerPrefs.GetInt("jetPrice_03") == 0
-            && PlayerPrefs.GetInt("jetPrice_04") == 0)
+        if (_progress.OwnsAllCharacters)
             unlockallBtn.SetActive(false);
 
     }
 	void Awake()
 	{
-		PlayerPrefs.SetInt ("SelectedCharacter", 0);
+		_progress.SelectCharacter(0);
 	}
     
 	// Esc, Android back and gamepad B press the Back button (GamepadButtonShortcut)
@@ -50,11 +53,6 @@ public class Garrage : MonoBehaviour {
 	}
 
 	void UpdateBuyButtons () {
-        prices[0] = 0; prices[1] = PlayerPrefs.GetInt("jetPrice_01"); prices[2] = PlayerPrefs.GetInt("jetPrice_02");
-        prices[3] = PlayerPrefs.GetInt("jetPrice_03");
-        prices[4] = PlayerPrefs.GetInt("jetPrice_04");
-        //prices[5] = PlayerPrefs.GetInt("jetPrice_05");
-
         //for (int i = 0; i < characters.Length; i++)
         //{
         //    if (count == i)
@@ -76,14 +74,15 @@ public class Garrage : MonoBehaviour {
             count = 0;
         }
 
-        if (currCarPrice == 0 || PlayerPrefs.GetInt ("Unlocked" + count) == count) {
+        currCarPrice = Prices[count];
+        bool isOwned = _progress.OwnsCharacter(count);
+        if (isOwned) {
 			price.text = "Owned".ToString ();
         } else {
 			price.text = currCarPrice.ToString ();
         }
         //Debug.Log("count is" + count);
-		currCarPrice = prices [count];
-		if (currCarPrice == 0 || PlayerPrefs.GetInt ("Unlocked" + count) == count) {
+		if (isOwned) {
 			buyBtn.SetActive (false);
             nextBtn.SetActive(true);
             lockPic.SetActive (false);
@@ -104,7 +103,7 @@ public class Garrage : MonoBehaviour {
             gameObject.SetActive (false);
 			MissionSelectionPanel.SetActive (true);
 			HideAllVehicles();
-			PlayerPrefs.SetInt ("SelectedCharacter", count);
+			_progress.SelectCharacter(count);
 			GetComponent<Garrage> ().enabled = false;
 			MissionSelectionPanel.GetComponent<MissionSelection> ().enabled = true;
 		}
@@ -118,10 +117,7 @@ public class Garrage : MonoBehaviour {
         characters[count].transform.GetChild(0).transform.eulerAngles = POS_ROT.transform.eulerAngles;
         characters[count].transform.GetChild(0).transform.localPosition = POS_ROT.transform.position;
 
-        if (PlayerData.GetPlayerData().AllCash >= currCarPrice) {
-            PlayerData.GetPlayerData().SpendMoney(currCarPrice);
-			PlayerPrefs.SetInt ("Unlocked" + count, count);
-		} else {
+        if (!_progress.TryBuyCharacter(count, currCarPrice)) {
 			HideAllVehicles ();
 			cashDialog.SetActive (true);
 		}
@@ -167,7 +163,7 @@ public class Garrage : MonoBehaviour {
 
     public void AddMoney()
     {
-        PlayerPrefs.SetInt("TotalScore", PlayerPrefs.GetInt("TotalScore") + 10000);
+        _progress.AddCash(10000);
     }
 
     

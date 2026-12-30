@@ -32,6 +32,7 @@ public sealed class AdaptivePerformanceMenuLoader : MonoBehaviour
 
     [Inject] private SceneLoader _sceneLoader;
     [Inject] private IEventPublisher _events;
+    [Inject] private AdaptivePerformanceTestState _testState;
 
     private bool _isReported;
     private bool _isLeaving;
@@ -56,7 +57,7 @@ public sealed class AdaptivePerformanceMenuLoader : MonoBehaviour
     private void OnCompleted()
     {
         Report();
-        AdaptivePerformanceData.MarkCompleted();
+        _testState.MarkCompleted();
         LoadMenu();
     }
 

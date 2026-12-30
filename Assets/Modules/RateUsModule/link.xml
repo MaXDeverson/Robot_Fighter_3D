@@ -1,0 +1,10 @@
+<!--
+  The Google Play review package answers through AndroidJavaProxy listeners (onSuccess, onFailure) that Java calls by
+  name, so the managed code stripping (High on Android) cannot see them used and strips them: the review flow would never
+  answer on the device. Game.RateUs itself is kept by the AutoBuilder module's GameAssembliesLinkXml.
+-->
+<linker>
+    <assembly fullname="Google.Play.Review" preserve="all" ignoreIfMissing="1"/>
+    <assembly fullname="Google.Play.Core" preserve="all" ignoreIfMissing="1"/>
+    <assembly fullname="Google.Play.Common" preserve="all" ignoreIfMissing="1"/>
+</linker>

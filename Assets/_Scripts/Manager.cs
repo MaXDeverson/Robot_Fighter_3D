@@ -41,6 +41,10 @@ public class Manager : MonoBehaviour
     [SerializeField] private bool _spawnEnviroment = false;
     [SerializeField] private int _currentLevelIndex;
     private static int _choiseCounter;
+
+    // Enter Play Mode Options keep static state between play sessions, so every session starts with the objective
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetState() => _choiseCounter = 0;
     void Awake()
     {
         if(_currentLevelIndex>=0)General.CurrentLevel = _currentLevelIndex;

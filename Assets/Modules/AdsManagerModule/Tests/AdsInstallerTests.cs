@@ -143,9 +143,9 @@ namespace Game.Ads.Tests
             AdsConfig config = AssetDatabase.LoadAssetAtPath<AdsConfig>(ConfigPath);
             AdsSettings settings = config.BuildSettings(true);
 
-            Assert.That(settings.BannerFromLevel, Is.EqualTo(10));
-            Assert.That(settings.InterstitialFromLevel, Is.EqualTo(6));
-            Assert.That(settings.InterstitialCooldownSeconds, Is.EqualTo(180));
+            Assert.That(settings.BannerFromLevel, Is.EqualTo(3));
+            Assert.That(settings.InterstitialFromLevel, Is.EqualTo(3));
+            Assert.That(settings.InterstitialCooldownSeconds, Is.EqualTo(75));
             Assert.That(settings.RewardedFromLevel, Is.EqualTo(1));
             Assert.That(config.BuildSettings(false).LogRequests, Is.False, "a release build never logs requests");
         }

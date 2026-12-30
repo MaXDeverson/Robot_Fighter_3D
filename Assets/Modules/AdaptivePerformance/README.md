@@ -38,7 +38,7 @@ window) and the three levels of this game that is 16.5 seconds at worst.
 
 Outside the module, `Assets/_Scripts/Quality/SettingsQualityLevelSwitcher.cs` implements `IQualityLevelSwitcher`
 through `SettingsManager`, and `BootInstaller` binds it in the `ProjectContext`. `SettingsManager` saves the level
-in `PlayerPrefs` and puts it back on every launch: Unity forgets a level picked at runtime when the game closes.
+and puts it back on every launch: Unity forgets a level picked at runtime when the game closes.
 
 ### Assemblies
 
@@ -128,7 +128,7 @@ admin, settings:    Perf. Test button --> AdaptivePerformanceTest --(Completed)-
   container injects `SettingsQualityLevelSwitcher` into it, so a downgrade is saved for the next launches.
 - In the admin mode the loading screen is hidden (`CheatingContentActivator`) and the test panel is seen instead. The
   scene goes on to the menu by itself all the same; **MENU** leaves before the test is over.
-- Everything is saved in `PlayerPrefs`, so resetting the game forgets the level and the next start runs the test again.
+- Everything is in the save files of the game (SaveSystem), so resetting the game forgets the level and the next start runs the test again.
 
 The service can also live in the `ProjectContext` instead: add `AdaptivePerformanceInstaller` to
 `Assets/Resources/ProjectContext.prefab` and its **Mono Installers** list, and assign the config to it. Code that

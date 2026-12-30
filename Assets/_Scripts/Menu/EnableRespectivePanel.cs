@@ -10,6 +10,10 @@ public class EnableRespectivePanel : MonoBehaviour {
 
     public static int menuPanelNum;
 
+    // Enter Play Mode Options keep static state between play sessions, so every session starts on the main menu
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetState() => menuPanelNum = 0;
+
     public GameObject MenuPanel, GunSelectionPanel, MissionSelectionPanel;
    
     void Awake()

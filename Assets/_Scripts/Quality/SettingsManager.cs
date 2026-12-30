@@ -1,31 +1,57 @@
 using System;
+using Game.SaveSystem;
 using UnityEngine;
 
 /// <summary>
-/// The quality level of the graphics: puts the saved one back on every launch, changes it and saves it. The settings
-/// window and the adaptive performance calibration both go through it (<see cref="SettingsQualityLevelSwitcher"/>).
+/// The settings of the player, kept in <see cref="SettingsData"/>: the quality level of the graphics, put back on every launch,
+/// and the volumes. The settings window and the adaptive performance calibration
+/// (<see cref="SettingsQualityLevelSwitcher"/>) both go through it.
 /// </summary>
 /// <remarks>
-/// Saved in <see cref="PlayerPrefs"/> like the rest of this game's progress, so <c>Main_Menu.ResetGame</c> forgets it
-/// too. Until a level has been picked the game is on High: the calibration of the first launch starts from it and can only go
+/// Until a level has been picked the game is on High: the calibration of the first launch starts from it and can only go
 /// down, Ultra is for the player to pick.
 /// </remarks>
 public sealed class SettingsManager : IBootStrapService
 {
-    private const string QualityLevelKey = "QualityLevel";
-
     // High, in the order of Project Settings > Quality. The default level of the platforms there is the same one, so that a
     // build is on it from its first frame; the editor does not use that default.
     private const int DefaultLevel = 1;
+
+    private readonly SaveManager _saves;
+    private readonly LegacySaves _legacy;
+
+    private SettingsData _data = new SettingsData();
+
+    public SettingsManager(SaveManager saves, LegacySaves legacy)
+    {
+        _saves = saves;
+        _legacy = legacy;
+    }
 
     public event Action<int> OnQualityLevelChanged;
 
     public int QualityLevel => QualitySettings.GetQualityLevel();
 
+    /// <summary>0 to 1.</summary>
+    public float MusicVolume => _data.MusicVolume;
+
+    /// <summary>0 to 1.</summary>
+    public float SfxVolume => _data.SfxVolume;
+
     // Unity forgets a quality level picked at runtime when the game closes.
     public void BootInitialize()
     {
-        int level = PlayerPrefs.GetInt(QualityLevelKey, DefaultLevel);
+        SettingsData saved = _saves.Load<SettingsData>();
+        if (saved == null)
+        {
+            saved = _legacy.ReadSettings();
+            if (saved != null)
+                _saves.TrySave(saved);
+        }
+
+        _data = saved ?? new SettingsData();
+
+        int level = _data.HasQualityLevel ? _data.QualityLevel : DefaultLevel;
         if (level < 0 || level >= QualitySettings.names.Length)
             level = DefaultLevel;
         if (level == QualityLevel)
@@ -42,10 +68,22 @@ public sealed class SettingsManager : IBootStrapService
         RememberEditorQualityLevel();
         QualitySettings.SetQualityLevel(level);
 
-        PlayerPrefs.SetInt(QualityLevelKey, level);
-        PlayerPrefs.Save();
+        _data.HasQualityLevel = true;
+        _data.QualityLevel = level;
+        _saves.TrySave(_data);
 
         OnQualityLevelChanged?.Invoke(level);
+    }
+
+    /// <summary>Saves the volumes if they have changed.</summary>
+    public void SetVolumes(float music, float sfx)
+    {
+        if (Mathf.Approximately(music, _data.MusicVolume) && Mathf.Approximately(sfx, _data.SfxVolume))
+            return;
+
+        _data.MusicVolume = music;
+        _data.SfxVolume = sfx;
+        _saves.TrySave(_data);
     }
 
     // In the editor the quality level belongs to the project settings: a level put back from the saves or picked in

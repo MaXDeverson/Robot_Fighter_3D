@@ -3,6 +3,7 @@ using UnityEditor;
 using UnityEditor.Toolbars;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Zenject;
 
 public class MainToolbarButtons
 {
@@ -51,12 +52,11 @@ public class MainToolbarButtons
         var content = new MainToolbarContent(icon, "Reset Savings");
         var button = new MainToolbarButton(content, () => {
             Debug.LogError("Reset savings");
-            PlayerPrefs.DeleteAll();
-            string[] files = Directory.GetFiles(Application.persistentDataPath);
-            foreach (string file in files)
-            {
-                File.Delete(file);
-            }
+            // A running game holds its saves in memory and would write them back: it starts over from the boot scene.
+            if (Application.isPlaying && ProjectContext.HasInstance)
+                ProjectContext.Instance.Container.Resolve<SceneLoader>().RestartFromBoot(DeleteSavings);
+            else
+                DeleteSavings();
         });
 
         MainToolbarElementStyler.StyleElement<UnityEditor.Toolbars.EditorToolbarButton>("Project/ResetSavings", element =>
@@ -79,5 +79,12 @@ public class MainToolbarButtons
         });
 
         return button;
+    }
+
+    private static void DeleteSavings()
+    {
+        PlayerPrefs.DeleteAll();
+        foreach (string file in Directory.GetFiles(Application.persistentDataPath))
+            File.Delete(file);
     }
 }

@@ -847,13 +847,6 @@ public class PlayerCombat : MonoBehaviour, IDamagable<DamageObject> {
 
             print("LEVEL FAILED...");
 
-            if (PlayerPrefs.GetInt("ADSUNLOCK") == 0)
-            {
-                //UnityAdsManager.Instance.ShowUnityVideoAd();
-				//MobileAds.Instance.Show_InterstitialAd();
-				//	McFairyAdsMediation.Instance.ShowInterstitialAd(1);
-
-			}
         }
 	}
 }

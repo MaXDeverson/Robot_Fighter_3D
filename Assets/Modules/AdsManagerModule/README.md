@@ -19,7 +19,7 @@ That means game code never:
 
 * references a provider — `BaseAdsProvider` today, an SDK provider tomorrow — or calls an ad SDK directly;
 * touches the ad canvas, the `BaseAdsProvider` GameObject or anything under the `Ads` object of the `ProjectContext`;
-* reads or writes the module's PlayerPrefs keys (`Ads.*`), or keeps its own copy of the ad block;
+* reads or writes the module's stored keys (`Ads.*`), or keeps its own copy of the ad block;
 * checks levels, cooldowns or the ad block itself before asking for an ad — asking is the check, and `IsAdAvailable` is
   there for a button that should only appear when an ad would be shown, or a flow that goes another way without one.
 
@@ -42,7 +42,7 @@ named from outside the module. `AdsModuleBoundaryTests` fails the moment anythin
                                         │                               SDK provider     (later)
          ad block · levels · cooldown · one full screen ad at a time
                                         │
-                     AdBlock ──► PlayerPrefs "Ads.*"        IAdsLevelSource ◄── GameAdsLevelSource
+                     AdBlock ──► IAdsStorage "Ads.*"        IAdsLevelSource ◄── GameAdsLevelSource
                                                           IAdsConsentSource ◄── PrivacyAdsConsentSource
                                                                                  (game side, BootInstaller)
 ```
@@ -148,8 +148,8 @@ and a requested banner comes up at once. Without a binding the provider starts o
   now.
 * Stops **banners and interstitials**. Rewarded ads still show — the player chooses them for a reward.
 * Takes the banner off screen at once. When a temporary block runs out, a requested banner comes back by itself.
-* Kept in PlayerPrefs (`Ads.AdBlock.*`) and written through at once. That is apart from the game's save files on
-  purpose: resetting the progress in the settings does not take away an ad block the player paid for. A reinstall does —
+* Kept under `Ads.AdBlock.*` and written through at once: in PlayerPrefs, unless the game binds an `IAdsStorage`. This game
+  does (`SavedAdsStorage`, its save files). Resetting the game takes the ad block away, and so does a reinstall —
   restoring a purchase is the store's job, and the game calls `AddPermanentAdBlock` again when it does.
 * Measured on the device clock, because it has to run out while the game is closed. A player who winds the clock back
   gets the time back as well; only a server clock would prevent that.

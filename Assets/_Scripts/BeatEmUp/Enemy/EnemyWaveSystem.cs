@@ -1,5 +1,6 @@
 ﻿using Game.Events;
 using Game.Gameplay.Events;
+using Game.RateUs;
 using UnityEngine;
 using System.Collections;
 using UnityEngine.SceneManagement;
@@ -9,6 +10,8 @@ using Zenject;
 public class EnemyWaveSystem : MonoBehaviour
 {
     [Inject] private IEventPublisher _events;
+    [Inject] private IRateUsService _rateUs;
+    [Inject] private PlayerProgress _progress;
 
     public int MaxAttackers = 3; //the maximum number of enemies that can attack the player simultaneously 
 
@@ -258,19 +261,9 @@ public class EnemyWaveSystem : MonoBehaviour
                 UI.ShowMenu("LevelComplete");
 
                 print("LEVEL COMPLETED...");
-                if (General.CurrentLevel == PlayerPrefs.GetInt("UnlockedLevels"))
-                {
-                    PlayerPrefs.SetInt("UnlockedLevels", PlayerPrefs.GetInt("UnlockedLevels") + 1);
-                    if (PlayerPrefs.GetInt("UnlockedLevels") >= 19)
-                        PlayerPrefs.SetInt("UnlockedLevels", 19);
-                }
-                if (PlayerPrefs.GetInt("ADSUNLOCK") == 0)
-                {
-                    //UnityAdsManager.Instance.ShowUnityVideoAd();
-                    //MobileAds.Instance.Show_InterstitialAd();
-                    //	McFairyAdsMediation.Instance.ShowInterstitialAd(1);
-
-                }
+                _progress.CompleteLevel(General.CurrentLevel);
+                // Over the results: Google Play's review sheet, from the mission set in RateUsConfig on, until it has opened once.
+                _rateUs.TryShowAtMoment();
             }
         }
     }

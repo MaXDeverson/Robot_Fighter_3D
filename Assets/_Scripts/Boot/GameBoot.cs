@@ -15,6 +15,7 @@ public class GameBoot : MonoBehaviour
     [Inject] private IPrivacyService _privacy;
     [Inject] private BootStrapRunner _bootStrap;
     [Inject] private IAdsManagerService _ads;
+    [Inject] private AdaptivePerformanceTestState _testState;
 
     /// <summary>
     /// Every service that reads a save starts here, in order (<see cref="IBootStrapService"/>). In Awake, before the services
@@ -72,7 +73,7 @@ public class GameBoot : MonoBehaviour
         await ShowLoadingAd();
 
         // The test picks the quality level the game is played on and loads the menu itself when it is done.
-        _sceneLoader.LoadScene(AdaptivePerformanceData.TryStartOnLaunch()
+        _sceneLoader.LoadScene(_testState.TryStartOnLaunch()
             ? SceneLoader.SceneType.AdaptivePerformanceTestScene
             : SceneLoader.SceneType.MenuScene);
     }

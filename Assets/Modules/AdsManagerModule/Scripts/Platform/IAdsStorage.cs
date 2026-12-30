@@ -1,7 +1,7 @@
 namespace Game.Ads
 {
     /// <summary>Where the module keeps what has to outlive the session: the ad block.</summary>
-    internal interface IAdsStorage
+    public interface IAdsStorage
     {
         /// <summary>The stored number, or <paramref name="fallback"/> when there is none.</summary>
         int GetInt(string key, int fallback = 0);
