@@ -89,7 +89,8 @@ public class Item { public string Id; }
 has no value for it: check new fields after `Load` (a new list can come back `null`).
 
 **Field names are the save format.** JsonUtility writes each field under its name, so renaming a field loses its value
-in every player's save.
+in every player's save. Obfuscated builds keep them: the ObfuscationModule's `ProjectRenamePolicy` never renames the
+fields of an `ISavableData` class (nested classes are `[Serializable]`, which Obfuz keeps by itself).
 
 ### Rules
 

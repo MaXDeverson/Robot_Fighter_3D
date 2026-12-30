@@ -51,7 +51,7 @@ namespace Game.AutoBuilder
         {
             AutoBuilderUserSettings settings = AutoBuilderUserSettings.instance;
             if (Event.current.type == EventType.Layout)
-                _issues = BuildPreflight.Run(settings.ToRequest(), _git, AabBuildHistory.instance);
+                _issues = BuildPreflight.Run(settings.ToRequest(), _git, AabBuildHistory.instance, false);
 
             _scroll = EditorGUILayout.BeginScrollView(_scroll);
             EditorGUI.BeginChangeCheck();

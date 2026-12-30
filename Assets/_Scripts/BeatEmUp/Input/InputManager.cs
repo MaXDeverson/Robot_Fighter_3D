@@ -18,6 +18,8 @@ public class InputManager : MonoBehaviour {
 
 	[Header("Double Tap Settings")]
 	public float doubleTapSpeed = .3f;
+	[Tooltip("The same for the touch screen thumb-stick. A thumb needs a bit more time than a key.")]
+	public float joystickDoubleTapSpeed = .4f;
 	private float  lastInputTime = 0f;
 	private string lastInputAction = "";
 
@@ -34,6 +36,9 @@ public class InputManager : MonoBehaviour {
 	private bool touchDefendDown; //defend button of the touch screen controls
 	private bool doubleTapState;
 	private Vector2 touchScreenJoystickDir; //last direction of the touch screen thumb-stick
+	private bool touchJoystickPressed; //the thumb-stick is pushed away from its centre
+	private const float JoystickPressDistance = .3f; //how far the thumb-stick is pushed to count as a tap (1 = the edge)
+	private const float JoystickReleaseDistance = .15f; //how close to the centre it must return before the next tap counts
 	private Vector2 lastDigitalDir; //Move action as -1/0/1 per axis in the previous frame
 	private GamepadNavigation gamepadNavigation; //the menus walked with the gamepad (Modules/GamepadModule)
 
@@ -113,7 +118,7 @@ public class InputManager : MonoBehaviour {
 	//input action pressed (keyboard / gamepad)
 	void OnButtonPerformed(InputAction.CallbackContext context){
 		if(Time.timeScale <= 0f || MenuHasFocus()) return; //the game is paused or a menu is open, the button belongs to the UI
-		DetectDoubleTap(context.action.name);
+		DetectDoubleTap(context.action.name, doubleTapSpeed);
 		SendButtonEvent(context.action.name, BUTTONSTATE.PRESS);
 	}
 
@@ -140,7 +145,7 @@ public class InputManager : MonoBehaviour {
 	}
 
 	void PressDirection(string action){
-		if(DetectDoubleTap(action)) doubleTapState = true;
+		if(DetectDoubleTap(action, doubleTapSpeed)) doubleTapState = true;
 		SendButtonEvent(action, BUTTONSTATE.PRESS);
 	}
 
@@ -166,10 +171,28 @@ public class InputManager : MonoBehaviour {
 		SendButtonEvent(action, buttonState);
 	}
 
-	//this function is used for the touch screen thumb-stick
+	//this function is used for the touch screen thumb-stick, the length of joystickDir is 0 in the centre and 1 at the edge
 	public void OnTouchScreenJoystickEvent(Vector2 joystickDir){
 		touchScreenJoystickDir = joystickDir.normalized;
+		DetectJoystickTap(joystickDir);
 		DirectionEvent(touchScreenJoystickDir, false);
+	}
+
+	//two quick pushes of the thumb-stick to the same side start a run, like a double tap on a direction key.
+	//a push counts once, until the thumb is lifted or back in the centre, so turning the held stick is never a double tap
+	void DetectJoystickTap(Vector2 joystickDir){
+		float distance = joystickDir.magnitude;
+
+		if(touchJoystickPressed){
+			if(distance < JoystickReleaseDistance) touchJoystickPressed = false;
+			return;
+		}
+		if(distance < JoystickPressDistance) return;
+
+		touchJoystickPressed = true;
+		float side = ToDigital(touchScreenJoystickDir.x);
+		string action = side != 0? (side < 0? "Left" : "Right") : (touchScreenJoystickDir.y < 0? "Down" : "Up");
+		if(DetectDoubleTap(action, joystickDoubleTapSpeed) && side != 0) doubleTapState = true; //sent by the next Update
 	}
 
 	//the player used another kind of device
@@ -183,9 +206,9 @@ public class InputManager : MonoBehaviour {
 		if(onInputTypeChanged != null) onInputTypeChanged(type);
 	}
 
-	//returns true if a key double tap is detected
-	bool DetectDoubleTap(string action){
-		bool doubleTapDetected = ((Time.time - lastInputTime < doubleTapSpeed) && (lastInputAction == action));
+	//returns true if a double tap of a key or the thumb-stick is detected
+	bool DetectDoubleTap(string action, float maxInterval){
+		bool doubleTapDetected = ((Time.time - lastInputTime < maxInterval) && (lastInputAction == action));
 		lastInputAction = action;
 		lastInputTime = Time.time;
 		return doubleTapDetected;

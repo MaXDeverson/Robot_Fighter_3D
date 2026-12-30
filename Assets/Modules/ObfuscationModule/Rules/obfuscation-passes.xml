@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Which Obfuz passes run on which code. Every obfuscated assembly must be listed: the build stops on one that is not.
+
+  light = SymbolObfus|ConstEncrypt|FieldEncrypt|RemoveConstField
+          renamed symbols and encrypted constants (decrypted once, see const-encryption.xml): no per-frame cost.
+  heavy = light + CallObfus|ExprObfus|ControlFlowObfus
+          calls through encrypted proxies, scrambled arithmetic, flattened branches: far harder to follow in a
+          disassembler, but slower. Only for code worth attacking that does little or nothing every frame.
+
+  Project Settings > Obfuz > Obfuscation Pass Settings > Enabled Passes is the ceiling: a pass not enabled there runs
+  nowhere. A type name ending in * also covers its nested and compiler-generated classes (lambdas, coroutines, async).
+-->
+<obfuz>
+  <!-- Light (the fight itself lives here), with the sensitive classes of Assembly-CSharp raised to heavy one by one. -->
+  <assembly name="Assembly-CSharp" enable="SymbolObfus|ConstEncrypt|FieldEncrypt|RemoveConstField">
+    <!-- The purchases: what each product gives. -->
+    <type name="Purchaser*" enable="+CallObfus|ExprObfus|ControlFlowObfus"/>
+    <type name="PurchaseButton*" enable="+CallObfus|ExprObfus|ControlFlowObfus"/>
+    <!-- The player's cash. -->
+    <type name="PlayerData" enable="+CallObfus|ExprObfus|ControlFlowObfus"/>
+    <!-- Ads gating on the game's side. -->
+    <type name="AdsGameBridge*" enable="+CallObfus|ExprObfus|ControlFlowObfus"/>
+    <type name="GameAdsLevelSource*" enable="+CallObfus|ExprObfus|ControlFlowObfus"/>
+    <type name="PrivacyAdsConsentSource*" enable="+CallObfus|ExprObfus|ControlFlowObfus"/>
+    <type name="SavedAdsStorage*" enable="+CallObfus|ExprObfus|ControlFlowObfus"/>
+    <!-- The way into the admin mode. -->
+    <type name="DeviceIdPanel*" enable="+CallObfus|ExprObfus|ControlFlowObfus"/>
+  </assembly>
+
+  <!-- Heavy: admin mode, ads, saves (the encryption secret, the keys, the progress and what was bought). -->
+  <assembly name="Game.Cheating" enable="SymbolObfus|ConstEncrypt|FieldEncrypt|RemoveConstField|CallObfus|ExprObfus|ControlFlowObfus"/>
+  <assembly name="Game.Cheating.UI" enable="SymbolObfus|ConstEncrypt|FieldEncrypt|RemoveConstField|CallObfus|ExprObfus|ControlFlowObfus"/>
+  <assembly name="Game.Ads" enable="SymbolObfus|ConstEncrypt|FieldEncrypt|RemoveConstField|CallObfus|ExprObfus|ControlFlowObfus"/>
+  <assembly name="Game.Ads.AdmobImplementation" enable="SymbolObfus|ConstEncrypt|FieldEncrypt|RemoveConstField|CallObfus|ExprObfus|ControlFlowObfus"/>
+  <assembly name="Game.SaveData" enable="SymbolObfus|ConstEncrypt|FieldEncrypt|RemoveConstField|CallObfus|ExprObfus|ControlFlowObfus"/>
+  <assembly name="Game.SaveSystem" enable="SymbolObfus|ConstEncrypt|FieldEncrypt|RemoveConstField|CallObfus|ExprObfus|ControlFlowObfus"/>
+
+  <!-- Light. -->
+  <assembly name="Game.AdaptivePerformance" enable="SymbolObfus|ConstEncrypt|FieldEncrypt|RemoveConstField"/>
+  <assembly name="Game.AdaptivePerformance.TestScene" enable="SymbolObfus|ConstEncrypt|FieldEncrypt|RemoveConstField"/>
+  <!-- Reads the gamepad every frame. -->
+  <assembly name="Game.GamepadSupport" enable="SymbolObfus|ConstEncrypt|FieldEncrypt|RemoveConstField"/>
+  <assembly name="Game.Obfuscation" enable="SymbolObfus|ConstEncrypt|FieldEncrypt|RemoveConstField"/>
+  <assembly name="Game.Privacy" enable="SymbolObfus|ConstEncrypt|FieldEncrypt|RemoveConstField"/>
+  <assembly name="Game.Privacy.UmpImplementation" enable="SymbolObfus|ConstEncrypt|FieldEncrypt|RemoveConstField"/>
+  <assembly name="Game.RateUs" enable="SymbolObfus|ConstEncrypt|FieldEncrypt|RemoveConstField"/>
+  <assembly name="GlobalGameEvents.Core" enable="SymbolObfus|ConstEncrypt|FieldEncrypt|RemoveConstField"/>
+  <assembly name="GlobalGameEvents.Zenject" enable="SymbolObfus|ConstEncrypt|FieldEncrypt|RemoveConstField"/>
+</obfuz>

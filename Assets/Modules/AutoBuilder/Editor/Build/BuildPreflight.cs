@@ -42,7 +42,19 @@ namespace Game.AutoBuilder
     /// </summary>
     internal static class BuildPreflight
     {
-        public static List<PreflightIssue> Run(AabBuildRequest request, GitInfo git, AabBuildHistory history)
+        /// <summary>How long the window reuses what the other modules' checks found: it lays itself out many times a second.</summary>
+        private const double ModuleChecksCacheSeconds = 2.0;
+
+        private static List<PreflightIssue> s_moduleIssues;
+        private static (bool development, bool forPlay) s_moduleIssuesBuild;
+        private static double s_moduleIssuesTime;
+
+        /// <param name="freshModuleChecks">
+        /// Run the other modules' checks (<see cref="IAutoBuilderCheck"/>) now; otherwise their last result is reused for
+        /// up to <see cref="ModuleChecksCacheSeconds"/>. A build always runs them fresh.
+        /// </param>
+        public static List<PreflightIssue> Run(AabBuildRequest request, GitInfo git, AabBuildHistory history,
+            bool freshModuleChecks = true)
         {
             var issues = new List<PreflightIssue>();
             bool apk = request.Format == AndroidPackageFormat.Apk;
@@ -79,6 +91,7 @@ namespace Game.AutoBuilder
                                  "instead of a single file.", PreflightFix.OpenPlayerSettings));
 
             CheckSigning(request, forPlay, issues);
+            issues.AddRange(ModuleChecks(request.Kind == AabBuildKind.Development, forPlay, freshModuleChecks));
 
             if (Enumerable.Range(0, EditorSceneManager.sceneCount)
                 .Any(i => EditorSceneManager.GetSceneAt(i).isDirty))
@@ -99,6 +112,36 @@ namespace Game.AutoBuilder
                 issues.Add(Warning("Development build: for our phones only, do not upload it to Google Play."));
 
             return issues;
+        }
+
+        /// <summary>What the checks of the other modules found; a check that throws is reported as an error of its own.</summary>
+        private static List<PreflightIssue> ModuleChecks(bool development, bool forPlay, bool fresh)
+        {
+            double now = EditorApplication.timeSinceStartup;
+            if (!fresh && s_moduleIssues != null && s_moduleIssuesBuild == (development, forPlay) &&
+                now - s_moduleIssuesTime < ModuleChecksCacheSeconds)
+                return s_moduleIssues;
+
+            var report = new AutoBuilderCheckReport();
+            foreach (Type type in TypeCache.GetTypesDerivedFrom<IAutoBuilderCheck>())
+            {
+                if (type.IsAbstract || type.IsInterface)
+                    continue;
+
+                try
+                {
+                    ((IAutoBuilderCheck)Activator.CreateInstance(type)).Run(development, forPlay, report);
+                }
+                catch (Exception exception)
+                {
+                    report.Error($"The check {type.FullName} failed: {exception.Message}");
+                }
+            }
+
+            s_moduleIssues = report.Issues;
+            s_moduleIssuesBuild = (development, forPlay);
+            s_moduleIssuesTime = now;
+            return s_moduleIssues;
         }
 
         public static bool HasErrors(IEnumerable<PreflightIssue> issues) =>

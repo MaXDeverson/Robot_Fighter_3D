@@ -1,0 +1,28 @@
+{
+    "name": "Game.Obfuscation.Editor.Tests",
+    "rootNamespace": "Game.Obfuscation.Tests",
+    "references": [
+        "Game.Obfuscation.Editor",
+        "Game.SaveSystem",
+        "Obfuz.Editor",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll",
+        "dnlib.dll",
+        "Sirenix.Serialization.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

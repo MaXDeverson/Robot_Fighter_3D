@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  How encrypted constants are decrypted. By default Obfuz keeps strings and the numbers inside loops once decrypted, but
+  decrypts every other number again on each use: in Update, physics and portal math that is a VM call per constant per
+  frame. Keeping them all makes the cost a one-off; the code on disk stays just as encrypted.
+-->
+<obfuz>
+  <global cacheConstNotInLoop="1"/>
+</obfuz>

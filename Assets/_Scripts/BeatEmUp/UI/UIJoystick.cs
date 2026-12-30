@@ -71,7 +71,7 @@ public class UIJoystick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPoi
         returnToStartPos = false;
         var handleOffset = GetJoystickOffset(eventData);
         handle.anchoredPosition = handleOffset;
-        if (inputmanager != null) inputmanager.OnTouchScreenJoystickEvent(handleOffset.normalized);
+        if (inputmanager != null) inputmanager.OnTouchScreenJoystickEvent(handleOffset / radius);
     }
 
     //touch drag
@@ -79,13 +79,14 @@ public class UIJoystick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPoi
     {
         var handleOffset = GetJoystickOffset(eventData);
         handle.anchoredPosition = handleOffset;
-        if (inputmanager != null) inputmanager.OnTouchScreenJoystickEvent(handleOffset.normalized);
+        if (inputmanager != null) inputmanager.OnTouchScreenJoystickEvent(handleOffset / radius);
     }
 
     //touch up
     void IPointerUpHandler.OnPointerUp(PointerEventData eventData)
     {
         returnToStartPos = true;
+        if (inputmanager != null) inputmanager.OnTouchScreenJoystickEvent(Vector2.zero);
     }
 
     //get offset

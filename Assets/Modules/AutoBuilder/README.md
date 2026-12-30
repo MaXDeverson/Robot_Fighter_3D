@@ -41,6 +41,12 @@ architecture* is on (it would make several files instead of one).
 Warnings: unsaved scenes, uncommitted git changes, an AAB whose version code is not higher than the last successful
 AAB's (Google Play rejects such an upload; APKs are not uploaded, so they are left out), a development build.
 
+**Checks of other modules.** A module adds its own by implementing `IAutoBuilderCheck` (public, in this assembly) in an
+editor assembly that references `Game.AutoBuilder.Editor`; the AutoBuilder finds it by type, so it never references the
+module. Its errors stop the build like the ones above. The window reruns them every 2 s at most; a build always runs
+them fresh. In this project: the ObfuscationModule's preflight (keys, rule files, every assembly of ours obfuscated) —
+see its README; obfuscation turned off is an error for a release AAB.
+
 ---
 
 ## Versions
@@ -95,6 +101,7 @@ always off here.
 | `Editor/Window/AutoBuilderWindow.cs` | The window, its menu item and the main toolbar button. |
 | `Editor/Build/AabBuilder.cs` | The build: checks, BuildPipeline, the version raise, the history record. |
 | `Editor/Build/BuildPreflight.cs` | The checks. |
+| `Editor/Build/IAutoBuilderCheck.cs` | The door for other modules' checks. |
 | `Editor/Build/AabBuildRequest.cs` | What to build (`AabBuildRequest`, AAB or APK) and what came out (`AabBuildResult`). |
 | `Editor/Build/AutoBuilderCommandLine.cs` | `-executeMethod` entry point. |
 | `Editor/Versioning/AppVersion.cs` | major.minor.patch: parse and bump. |
@@ -105,3 +112,6 @@ always off here.
 | `Tests/*` | EditMode tests for versions, file names and the settings file rewrite; none of them builds. |
 
 Assembly `Game.AutoBuilder.Editor` (namespace `Game.AutoBuilder`), editor only, auto-referenced, no dependencies.
+
+The build itself is obfuscated by Obfuz on every player build, this window's included (ObfuscationModule): a release
+build puts `<file name>.symbol-mapping.xml` next to the `.aab`/`.apk` — keep it with the file to read its stack traces.

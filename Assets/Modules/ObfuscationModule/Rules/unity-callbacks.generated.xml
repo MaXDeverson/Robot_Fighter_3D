@@ -1,0 +1,233 @@
+<!-- Generated before every build by Game.Obfuscation (UnityCallbackRules), do not edit. Methods that scenes, prefabs, animations and scripts call by name, so Obfuz keeps their names. -->
+<obfuz>
+  <assembly name="Assembly-CSharp">
+    <type name="AdaptivePerformanceMenuLoader">
+      <!-- Splash.cs -->
+      <method name="LoadMenu" obName="0" />
+    </type>
+    <type name="EffectSettings">
+      <!-- EffectSettings.cs -->
+      <method name="Deactivate" obName="0" />
+      <!-- EffectSettings.cs -->
+      <method name="SetGoActive" obName="0" />
+      <!-- EffectSettings.cs -->
+      <method name="SetGoInactive" obName="0" />
+    </type>
+    <type name="EmptyUnitAnimator">
+      <!-- Enemy1@Attack1.FBX.meta, Enemy1@Attack2.FBX.meta, Enemy1@Attack3.FBX.meta +1 more -->
+      <method name="AddForce" obName="0" />
+      <!-- Char1@FireGun.FBX.meta, Char1@GroundKick.FBX.meta, Char1@GroundPunch.FBX.meta -->
+      <method name="CamShake" obName="0" />
+      <!-- Enemy1@Attack1.FBX.meta, Enemy1@Attack2.FBX.meta, Enemy1@Attack3.FBX.meta +8 more -->
+      <method name="Check4Hit" obName="0" />
+      <!-- Enemy1@Attack1.FBX.meta, Enemy1@Attack2.FBX.meta, Enemy1@Attack3.FBX.meta +11 more -->
+      <method name="PlaySFX" obName="0" />
+      <!-- EnemyActions.cs, StateMachineFunctions.cs, PlayerCombat.cs -->
+      <method name="Ready" obName="0" />
+      <!-- Char1@GroundKick.FBX.meta -->
+      <method name="ShowDustEffectJump" obName="0" />
+      <!-- Char1@GroundKick.FBX.meta, Char1@GroundPunch.FBX.meta, Char1@RunKick.FBX.meta +1 more -->
+      <method name="ShowDustEffectLand" obName="0" />
+    </type>
+    <type name="EnemyAI">
+      <!-- HealthSystem.cs -->
+      <method name="Death" obName="0" />
+      <!-- EnemyAI.cs -->
+      <method name="SetZSpread" obName="0" />
+    </type>
+    <type name="EnemyActions">
+      <!-- PlayerCombat.cs -->
+      <method name="KnockDownSequence" obName="0" />
+      <!-- EnemyActions.cs, StateMachineFunctions.cs, PlayerCombat.cs -->
+      <method name="Ready" obName="0" />
+    </type>
+    <type name="EnemyWaveSystem">
+      <!-- EnemyWaveSystem.cs -->
+      <method name="SetEnemyTactics" obName="0" />
+    </type>
+    <type name="FadeInOutLight">
+      <!-- FadeInOutLight.cs, FadeInOutShaderColor.cs, FadeInOutShaderFloat.cs -->
+      <method name="SetupFadeOutDelay" obName="0" />
+      <!-- FadeInOutLight.cs, FadeInOutShaderColor.cs, FadeInOutShaderFloat.cs -->
+      <method name="SetupStartDelay" obName="0" />
+    </type>
+    <type name="FadeInOutShaderColor">
+      <!-- FadeInOutLight.cs, FadeInOutShaderColor.cs, FadeInOutShaderFloat.cs -->
+      <method name="SetupFadeOutDelay" obName="0" />
+      <!-- FadeInOutLight.cs, FadeInOutShaderColor.cs, FadeInOutShaderFloat.cs -->
+      <method name="SetupStartDelay" obName="0" />
+    </type>
+    <type name="FadeInOutShaderFloat">
+      <!-- FadeInOutLight.cs, FadeInOutShaderColor.cs, FadeInOutShaderFloat.cs -->
+      <method name="SetupFadeOutDelay" obName="0" />
+      <!-- FadeInOutLight.cs, FadeInOutShaderColor.cs, FadeInOutShaderFloat.cs -->
+      <method name="SetupStartDelay" obName="0" />
+    </type>
+    <type name="FixShaderQueue">
+      <!-- FixShaderQueue.cs -->
+      <method name="SetProjectorQueue" obName="0" />
+    </type>
+    <type name="Garrage">
+      <!-- Menu.unity -->
+      <method name="ActiveVehicles" obName="0" />
+      <!-- Menu.unity -->
+      <method name="AddMoney" obName="0" />
+      <!-- Menu.unity -->
+      <method name="Back" obName="0" />
+      <!-- Menu.unity -->
+      <method name="Buy" obName="0" />
+      <!-- Menu.unity -->
+      <method name="LeftArrow" obName="0" />
+      <!-- Menu.unity -->
+      <method name="Next" obName="0" />
+      <!-- Menu.unity -->
+      <method name="Ok" obName="0" />
+      <!-- Menu.unity -->
+      <method name="RightArrow" obName="0" />
+    </type>
+    <type name="LazyLoad">
+      <!-- LazyLoad.cs -->
+      <method name="LazyEnable" obName="0" />
+    </type>
+    <type name="LevelInit">
+      <!-- LevelInit.cs -->
+      <method name="PlayMusic" obName="0" />
+    </type>
+    <type name="Main_Menu">
+      <!-- Menu.unity -->
+      <method name="Add10K" obName="0" />
+      <!-- Menu.unity -->
+      <method name="BackFromInApp" obName="0" />
+      <!-- Menu.unity -->
+      <method name="BackFromSettings" obName="0" />
+      <!-- Menu.unity -->
+      <method name="DecMusic" obName="0" />
+      <!-- Menu.unity -->
+      <method name="DecSound" obName="0" />
+      <!-- Main_Menu.cs -->
+      <method name="InAppPanel" obName="0" />
+      <!-- Menu.unity -->
+      <method name="IncMusic" obName="0" />
+      <!-- Menu.unity -->
+      <method name="IncSound" obName="0" />
+      <!-- Menu.unity -->
+      <method name="More" obName="0" />
+      <!-- Menu.unity -->
+      <method name="Play" obName="0" />
+      <!-- Menu.unity -->
+      <method name="Privacy" obName="0" />
+      <!-- Menu.unity -->
+      <method name="Quit_Yes" obName="0" />
+      <!-- Menu.unity -->
+      <method name="RateUs" obName="0" />
+      <!-- Menu.unity -->
+      <method name="RemoveAds" obName="0" />
+      <!-- Menu.unity -->
+      <method name="ResetGame" obName="0" />
+      <!-- Menu.unity -->
+      <method name="Settings" obName="0" />
+      <!-- Menu.unity -->
+      <method name="UnlockAllLevels" obName="0" />
+    </type>
+    <type name="Manager">
+      <!-- GamePlay.unity, LevelsTest.unity -->
+      <method name="BtnOk" obName="0" />
+      <!-- GamePlay.unity, LevelsTest.unity -->
+      <method name="Btn_MainMenu" obName="0" />
+      <!-- GamePlay.unity, LevelsTest.unity -->
+      <method name="Btn_Next" obName="0" />
+      <!-- GamePlay.unity, LevelsTest.unity -->
+      <method name="Btn_Paused" obName="0" />
+      <!-- GamePlay.unity, LevelsTest.unity -->
+      <method name="Btn_Restart" obName="0" />
+      <!-- GamePlay.unity, LevelsTest.unity -->
+      <method name="Btn_Resume" obName="0" />
+      <!-- GamePlay.unity, LevelsTest.unity -->
+      <method name="DoubleCash" obName="0" />
+      <!-- GamePlay.unity, LevelsTest.unity -->
+      <method name="HideDialogWindow" obName="0" />
+      <!-- GamePlay.unity, LevelsTest.unity -->
+      <method name="HideWeaponChoice" obName="0" />
+    </type>
+    <type name="MissionSelection">
+      <!-- Menu.unity -->
+      <method name="Back" obName="0" />
+      <!-- Menu.unity -->
+      <method name="LEFT" obName="0" />
+      <!-- Menu.unity -->
+      <method name="LevelSelected" obName="0" />
+      <!-- Menu.unity -->
+      <method name="RIGHT" obName="0" />
+    </type>
+    <type name="MyGui">
+      <!-- MyGui.cs -->
+      <method name="InstanceDefaulBall" obName="0" />
+    </type>
+    <type name="ParticleMenu">
+      <!-- Menu.unity -->
+      <method name="Navigate" obName="0" />
+    </type>
+    <type name="PickUpMoney">
+      <!-- PlayerCombat.cs -->
+      <method name="OnPickup" obName="0" />
+    </type>
+    <type name="PickUpable">
+      <!-- PlayerCombat.cs -->
+      <method name="OnPickup" obName="0" />
+    </type>
+    <type name="PlayerCombat">
+      <!-- HealthSystem.cs -->
+      <method name="Death" obName="0" />
+      <!-- WeaponPickup.cs -->
+      <method name="ItemInRange" obName="0" />
+      <!-- WeaponPickup.cs -->
+      <method name="ItemOutOfRange" obName="0" />
+      <!-- PlayerCombat.cs -->
+      <method name="KnockDownSequence" obName="0" />
+      <!-- EnemyActions.cs, StateMachineFunctions.cs, PlayerCombat.cs -->
+      <method name="Ready" obName="0" />
+      <!-- PlayerCombat.cs -->
+      <method name="pickupItem" obName="0" />
+    </type>
+    <type name="PlayerMovement">
+      <!-- HealthSystem.cs -->
+      <method name="Death" obName="0" />
+    </type>
+    <type name="Splash">
+      <!-- Splash.cs -->
+      <method name="EnablePrivacy" obName="0" />
+      <!-- Splash.cs -->
+      <method name="LoadMenu" obName="0" />
+    </type>
+    <type name="TimeToLive">
+      <!-- TimeToLive.cs -->
+      <method name="DestroyGO" obName="0" />
+    </type>
+    <type name="UIHUDHealthBar">
+      <!-- UIHUDHealthBar.cs -->
+      <method name="HideOnDestroy" obName="0" />
+    </type>
+    <type name="UnitAnimator">
+      <!-- Enemy1@Attack1.FBX.meta, Enemy1@Attack2.FBX.meta, Enemy1@Attack3.FBX.meta +1 more -->
+      <method name="AddForce" obName="0" />
+      <!-- Char1@FireGun.FBX.meta, Char1@GroundKick.FBX.meta, Char1@GroundPunch.FBX.meta -->
+      <method name="CamShake" obName="0" />
+      <!-- Enemy1@Attack1.FBX.meta, Enemy1@Attack2.FBX.meta, Enemy1@Attack3.FBX.meta +8 more -->
+      <method name="Check4Hit" obName="0" />
+      <!-- Enemy1@Attack1.FBX.meta, Enemy1@Attack2.FBX.meta, Enemy1@Attack3.FBX.meta +11 more -->
+      <method name="PlaySFX" obName="0" />
+      <!-- EnemyActions.cs, StateMachineFunctions.cs, PlayerCombat.cs -->
+      <method name="Ready" obName="0" />
+      <!-- Char1@GroundKick.FBX.meta -->
+      <method name="ShowDustEffectJump" obName="0" />
+      <!-- Char1@GroundKick.FBX.meta, Char1@GroundPunch.FBX.meta, Char1@RunKick.FBX.meta +1 more -->
+      <method name="ShowDustEffectLand" obName="0" />
+      <!-- Char1@FireGun.FBX.meta, Char1@ThrowWeapon.FBX.meta -->
+      <method name="SpawnProjectile" obName="0" />
+    </type>
+    <type name="WeaponPickup">
+      <!-- PlayerCombat.cs -->
+      <method name="OnPickup" obName="0" />
+    </type>
+  </assembly>
+</obfuz>
