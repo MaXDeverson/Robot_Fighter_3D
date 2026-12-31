@@ -104,7 +104,8 @@ public sealed class FighterCanvas
 
     private sealed class Isle { public int Id, Zone; public bool Own; public Vector2 Min, Max; public int Tris; public float K; public int X, Y, W, H; public Isle Same; public List<int> T = new List<int>(); public ulong[][] Bits; public float Area; }
 
-    public void Run(Geo g, Dictionary<int, Paint> paints, Paint finish = null)
+    /// <summary>"around": parts that only give shade, they are not painted and not part of the model.</summary>
+    public void Run(Geo g, Dictionary<int, Paint> paints, Paint finish = null, Geo around = null)
     {
         FighterParts.Load();
         double t0 = UnityEditor.EditorApplication.timeSinceStartup;
@@ -138,7 +139,7 @@ public sealed class FighterCanvas
         }
         Tangents(Out);
 
-        var shade = new Shade(g); double t2 = UnityEditor.EditorApplication.timeSinceStartup;
+        var shade = new Shade(around == null ? g : g.Copy().Add(around)); double t2 = UnityEditor.EditorApplication.timeSinceStartup;
         Colour = new Color32[Size * Size]; Mask = new Color32[Size * Size]; Normal = new Color32[Size * Size]; Zones = new byte[Size * Size]; var on = new bool[Size * Size]; var height = new float[Size * Size]; var tn = new Vector3[Size * Size];
         Geo o2 = Out; var means = new Dictionary<int, float>();
         foreach (var k in Out.Zone.Where(z => z < 1000).Distinct()) for (int s = 0; s < 4; s++) means[k * 8 + s] = Mathf.Max(0.02f, FighterParts.Lum(FighterParts.Mean(s, k)));

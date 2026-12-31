@@ -32,7 +32,7 @@ Shader "Neon/Fighter"
         _SpecStrength ("Highlights", Range(0,3)) = 1.1
         [Header(Rim)]
         [HDR] _RimLeft ("Rim left of screen", Color) = (0.1,0.8,1,1)
-        [HDR] _RimRight ("Rim right of screen", Color) = (1,0.2,0.8,1)
+        [HDR] _RimRight ("Rim right of screen", Color) = (0,0,0,1)
         _RimMin ("Rim start", Range(0,1)) = 0.50
         _RimMax ("Rim end", Range(0,1)) = 0.95
     }

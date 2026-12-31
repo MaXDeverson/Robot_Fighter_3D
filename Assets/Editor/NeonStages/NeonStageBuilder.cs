@@ -336,6 +336,7 @@ public static class NeonStageBuilder
 
     private static Color WallTint(Theme t) => t == Theme.HarborNight ? new Color(0.60f, 0.62f, 1.06f) : Color.white;
 
+    // right = black: no pink rim on the fighters (they looked as if they glowed)
     private static void ApplyMood(Theme theme, StageLook look, Transform root)
     {
         Color key, sky, mid, low, left, right; float power;
@@ -352,19 +353,19 @@ public static class NeonStageBuilder
             case Theme.Roofs:
                 key = new Color(1f, 0.84f, 0.68f); power = 1.18f;
                 sky = new Color(0.42f, 0.27f, 0.38f); mid = new Color(0.38f, 0.22f, 0.30f); low = new Color(0.26f, 0.12f, 0.18f);
-                left = new Color(1.35f, 0.74f, 0.34f); right = new Color(0.90f, 0.34f, 0.78f); break;
+                left = new Color(1.35f, 0.74f, 0.34f); right = Color.black; break;
             case Theme.Club: // hanging lamps above, purple tubes behind
                 key = new Color(1f, 0.90f, 0.82f); power = 1.10f;
                 sky = new Color(0.30f, 0.21f, 0.42f); mid = new Color(0.27f, 0.16f, 0.40f); low = new Color(0.20f, 0.08f, 0.28f);
-                left = new Color(0.72f, 0.30f, 1.35f); right = new Color(1.20f, 0.30f, 0.95f); break;
+                left = new Color(0.72f, 0.30f, 1.35f); right = Color.black; break;
             case Theme.Metro:
                 key = new Color(0.84f, 0.95f, 1f); power = 1.08f;
                 sky = new Color(0.24f, 0.34f, 0.44f); mid = new Color(0.20f, 0.23f, 0.38f); low = new Color(0.18f, 0.10f, 0.26f);
-                left = new Color(0.24f, 1.0f, 1.15f); right = new Color(1.1f, 0.30f, 0.90f); break;
+                left = new Color(0.24f, 1.0f, 1.15f); right = Color.black; break;
             default:
                 key = new Color(0.98f, 0.90f, 0.98f); power = 1.10f;
                 sky = new Color(0.31f, 0.24f, 0.46f); mid = new Color(0.27f, 0.18f, 0.37f); low = new Color(0.19f, 0.09f, 0.25f);
-                left = new Color(0.28f, 0.80f, 1.20f); right = new Color(1.2f, 0.30f, 0.95f); break;
+                left = new Color(0.28f, 0.80f, 1.20f); right = Color.black; break;
         }
         look.Setup(sky, mid, low, left, right);
         var go = new GameObject("Key Light", typeof(Light));

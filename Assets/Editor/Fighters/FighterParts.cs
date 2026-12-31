@@ -10,7 +10,7 @@ public static class Z
     public const int Skin = 1, Head = 2, Eye = 3, Hair = 4, HairCap = 5, Vest = 6, Tank = 7, Shirt = 8, Glove = 9, Trousers = 10, Shoe = 11, Sole = 12, Boot = 13, Sock = 14, Belt = 15,
         Buckle = 16, Strap = 17, StrapMetal = 18, Pad = 19, ArmBand = 20, Bracer = 21, Ear = 22,
         Headband = 30, Ribbon = 31, Hood = 32, Sash = 33, Sleeve = 35, Cuff = 36, Shorts = 37, Chain = 38, Wrap = 39, Choker = 40, Implant = 41, Visor = 42, Rim = 43, Tatter = 44,
-        HairTie = 46, Collar = 47, Pouch = 48, Top = 49, Foot = 50, Leg = 51, Trim = 52, Lash = 53;
+        HairTie = 46, Collar = 47, Pouch = 48, Top = 49, Foot = 50, Leg = 51, Trim = 52, Lash = 53, Plate = 54;
 }
 
 /// <summary>Cuts the base models into named parts and prepares their pictures.</summary>
@@ -145,7 +145,7 @@ public static class FighterParts
         // scratches of the bald man
         var m = new float[S * S];
         Parallel.For(0, S, y => { for (int x = 0; x < S; x++) { int py = S - 1 - y; Color32 k = p2[y * S + x]; bool torso = x > 484 && py < 552, arm = x < 126 && py > 225 && py < 474, brow = x < 432 && py < 125; if ((torso || arm || brow) && k.b > k.g * 0.9f && k.r > k.g * 1.5f && k.r > 40) m[y * S + x] = 1; } });
-        Fill(p2, Grow(m, S, 4), S); 
+        Fill(p2, Grow(m, S, 4), S); var p2N = (Color32[])b.Normal.Clone(); Fill(p2N, Grow(m, S, 6), S);
         // skull on the back of the punk's vest
         m = new float[S * S];
         Parallel.For(0, S, y => { for (int x = 250; x < 390; x++) { int py = S - 1 - y; if (py < 655 || py > 820) continue; Color.RGBToHSV(en[y * S + x], out _, out float s, out float v); if (s < 0.55f) m[y * S + x] = 1; } });
@@ -169,7 +169,7 @@ public static class FighterParts
         bool[] on = Inside(a, Z.Head, S); var near = new float[S * S]; for (int i = 0; i < near.Length; i++) near[i] = on[i] ? 1 : 0; near = Grow(near, S, 9);
         for (int i = 0; i < no.Length; i++) { if (near[i] <= 0) no[i] = 1; else if (!on[i]) { no[i] = 0; gone[i] = 1; } }
         var clean = (Color32[])a.Colour.Clone(); Fill(clean, gone, S, no); var flat = (Color32[])a.Normal.Clone(); Fill(flat, gone, S, no);
-        Colour = new[] { a.Colour, p2, en, clean }; Normal = new[] { a.Normal, b.Normal, enN, flat };
+        Colour = new[] { a.Colour, p2, en, clean }; Normal = new[] { a.Normal, p2N, enN, flat };
 
         _mean = new Dictionary<(int, int), Color>();
         for (int r = 0; r < 3; r++)

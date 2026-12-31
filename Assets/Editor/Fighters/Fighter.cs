@@ -19,6 +19,8 @@ public abstract class Fighter
     public float Tall => (Body.Pose().World[Body.Bone("Head")].GetColumn(3).y + 0.19f) / 1.84f;
     /// <summary>Material values that differ from the usual ones.</summary>
     public readonly Dictionary<string, float> Values = new Dictionary<string, float>();
+    /// <summary>Parts that only give shade to the others: a head that comes from another file.</summary>
+    protected Geo Around;
     protected abstract void Make();
 
     public sealed class Baked { public UnityEngine.Mesh Mesh; public Material Mat; public Avatar Avatar; public GameObject Go; public Texture2D Colour, Normal, Mask; public string Report; }
@@ -27,7 +29,7 @@ public abstract class Fighter
     public Baked Bake()
     {
         FighterParts.Load(); double t0 = EditorApplication.timeSinceStartup; Make(); double t1 = EditorApplication.timeSinceStartup;
-        int loose = Tie(G); Body.Apply(G); Canvas.Run(G, Paints, Brush.Finish);
+        int loose = Tie(G); Body.Apply(G); if (Around != null) Body.Apply(Around); Canvas.Run(G, Paints, Brush.Finish, Around);
         var b = new Baked { Report = $"{Name}: make {t1 - t0:0.0}s; {Canvas.Report}" };
         b.Colour = FighterCanvas.ToTexture(Canvas.Colour, 2048, false, false); b.Normal = FighterCanvas.ToTexture(Canvas.Normal.Select(c => new Color32(255, c.g, 255, c.r)).ToArray(), 1024, true, true); b.Mask = FighterCanvas.ToTexture(Canvas.Mask, 1024, true, true);
         b.Mat = new Material(Shader.Find("Neon/Fighter")) { name = Name }; b.Mat.SetTexture("_BaseMap", b.Colour); b.Mat.SetTexture("_BumpMap", b.Normal); b.Mat.SetTexture("_MaskMap", b.Mask); foreach (var v in Values) b.Mat.SetFloat(v.Key, v.Value);
