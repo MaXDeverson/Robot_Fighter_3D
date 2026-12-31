@@ -1,61 +1,47 @@
-﻿using System.Collections;
 using UnityEngine;
 
-//A simple blobshadow script that rotates and scales based upon the surface normal and distance.
-//My aim was to have a cheap solution that runs flawless on mobile cpu's. If you have more cpu power at your disposal i recommend replacing this with a unity projector or a directional light with shadow casting for more accurate results.
+//Keeps the fake blob shadow of a unit flat on the ground, however high the unit jumps, falls or gets knocked up.
+//The shadow only copies the horizontal position of the unit. Its height always comes from the ground below.
 public class SimpleBlobShadow : MonoBehaviour {
 
-	public Transform FollowBone;
-	public float BlobShadowSize = 1;
-	public float DistanceScale = 2f; //the size multiplier of the blobshadow relative to the distance from the floor
-	public float Yoffset = 0; //the offset of the blobshadow
+	public Transform FollowBone; //what the shadow stays under. When empty: the hips of the character, or the parent for objects without a humanoid rig
+	public float Yoffset = 0.01f; //height above the ground, prevents z-fighting with the asphalt
 	public LayerMask GroundLayerMask;
 	public bool followTerrainRotation = true;
-	private float rayDist = 10f; //raycast distance
 
-	void Update(){
-		if (FollowBone != null) {
+	private const float rayStartHeight = 1f; //start above the bone, so that the ground is also found when the unit lies on it
+	private const float rayDist = 50f; //long enough for the falls between the floors of a level
 
-			//raycast down
-			RaycastHit hit;
-			if (Physics.Raycast (FollowBone.transform.position, Vector3.down * rayDist, out hit, rayDist, GroundLayerMask)) {
+	private MeshRenderer meshRenderer;
+	private Quaternion flatRotation;
 
-				//show blobshadow if we've hit something
-				GetComponent<MeshRenderer>().enabled = true;
-
-				//set position
-				setPosition (hit);
-
-				//set scale
-				setScale(FollowBone.transform.position.y - hit.point.y);
-
-				//set blobshadow rotation to hit normal
-				if (followTerrainRotation) {
-					setRotation(hit.normal);
-				}
-
-			} else {
-				
-				//hide blobshadow
-				GetComponent<MeshRenderer>().enabled = false;
-			}
-		}
+	void Awake(){
+		meshRenderer = GetComponent<MeshRenderer>();
+		flatRotation = transform.localRotation;
+		if (FollowBone == null) FollowBone = FindFollowBone();
 	}
 
-	//set shadow position
-	void setPosition(RaycastHit hit){
-		transform.position = hit.point + Vector3.up * Yoffset;
+	Transform FindFollowBone(){
+		Transform unit = transform.parent;
+		if (unit == null) return null;
+
+		Animator animator = unit.GetComponentInChildren<Animator>();
+		Transform hips = animator != null && animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.Hips) : null;
+		return hips != null ? hips : unit;
 	}
 
-	//set shadow rotation to floor angle
-	void setRotation(Vector3 normal){
-		transform.rotation = Quaternion.FromToRotation(Vector3.up, normal);
-	}
+	//after the animation and the movement of this frame, otherwise the shadow would lag behind
+	void LateUpdate(){
+		if (FollowBone == null) return;
 
-	//set the scale of the blobshadow
-	void setScale(float floorDistance){
-		float scaleMultiplier = floorDistance / DistanceScale;
-		float size = BlobShadowSize + scaleMultiplier;
-		transform.localScale = new Vector3 (size, size, size);
+		RaycastHit hit;
+		bool hasGround = Physics.Raycast(FollowBone.position + Vector3.up * rayStartHeight, Vector3.down, out hit, rayDist, GroundLayerMask, QueryTriggerInteraction.Ignore);
+
+		//no shadow above a pit
+		if (meshRenderer.enabled != hasGround) meshRenderer.enabled = hasGround;
+		if (!hasGround) return;
+
+		Quaternion slope = followTerrainRotation ? Quaternion.FromToRotation(Vector3.up, hit.normal) : Quaternion.identity;
+		transform.SetPositionAndRotation(hit.point + Vector3.up * Yoffset, slope * flatRotation);
 	}
 }

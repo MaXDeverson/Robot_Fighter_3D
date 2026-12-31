@@ -40,19 +40,20 @@ public class PlayerData
     {
         AllCash += _currentLevelCash;
         _currentLevelCash *= 2;
-        _currentCashUpdate.Invoke(AllCash, _currentLevelCash);
+        _currentCashUpdate?.Invoke(AllCash, _currentLevelCash);
     }
 
     public void AddCash(int cashCount)
     {
         AllCash += cashCount;
         _currentLevelCash += cashCount;
-        _currentCashUpdate.Invoke(AllCash, _currentLevelCash);
+        _currentCashUpdate?.Invoke(AllCash, _currentLevelCash);
         Debug.Log("Add Cash");
     }
     public void SetActionCashUpdate(Action<int,int> action)
     {
         Debug.Log("Set Action");
+        _currentCashUpdate -= action; // subscribed twice, it would outlive the single removal
         _currentCashUpdate += action;
     }
     public void RemoveActionCashUpdate(Action<int,int> action)

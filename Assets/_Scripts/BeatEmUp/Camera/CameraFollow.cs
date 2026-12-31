@@ -295,9 +295,10 @@ public class CameraFollow : MonoBehaviour
         float min = _area != null ? _area.transform.position.x + bounds.areaEdgeOffset + wider : float.NegativeInfinity;
         x = min > max ? (min + max) * 0.5f : Mathf.Clamp(x, min, max);
 
-        // the start of the level lets the player further than the camera
+        // The start of the level lets the player further than the camera, so there it gives way to keep them in the picture.
+        // The wall of the area does not: at the end of the level the player walks out through it and the camera stays.
         float reach = Mathf.Max(0f, (z - player.z) * halfWidth - bounds.keepPlayerInside);
-        return Mathf.Clamp(x, player.x - reach, player.x + reach);
+        return Mathf.Max(x, player.x - reach);
     }
 
     // The rain and the ears are children of this object: they go along with the picture.

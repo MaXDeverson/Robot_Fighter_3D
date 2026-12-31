@@ -31,6 +31,7 @@ public class EnemyWaveSystem : MonoBehaviour
     [SerializeField] private CameraFollow _camera;
     [SerializeField] private BoxCollider _finishCollider;
     // [SerializeField] private List<float> _maxValues;
+    private bool _levelCompleteStarted;
     void OnEnable()
     {
         EnemyActions.OnUnitDestroy += onUnitDestroy;
@@ -60,7 +61,7 @@ public class EnemyWaveSystem : MonoBehaviour
         {
             _openable.OnEntered += obj =>
             {
-                StartCoroutine(LevelComplete());
+                StartLevelComplete();
             };
             _openable.PhysicRestriction = _finishCollider.gameObject;
         }
@@ -176,7 +177,7 @@ public class EnemyWaveSystem : MonoBehaviour
                     }
                     else
                     {
-                        StartCoroutine(LevelComplete());
+                        StartLevelComplete();
                     }
 
                 }
@@ -205,6 +206,14 @@ public class EnemyWaveSystem : MonoBehaviour
     void SetEnemyTactics()
     {
         EnemyManager.SetEnemyTactics();
+    }
+
+    //The player can walk through the finish door again before the results show: the level completes only once
+    void StartLevelComplete()
+    {
+        if (_levelCompleteStarted) return;
+        _levelCompleteStarted = true;
+        StartCoroutine(LevelComplete());
     }
 
     //Level complete

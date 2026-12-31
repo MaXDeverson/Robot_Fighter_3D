@@ -63,7 +63,7 @@ public sealed class GameCameraConfig : ScriptableObject
         public float areaEdgeOffset = 1.9f;
         [Tooltip("How much the limits narrow when the camera pulls back and sees more: 1 - the edge of the picture stays in place.")]
         [Range(0f, 1f)] public float narrowWithDistance = 1f;
-        [Tooltip("Whatever the limits say, the player stays at least this far from the edge of the picture, m.")]
+        [Tooltip("At the start of the level the player stays at least this far from the edge of the picture, m, even past Start X. The end of the level always stops the camera.")]
         [Min(0f)] public float keepPlayerInside = 0.7f;
     }
 
