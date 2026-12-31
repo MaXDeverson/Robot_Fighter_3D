@@ -50,6 +50,7 @@ never loaded: an error says so at start, `IsAdAvailable` is `false` for it and s
   in the console, and only while it is on screen. Its size is chosen for the orientation the game has when it is created.
 * The SDK answers from its own thread; every answer goes through `MobileAdsEventExecutor.ExecuteInUpdate` to the main
   thread before the manager hears of it.
-* In the editor the SDK shows its own placeholder ads: the full screen ones close with their button.
+* In the editor the SDK shows its own placeholder ads: the full screen ones close with their button. The app open one is always
+  portrait there, so the provider gives it the landscape layout on a landscape screen.
 
 Not done here: the consent form (Google UMP) that the EEA and the UK require before ads are requested.

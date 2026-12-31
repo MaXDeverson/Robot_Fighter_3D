@@ -2,6 +2,9 @@ using System;
 using GoogleMobileAds.Api;
 using GoogleMobileAds.Common;
 using UnityEngine;
+#if UNITY_EDITOR
+using UnityEngine.UI;
+#endif
 
 namespace Game.Ads.AdmobImplementation
 {
@@ -805,7 +808,37 @@ namespace Game.Ads.AdmobImplementation
             protected override void ShowAd(AppOpenAd ad)
             {
                 ad.Show();
+#if UNITY_EDITOR
+                TurnPlaceholderToLandscape();
+#endif
             }
+
+#if UNITY_EDITOR
+            // No SDK in the editor, and its placeholder for this format is always the portrait one: on a landscape screen
+            // its close button ends up above the top edge, and the boot waits for it forever. The interstitial one does
+            // look at the screen. The layout of the landscape placeholder is put on the one on screen, which keeps its
+            // buttons wired.
+            private static void TurnPlaceholderToLandscape()
+            {
+                GameObject shown = GameObject.Find("768x1024(Clone)");
+                GameObject landscape = Resources.Load<GameObject>("PlaceholderAds/AppOpen/1024x768");
+                if (Screen.width <= Screen.height || shown == null || landscape == null)
+                {
+                    return;
+                }
+
+                var scaler = shown.GetComponent<CanvasScaler>();
+                var landscapeScaler = landscape.GetComponent<CanvasScaler>();
+                scaler.referenceResolution = landscapeScaler.referenceResolution;
+                scaler.screenMatchMode = landscapeScaler.screenMatchMode;
+                scaler.matchWidthOrHeight = landscapeScaler.matchWidthOrHeight;
+
+                var picture = (RectTransform)shown.transform.Find("Ad");
+                var landscapePicture = (RectTransform)landscape.transform.Find("Ad");
+                picture.sizeDelta = landscapePicture.sizeDelta;
+                picture.GetComponent<Image>().sprite = landscapePicture.GetComponent<Image>().sprite;
+            }
+#endif
 
             protected override void DestroyAd(AppOpenAd ad)
             {
