@@ -170,21 +170,22 @@ function menuButtons() {
 }
 const heroes = { Kai: 520, Rick: 530, Alex: 555 }; // middle of the head in the painted picture, which is 1024 wide
 async function menuPictures() {
-  const head = {}; for (const n in heroes) head[n] = await load(`src/heads/${n}.png`);
+  const paint = {}; for (const n in heroes) paint[n] = await load(`src/portraits/${n}.webp`);
   sprite('face_back', 300, 300, g => { cut(g, 6, 6, 288, 288, 0, 0, 44, 0); fill(g, plateLight(g, 300)); });
   sprite('face_frame', 300, 300, g => { cut(g, 6, 6, 288, 288, 0, 0, 44, 0); line(g, C.line2, 5); });
   // head and shoulders out of the whole figure: the face has to be seen in a frame of 170 points
-  const crop = 600; for (const n in heroes) { const p = await load(`src/portraits/${n}.webp`); sprite('portrait_' + n, 512, 512, g => { g.imageSmoothingQuality = 'high'; g.drawImage(p, heroes[n] - crop / 2, 22, crop, crop, 0, 0, 512, 512); }); }
-  const soft = n => { const h = head[n], c = document.createElement('canvas'); c.width = h.width; c.height = h.height; const q = c.getContext('2d'); q.drawImage(h, 0, 0); q.globalCompositeOperation = 'destination-in'; for (const [x, y, k] of [[0, h.height, .24], [h.width, 0, .10]]) { const f = x ? q.createLinearGradient(0, 0, h.width, 0) : q.createLinearGradient(0, h.height, 0, 0); f.addColorStop(0, '#0000'); f.addColorStop(k, '#000f'); q.fillStyle = f; q.fillRect(0, 0, h.width, h.height); } return c; };
+  const crop = 600; for (const n in heroes) sprite('portrait_' + n, 512, 512, g => { g.imageSmoothingQuality = 'high'; g.drawImage(paint[n], heroes[n] - crop / 2, 22, crop, crop, 0, 0, 512, 512); });
+  // the painted figure, s wide, with the middle of the head at x and the top of the picture at y; the shadow parts it from those behind
+  const hero = (g, n, x, y, s) => { g.save(); g.imageSmoothingQuality = 'high'; g.shadowColor = 'rgba(6,9,13,.85)'; g.shadowBlur = 26; g.drawImage(paint[n], x - heroes[n] / 1024 * s, y, s, s); g.restore(); };
   const card = (name, title, art) => sprite(name, 534, 740, g => { cut(g, 8, 8, 518, 724, 0, 0, 44, 0); fill(g, glass(g, 0, 740, .98)); line(g, '#46556A', 4); g.save(); cut(g, 10, 10, 514, 720, 0, 0, 44, 0); g.clip(); g.fillStyle = 'rgba(255,255,255,.04)'; g.fillRect(8, 8, 518, 104); art(g); g.restore(); g.fillStyle = C.sun; g.fillRect(8, 6, 96, 8); g.fillStyle = C.line; g.fillRect(10, 110, 514, 3); text(g, title, 267, 64, 54, C.text); });
   const glow = (g, y = 340) => { const f = g.createRadialGradient(267, y, 20, 267, y, 270); f.addColorStop(0, 'rgba(86,120,150,.38)'); f.addColorStop(1, 'rgba(86,120,150,0)'); g.fillStyle = f; g.fillRect(0, 113, 534, 620); };
   const fade = (g, from, to) => { const f = g.createLinearGradient(0, from, 0, to); f.addColorStop(0, 'rgba(14,18,25,0)'); f.addColorStop(1, 'rgba(14,18,25,1)'); g.fillStyle = f; g.fillRect(8, from, 518, 740 - from); };
   card('shop_noads', 'REMOVE ADS', g => { glow(g); icon(g, 'noads', 267, 345, 3.2, C.text, C.red); });
-  card('shop_chars', 'ALL CHARACTERS', g => { glow(g); g.drawImage(soft('Rick'), 0, 140, 310, 310); g.drawImage(soft('Alex'), 226, 140, 310, 310); g.drawImage(soft('Kai'), 116, 266, 306, 306); fade(g, 500, 580); });
+  card('shop_chars', 'ALL CHARACTERS', g => { glow(g); hero(g, 'Rick', 132, 112, 430); hero(g, 'Alex', 408, 112, 430); fade(g, 410, 536); hero(g, 'Kai', 267, 196, 450); fade(g, 480, 610); });
   const t = [await stage('town'), await stage('harbor'), await stage('club')];
   const thumb = (g, c, x, y, w, h) => { cut(g, x, y, w, h, 0, 0, 24, 0); g.save(); g.clip(); g.drawImage(c, x, y, w, h); g.restore(); cut(g, x, y, w, h, 0, 0, 24, 0); line(g, C.mute, 4); };
   card('shop_levels', 'ALL LEVELS', g => { glow(g); thumb(g, t[1], 40, 146, 270, 180); thumb(g, t[2], 222, 262, 270, 180); thumb(g, t[0], 72, 384, 270, 180); });
-  card('shop_all', 'EVERYTHING', g => { glow(g); g.drawImage(soft('Rick'), 0, 130, 300, 300); g.drawImage(soft('Alex'), 236, 130, 300, 300); g.drawImage(soft('Kai'), 104, 232, 325, 325); fade(g, 440, 560); thumb(g, t[0], 60, 474, 150, 100); icon(g, 'noads', 420, 524, 1.05, C.text, C.red); });
+  card('shop_all', 'EVERYTHING', g => { glow(g); hero(g, 'Rick', 132, 106, 410); hero(g, 'Alex', 408, 106, 410); fade(g, 390, 510); hero(g, 'Kai', 267, 176, 430); fade(g, 440, 570); thumb(g, t[0], 60, 474, 150, 100); icon(g, 'noads', 420, 524, 1.05, C.text, C.red); });
 }
 // ---------------------------------------------------------------- pictures of the levels
 const Stages = { town: ['town_ramen', 'sky_town', .02, .56], harbor: ['harbor_stack', 'sky_harbor', .05, .72], harbornight: ['harbor_cargo', 'sky_night', 0, .62], roofs: ['roof_hut', 'sky_old', 0, .6], club: ['club_wall', null, 0, .66], metro: ['metro_wall', null, .05, .66] };
@@ -208,8 +209,9 @@ async function backdrops(only) {
   try {
     const f = new FontFace('Bebas', "url('../../Assets/Art/UI/Fonts/Bebas-Regular.ttf')"); await f.load(); document.fonts.add(f);
     const what = new URLSearchParams(location.search).get('what') || 'all';
-    if (what !== 'backdrops') { plates(); await controls(); words(); menuButtons(); await menuPictures(); await levels(); for (const n of ['Kai', 'Rick', 'Alex', 'Jin', 'Riot', 'Jax', 'Kao', 'Brick', 'Blaze', 'Vexa', 'Krane', 'Zero']) { const h = await load(`src/heads/${n}.png`); sprite('head_' + n, 256, 256, g => { g.imageSmoothingQuality = 'high'; g.drawImage(h, 0, 0, 256, 256); }); } }
-    if (what !== 'plates') await backdrops();
+    if (what === 'portraits') await menuPictures();
+    else if (what !== 'backdrops') { plates(); await controls(); words(); menuButtons(); await menuPictures(); await levels(); for (const n of ['Kai', 'Rick', 'Alex', 'Jin', 'Riot', 'Jax', 'Kao', 'Brick', 'Blaze', 'Vexa', 'Krane', 'Zero']) { const h = await load(`src/heads/${n}.png`); sprite('head_' + n, 256, 256, g => { g.imageSmoothingQuality = 'high'; g.drawImage(h, 0, 0, 256, 256); }); } }
+    if (what === 'backdrops' || what === 'all') await backdrops();
   } catch (e) { const a = document.createElement('i'); a.id = 'ERROR'; a.textContent = e.stack; out.appendChild(a); }
   document.title = 'done';
 })();

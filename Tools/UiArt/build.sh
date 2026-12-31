@@ -1,7 +1,7 @@
 #!/bin/sh
 # Paints the interface sprites (art.js) with headless Chrome and writes them into a folder.
-# Usage: build.sh <out folder> [plates|backdrops|all] [folder with the pictures before the grading]
-# "plates" takes seconds; run "plates" and "backdrops" side by side when both are needed.
+# Usage: build.sh <out folder> [plates|portraits|backdrops|all] [folder with the pictures before the grading]
+# "portraits" is the part of "plates" with the heroes: their icons, frames and the shop cards. "plates" takes seconds; run "plates" and "backdrops" side by side when both are needed.
 set -e
 here=$(cd "$(dirname "$0")" && pwd -W 2>/dev/null || pwd); out=${1:?out folder}; what=${2:-plates}; old=${3:-}
 chrome=${CHROME:-"/c/Program Files/Google/Chrome/Application/chrome.exe"}; mkdir -p "$out"; tmp=$(mktemp -d)

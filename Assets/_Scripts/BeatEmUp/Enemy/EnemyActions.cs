@@ -614,16 +614,15 @@ public class EnemyActions : MonoBehaviour
     public bool IsGrounded()
     {
         float colliderSize = capsule.bounds.extents.y - .1f;
-        if (Physics.CheckCapsule(capsule.bounds.center, capsule.bounds.center + (Vector3.down * 1.2f * colliderSize), capsule.radius, CollisionLayer))
-        {
-            isGrounded = true;
-            return true;
-        }
-        else
-        {
-            isGrounded = false;
-            return false;
-        }
+
+        //half as wide as the body, but just as deep below the feet: at full width a wall touched from the side counts as ground,
+        //and a knockdown next to it pushes the unit up until the wall ends
+        float probeRadius = capsule.radius * .5f;
+        Vector3 center = capsule.bounds.center;
+        Vector3 bottom = center + Vector3.down * (1.2f * colliderSize + capsule.radius - probeRadius);
+
+        isGrounded = Physics.CheckCapsule(center, bottom, probeRadius, CollisionLayer);
+        return isGrounded;
     }
 
     //turn towards a direction
