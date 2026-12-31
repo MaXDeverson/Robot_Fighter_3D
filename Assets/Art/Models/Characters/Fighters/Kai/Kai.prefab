@@ -2322,25 +2322,50 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ClothTails
   _tails:
   - Root: {fileID: 1570356891763054758}
-    Stiffness: 45
-    Weight: 0.5
-    Wind: 3.2
-    Limit: 32
+    Stiffness: 16
+    Weight: 1.7
+    Wind: 0.6
+    Limit: 85
+    Follow: 0.68
   - Root: {fileID: 2491744123103258112}
-    Stiffness: 45
-    Weight: 0.5
-    Wind: 3.2
-    Limit: 32
+    Stiffness: 16
+    Weight: 1.7
+    Wind: 0.6
+    Limit: 85
+    Follow: 0.68
   - Root: {fileID: 1224853510339196254}
     Stiffness: 55
     Weight: 0.7
     Wind: 2.2
     Limit: 48
+    Follow: 0
   - Root: {fileID: 3872123417998901067}
     Stiffness: 55
     Weight: 0.7
     Wind: 2.2
     Limit: 48
+    Follow: 0
+  _body:
+  - Bone: {fileID: 2852468406627306373}
+    Centre: {x: -0.10371318, y: -0.0027460787, z: 0.00092807505}
+    Half: {x: 0, y: 0, z: 0}
+    Radius: 0.115
+    Front: {x: 0, y: 0, z: 0}
+  - Bone: {fileID: 6803677062762826124}
+    Centre: {x: -0.00732629, y: 0.018159105, z: 0.0009290484}
+    Half: {x: 0.00000020035944, y: 0.00000018187404, z: -0.14000003}
+    Radius: 0.2
+    Front: {x: -0.0007959903, y: 0.99999994, z: 0.0000010723147}
+  - Bone: {fileID: 3674597532125694662}
+    Centre: {x: -0.0830518, y: -0.021901216, z: 0.0009286687}
+    Half: {x: 0.00000028622102, y: 0.0000002683351, z: -0.20000006}
+    Radius: 0.21
+    Front: {x: -0.0007959903, y: 0.99999994, z: 0.0000010723147}
+  - Bone: {fileID: 3674597532125694662}
+    Centre: {x: -0.19800405, y: -0.08199277, z: 0.00092843256}
+    Half: {x: 0.00000012879826, y: 0.00000012224089, z: -0.09000002}
+    Radius: 0.18
+    Front: {x: -0.0007959903, y: 0.99999994, z: 0.0000010723147}
 --- !u!1 &8335692771061600333
 GameObject:
   m_ObjectHideFlags: 0

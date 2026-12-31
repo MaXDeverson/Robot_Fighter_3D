@@ -55,18 +55,23 @@ public static class FighterModels
 /// </summary>
 public sealed class FighterModelImport : AssetPostprocessor
 {
-    public override uint GetVersion() => 5;
+    public override uint GetVersion() => 6;
 
     private void OnPostprocessModel(GameObject g)
     {
         if (!assetPath.StartsWith(Fighter.Folder)) return; string prefabPath = Path.ChangeExtension(assetPath, ".prefab"); if (!File.Exists(prefabPath)) return;
         context.DependsOnArtifact(prefabPath); var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath); if (prefab == null) return; // imported later: then this file is imported again
         SkinnedMeshRenderer game = prefab.GetComponentInChildren<SkinnedMeshRenderer>(true), skin = BodyOf(g);
-        string[] others = g.GetComponentsInChildren<Renderer>(true).Where(r => r != skin).Select(r => r.name).ToArray();
+        string[] others = g.GetComponentsInChildren<Renderer>(true).Where(r => r != skin && !(r is SkinnedMeshRenderer)).Select(r => r.name).ToArray();
         if (skin == null) { context.LogImportError($"{assetPath}: there is no skinned object \"{FighterModels.Body}\", the fighter will be invisible. Objects in the file: {string.Join(", ", others)}"); return; }
-        if (others.Length > 0) context.LogImportWarning($"{assetPath}: only \"{FighterModels.Body}\" is used in the game, join these objects with it (Ctrl+J in Blender): {string.Join(", ", others)}");
+        if (others.Length > 0) context.LogImportWarning($"{assetPath}: these objects have no bones and are not used in the game, join them with the body (Ctrl+J in Blender): {string.Join(", ", others)}");
 
-        Fit(skin.sharedMesh, skin.transform.localToWorldMatrix, game.sharedMaterials.Length); Weigh(skin, game); Matrix4x4 root = prefab.transform.localToWorldMatrix; Transform[] bones = game.bones;
+        Fit(skin.sharedMesh, skin.transform.localToWorldMatrix, game.sharedMaterials.Length); Weigh(skin, game);
+        foreach (SkinnedMeshRenderer part in g.GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(s => s != skin).ToArray())
+        {
+            Mesh piece = part.sharedMesh; Fit(piece, part.transform.localToWorldMatrix, 1); Weigh(part, game); Join(skin.sharedMesh, piece); Object.DestroyImmediate(part); Object.DestroyImmediate(piece);
+        }
+        Matrix4x4 root = prefab.transform.localToWorldMatrix; Transform[] bones = game.bones;
         skin.sharedMesh.bindposes = bones.Select(b => b.worldToLocalMatrix * root).ToArray();
 
         // the skeleton of the file stands like the one of the game, so that the file itself looks right too
@@ -80,12 +85,12 @@ public sealed class FighterModelImport : AssetPostprocessor
         skin.localBounds = game.localBounds; skin.sharedMaterials = game.sharedMaterials;
     }
 
-    /// <summary>The object "Body". Blender may have given it another name: the only skinned object of the file is the body too. The mesh
+    /// <summary>The object "Body". Blender may have given it another name: the largest skinned object of the file is the body then. The mesh
     /// keeps the name from the file, Pin needs it.</summary>
     private static SkinnedMeshRenderer BodyOf(GameObject g)
     {
         SkinnedMeshRenderer[] all = g.GetComponentsInChildren<SkinnedMeshRenderer>(true); SkinnedMeshRenderer body = all.FirstOrDefault(s => s.name == FighterModels.Body);
-        if (body == null && all.Length == 1) body = all[0];
+        if (body == null) body = all.OrderByDescending(s => s.sharedMesh.vertexCount).FirstOrDefault();
         if (body != null) body.name = FighterModels.Body;
         return body;
     }
@@ -127,6 +132,16 @@ public sealed class FighterModelImport : AssetPostprocessor
         if (m.subMeshCount > 1 && m.subMeshCount != materials) { int[] all = m.triangles; m.subMeshCount = 1; m.SetTriangles(all, 0); }
         if (m.colors32.Length == 0) m.colors32 = Enumerable.Repeat(new Color32(255, 255, 255, 255), m.vertexCount).ToArray();
         m.RecalculateBounds();
+    }
+
+    /// <summary>Adds a separate piece (ribbons, a belt) to the body. It gets the first material, the paint of the body.</summary>
+    private static void Join(Mesh body, Mesh piece)
+    {
+        int n = body.vertexCount; Vector3[] normals = body.normals; Vector4[] tangents = body.tangents; Vector2[] uv = body.uv; Color32[] colors = body.colors32; BoneWeight[] weights = body.boneWeights; int[] triangles = body.GetTriangles(0);
+        if (n + piece.vertexCount > 65535) body.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+        body.vertices = body.vertices.Concat(piece.vertices).ToArray(); body.normals = normals.Concat(piece.normals).ToArray(); body.tangents = tangents.Concat(piece.tangents).ToArray();
+        body.uv = uv.Concat(piece.uv).ToArray(); body.colors32 = colors.Concat(piece.colors32).ToArray(); body.boneWeights = weights.Concat(piece.boneWeights).ToArray();
+        body.SetTriangles(triangles.Concat(piece.triangles.Select(i => i + n)).ToArray(), 0); body.RecalculateBounds();
     }
 
     /// <summary>Weights with the bone numbers of the prefab. Bones that the game does not have hand their points over to the parent.</summary>
