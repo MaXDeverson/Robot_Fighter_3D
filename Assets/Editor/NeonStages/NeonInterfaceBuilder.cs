@@ -411,7 +411,7 @@ public static partial class NeonInterfaceBuilder
         Fit(canvas);
         foreach (Transform screen in canvas) Dress(screen, 1.7f);
 
-        Backdrop(canvas.Find("MainMenu"), "key_menu");
+        Backdrop(canvas.Find("MainMenu"), "key_loading", 56); // the name of the game goes under the plate with the coins
         Backdrop(canvas.Find("LoadingPanel"), "key_loading");
         Backdrop(canvas.Find("MissionsPanel"), "bg_map");
         Backdrop(canvas.Find("SelectionPanel"), "bg_garage");
@@ -715,20 +715,32 @@ public static partial class NeonInterfaceBuilder
         if (image.GetComponent<Selectable>() == null && image.name.StartsWith("Neon")) image.raycastTarget = false;
     }
 
-    /// <summary>A picture 2:1 behind the whole screen: cropped, not squeezed, on screens of other proportions.</summary>
-    private static void Backdrop(Transform screen, string sprite)
+    /// <summary>
+    /// A picture behind the whole screen: cropped, not squeezed, on screens of other proportions. The name of the game stands in the
+    /// top right corner of the key art, so that picture is cropped from the bottom and mostly from the left.
+    /// </summary>
+    /// <param name="top">height left free above the picture, for the plates in the upper corners</param>
+    private static void Backdrop(Transform screen, string sprite, float top = 0)
     {
         var old = screen.GetComponent<Image>();
         old.sprite = null;
         old.color = Ink;
-        var image = Child<Image>(screen, "Neon Backdrop");
+        Transform parent = screen;
+        if (top > 0)
+        {
+            var frame = Child<RectTransform>(screen, "Neon Frame");
+            Stretch(frame, 0, 0, 0, top);
+            frame.SetAsFirstSibling();
+            parent = frame;
+        }
+        var image = Child<Image>(parent, "Neon Backdrop");
         Picture(image, sprite);
         image.preserveAspect = false;
         image.transform.SetAsFirstSibling();
-        Place(image.rectTransform, Mid, Mid, Vector2.zero, new Vector2(2048, 1024));
+        Place(image.rectTransform, Mid, sprite == "key_loading" ? new Vector2(0.75f, 1) : Mid, Vector2.zero, new Vector2(2048, 1024));
         var fitter = image.GetComponent<AspectRatioFitter>();
         if (fitter == null) fitter = image.gameObject.AddComponent<AspectRatioFitter>();
-        fitter.aspectRatio = 2f;
+        fitter.aspectRatio = image.sprite.rect.width / image.sprite.rect.height;
         fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
     }
 

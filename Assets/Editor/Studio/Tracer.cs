@@ -111,7 +111,7 @@ namespace Studio
                 float3 p = o + d * t; Look q = LookAt(tri, bc, p, d, out float3 ng, out float3 n);
                 if (k == 0) { color = lerp(q.C, 1, q.Metal * 0.3f); normal = n; dist = t; glow = q.Glow; } else if (mirror || q.Lamp == 0) light += left * min(q.Glow, 20f);
                 if (k == Depth) break;
-                float3 v = -d; float nv = max(0.02f, dot(n, v)), a = max(0.03f, q.Rough * q.Rough); float3 f0 = lerp(0.045f * q.Spec, q.C, q.Metal), body = q.C * (1 - q.Metal); o = p + ng * 0.0006f;
+                float3 v = -d; float nv = max(0.02f, dot(n, v)), a = max(0.03f, q.Rough * q.Rough); float3 f0 = lerp(0.045f * q.Spec, q.C, q.Metal), body = q.C * (1 - q.Metal); o = p + ng * 0.0006f; bool smooth = Surfs[Skins[tri].Surf].Kind == Pattern.Fighter; float3 lit = smooth ? Swollen(tri, bc, p, d) + n * 0.0006f : o;
 
                 // light that comes straight from a lamp
                 if (Lamps.Length > 0)
@@ -122,10 +122,10 @@ namespace Studio
                     {
                         float2 z = k == 0 ? lampAt : r.NextFloat2(); if (Shine(Lamps[l], p, z, ref r, out float3 w, out float far, out float3 e))
                         {
-                            float nl = dot(n, w); if (nl > 0 && dot(ng, w) > 0)
+                            float nl = dot(n, w); if (nl > 0 && (smooth || dot(ng, w) > 0))
                             {
                                 float3 h = normalize(v + w); float nh = max(0, dot(n, h)), vh = max(0, dot(v, h)); float3 f = f0 + (1 - f0) * Pow5(1 - vh); float3 spec = q.Rough < 0.2f ? 0 : f * (Ggx(nh, a) * Smith(nl, nv, a));
-                                float3 add = left * e * nl * (sum / own) * (body * (1 - f) / PI + spec); if (cmax(add) > 1e-5f && !Blocked(o, w, far - 0.004f, ref r)) light += k == 0 ? add : min(add, 6f);
+                                float3 add = left * e * nl * (sum / own) * (body * (1 - f) / PI + spec); if (cmax(add) > 1e-5f && !Blocked(lit, w, far - 0.004f, ref r)) light += k == 0 ? add : min(add, 6f);
                             }
                         }
                     }
@@ -142,6 +142,13 @@ namespace Studio
                 if (k > 1) { float go = clamp(cmax(left), 0.05f, 0.95f); if (r.NextFloat() > go) break; left /= go; }
             }
             return true;
+        }
+
+        /// <summary>The point on the round body the flat triangle stands for: shadows that start there do not show the facets.</summary>
+        private float3 Swollen(int tri, float2 bc, float3 p, float3 d)
+        {
+            Tri t = Tris[tri]; Skin k = Skins[tri]; float side = dot(k.Na + k.Nb + k.Nc, d) > 0 ? -1 : 1; float3 a = p - t.A, b = a - t.U, c = a - t.V, na = k.Na * side, nb = k.Nb * side, nc = k.Nc * side;
+            return p - na * (min(0, dot(a, na)) * (1 - bc.x - bc.y)) - nb * (min(0, dot(b, nb)) * bc.x) - nc * (min(0, dot(c, nc)) * bc.y);
         }
 
         private float3 SkyAt(float3 d) { float3 c = d.y > 0 ? lerp(Sky.Side, Sky.Top, sqrt(d.y)) : lerp(Sky.Side * 0.6f, Sky.Low, saturate(-d.y * 3)); return c + Sky.Front * max(0, d.z); }
@@ -220,7 +227,7 @@ namespace Studio
 
         private Look LookAt(int tri, float2 bc, float3 p, float3 d, out float3 ng, out float3 n)
         {
-            Tri t = Tris[tri]; Skin k = Skins[tri]; Surface m = Surfs[k.Surf]; float w = 1 - bc.x - bc.y; ng = normalize(cross(t.U, t.V)); n = normalize(k.Na * w + k.Nb * bc.x + k.Nc * bc.y); if (dot(ng, d) > 0) ng = -ng; if (dot(n, ng) < 0) n = -n;
+            Tri t = Tris[tri]; Skin k = Skins[tri]; Surface m = Surfs[k.Surf]; float w = 1 - bc.x - bc.y; ng = normalize(cross(t.U, t.V)); n = normalize(k.Na * w + k.Nb * bc.x + k.Nc * bc.y); if (dot(ng, d) > 0) ng = -ng; float lean = dot(n, ng); if (lean < 0) n = dot(n, d) < 0 ? normalize(n + ng * (0.05f - lean)) : -n; // a crease seen from outside is no back side
             float2 uv = k.Ta * w + k.Tb * bc.x + k.Tc * bc.y; var q = new Look { C = m.A, Glow = m.Glow, Rough = m.Rough, Metal = m.Metal, Spec = m.Spec, Lamp = m.Lamp };
             if (m.Kind == Pattern.Plain && m.Lamp != 0 && m.Wear > 0) { float f = abs(dot(n, d)); q.Glow *= lerp(1, f * f * 1.15f, m.Wear); return q; }
             if (m.Kind == Pattern.Picture) { float4 c = Tex(m.Tex, uv, false); float3 z = c.xyz * c.xyz; q.C = z * m.A; q.Glow = z * m.Glow; }

@@ -4994,7 +4994,7 @@ MonoBehaviour:
   m_BlockingObjects: 0
   m_BlockingMask:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 4095
 --- !u!114 &179232330
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17268,7 +17268,7 @@ RectTransform:
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_Pivot: {x: 0.75, y: 1}
 --- !u!114 &1886149690
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17282,7 +17282,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.AspectRatioFitter
   m_AspectMode: 4
-  m_AspectRatio: 2
+  m_AspectRatio: 2.048
 --- !u!114 &1886149691
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -24086,21 +24086,26 @@ MonoBehaviour:
     Weight: 0.5
     Wind: 3.2
     Limit: 32
+    Follow: 0
   - Root: {fileID: 1135231769007185949}
     Stiffness: 45
     Weight: 0.5
     Wind: 3.2
     Limit: 32
+    Follow: 0
   - Root: {fileID: 4443608710807139139}
     Stiffness: 55
     Weight: 0.7
     Wind: 2.2
     Limit: 48
+    Follow: 0
   - Root: {fileID: 1795204420676254038}
     Stiffness: 55
     Weight: 0.7
     Wind: 2.2
     Limit: 48
+    Follow: 0
+  _body: []
 --- !u!1 &1109546934845396460
 GameObject:
   m_ObjectHideFlags: 0

@@ -212,7 +212,7 @@ namespace Studio
         {
             if (m == null) return Plain("555555"); if (_cast.TryGetValue(m, out int id)) return id; var s = New(Pattern.Fighter, "ffffff", "ffffff", 0.6f); s.Bump = 1; Texture b = m.HasProperty("_BaseMap") ? m.GetTexture("_BaseMap") : null; if (b == null && m.HasProperty("_MainTex")) b = m.GetTexture("_MainTex"); Color c = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.HasProperty("_Color") ? m.GetColor("_Color") : Color.white; s.A = Lin(c); s.B = 0;
             if (b == null) { s.Kind = Pattern.Plain; return _cast[m] = Add(s); } string p = AssetDatabase.GetAssetPath(b); bool own = m.shader.name == "Neon/Fighter"; s.Tex = own ? Load(p, size) : Load(b, size);
-            if (own) { string root = p.Substring(0, p.LastIndexOf('_')); s.TexN = Load(root + "_N.png", size); s.TexM = Load(root + "_M.png", Mathf.Min(1024, size)); s.B = 2.2f; }
+            if (own) { string root = p.Substring(0, p.LastIndexOf('_')); int Map(string f, int most) => File.Exists(f) ? Load(f, most) : -1; s.TexN = Map(root + "_N.png", size); s.TexM = Map(root + "_M.png", Mathf.Min(1024, size)); s.B = 2.2f; } // a head made by hand has no normal map
             return _cast[m] = Add(s);
         }
 

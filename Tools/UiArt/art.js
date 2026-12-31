@@ -58,20 +58,14 @@ function stencil(img, color) {
 const lin = v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, gam = v => v <= 0 ? 0 : v >= 1 ? 1 : v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055;
 const smooth = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 const LIN = Float32Array.from({ length: 256 }, (_, i) => lin(i / 255));
-/** Soft stencil of a polygon given in parts of the picture. */
-function mask(w, h, points) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.filter = 'blur(7px)'; poly(g, points.map(([x, y]) => [x * w, y * h])); fill(g, '#fff'); return g.getImageData(0, 0, w, h).data; }
 function grade(g, w, h, o = {}) {
-  const { chroma = .82, light = 1 } = o, logo = o.logo ? mask(w, h, o.logo) : null, d = g.getImageData(0, 0, w, h), p = d.data;
+  const { chroma = .82, light = 1 } = o, d = g.getImageData(0, 0, w, h), p = d.data;
   for (let i = 0; i < p.length; i += 4) {
     const r = LIN[p[i]], gr = LIN[p[i + 1]], bl = LIN[p[i + 2]];
     const l = Math.cbrt(.4122214708 * r + .5363325363 * gr + .0514459929 * bl), m = Math.cbrt(.2119034982 * r + .6806995451 * gr + .1073969566 * bl), s = Math.cbrt(.0883024619 * r + .2817188376 * gr + .6299787005 * bl);
     let L = .2104542553 * l + .793617785 * m - .0040720468 * s, a = 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, b = .0259040371 * l + .7827717662 * m - .8086757660 * s;
     const pink = Math.max(0, a), cold = 1 - smooth(-.015, .05, b); // 1 = magenta, violet, blue; 0 = skin, red, yellow
     let a2 = a * (1 - cold) + cold * (Math.min(a, 0) + pink * .02 - Math.max(0, -b) * .22), b2 = b * (1 - cold) + cold * (b * .46 - pink * .07);
-    if (logo) { // the pink word of the title becomes yellow
-      const k = logo[i + 3] / 255 * smooth(.06, .13, pink) * smooth(-.16, -.09, b);
-      a2 += k * (.004 - a2); b2 += k * (.165 * smooth(.2, .75, L) - b2); L += k * .10 * smooth(.4, .7, L);
-    }
     a2 *= chroma; b2 *= chroma; L *= light;
     const l3 = (L + .3963377774 * a2 + .2158037573 * b2) ** 3, m3 = (L - .1055613458 * a2 - .0638541728 * b2) ** 3, s3 = (L - .0894841775 * a2 - 1.291485548 * b2) ** 3;
     p[i] = gam(4.0767416621 * l3 - 3.3077115913 * m3 + .2309699292 * s3) * 255; p[i + 1] = gam(-1.2684380046 * l3 + 2.6097574011 * m3 - .3413193965 * s3) * 255; p[i + 2] = gam(-.0041960863 * l3 - .7034186147 * m3 + 1.707614701 * s3) * 255;
@@ -203,12 +197,9 @@ async function levels() {
 }
 async function backdrops(only) {
   const dir = new URLSearchParams(location.search).get('old'); // folder with the pictures as they were before the grading
-  const list = { key_menu: { chroma: .95, light: .97, logo: LOGO.key_menu }, key_loading: { chroma: .95, light: .97, logo: LOGO.key_loading }, bg_garage: { light: .95, chroma: .75 }, bg_map: { light: .82, chroma: .7 }, bg_screen: { light: .72, chroma: .6 } };
+  const list = { bg_garage: { light: .95, chroma: .75 }, bg_map: { light: .82, chroma: .7 }, bg_screen: { light: .72, chroma: .6 } };
   for (const [n, o] of Object.entries(list)) { const p = await load(`${dir}/Menu/${n}.png`); sprite(n, p.width, p.height, (g, w, h) => { g.drawImage(p, 0, 0); grade(g, w, h, o); }); }
 }
-// outline of the pink word of the title, in a picture of 868 x 434; it goes round the hair of the second fighter
-const LOGO = { key_menu: [[512, 118], [640, 92], [736, 98], [744, 184], [712, 180], [690, 168], [668, 190], [600, 202], [518, 220]], key_loading: [[504, 88], [620, 58], [786, 42], [798, 158], [752, 156], [712, 146], [672, 162], [600, 178], [508, 196]] };
-for (const n in LOGO) LOGO[n] = LOGO[n].map(([x, y]) => [x / 868, y / 434]);
 
 (async () => {
   try {
