@@ -101,11 +101,9 @@ public static partial class NeonInterfaceBuilder
         Font font = old.nameField.font;
 
         var frame = bar.Find("Player Icon Frame").GetComponent<Image>();
-        Picture(frame, "hud_portrait");
         Place(frame.rectTransform, TopLeft, TopLeft, new Vector2(-20, 20), new Vector2(214, 214));
         frame.transform.SetAsFirstSibling();
-        Place(old.playerPortrait.rectTransform, TopLeft, TopLeft, new Vector2(-5, 5), new Vector2(184, 184));
-        old.playerPortrait.preserveAspect = true;
+        Portrait(frame, old.playerPortrait, "hud_portrait_back", "hud_portrait");
 
         Image tag = Child<Image>(bar, "Neon Tag");
         Plate(tag, "hud_tag", 44);
@@ -502,6 +500,68 @@ public static partial class NeonInterfaceBuilder
         UnityEventTools.AddPersistentListener(button.onClick, menu.GetComponent<Main_Menu>().Shop);
     }
 
+    /// <summary>Only the portraits of the player: in the selection of the fighters and beside the health. Leaves the rest of both scenes as it is.</summary>
+    [MenuItem("Tools/Neon Stages/Rebuild portraits")]
+    public static void Portraits()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        foreach (string part in new[] { "hud_portrait", "hud_portrait_back", "Menu/face_back", "Menu/face_frame", "Portraits/player_kai", "Portraits/Vampire Hunter 1", "Portraits/NAWAZ_GANJA" })
+            NeonUiSprites.ImportSprite(NeonUiSprites.Dir + part + ".png", Vector4.zero, 512);
+        Scene scene = EditorSceneManager.OpenScene(Scenes + "Menu.unity");
+        Transform list = All<Garrage>(scene).First().transform.Find("panle");
+        Face(list.Find("CHAR1"), "player_kai");
+        Face(list.Find("CHAR1 (1)"), "Vampire Hunter 1");
+        Face(list.Find("CHAR1 (3)"), "NAWAZ_GANJA");
+        Face(list.Find("CHAR1 (4)"), "khowaja_sahib"); // Jin, not offered now
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+
+        scene = EditorSceneManager.OpenScene(Scenes + "GamePlay.unity");
+        UIHUDHealthBar bar = All<UIHUDHealthBar>(scene).First(b => b.isPlayer);
+        bar.playerPortrait.sprite = Hero("player_kai"); // the fighter of the player replaces it in the fight
+        Portrait(bar.transform.Find("Player Icon Frame").GetComponent<Image>(), bar.playerPortrait, "hud_portrait_back", "hud_portrait");
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+    }
+
+    /// <summary>The icon of a fighter, the same one in the menu and in the fight; named after the prefab.</summary>
+    private static Sprite Hero(string prefab) => AssetDatabase.LoadAssetAtPath<Sprite>(NeonUiSprites.Dir + "Portraits/" + prefab + ".png");
+
+    /// <summary>A button of the selection: the framed icon of a fighter, the frame of the selected one stays over it.</summary>
+    private static void Face(Transform button, string prefab)
+    {
+        var icon = Child<Image>(Child<Image>(button, "Neon Portrait").transform, "Neon Icon");
+        icon.sprite = Hero(prefab);
+        Portrait(button.GetComponent<Image>(), icon, "face_back", "face_frame");
+        button.GetComponent<Button>().targetGraphic = icon; // the picture answers to the touch, not the plate behind it
+    }
+
+    /// <summary>
+    /// A portrait of separate parts: the plate, the icon over it and the frame over both. The icon is cut to the shape of the plate,
+    /// so any picture fits: change only the sprite of the icon, or move and scale the icon in its frame.
+    /// </summary>
+    private static void Portrait(Image plate, Image icon, string back, string frame)
+    {
+        Picture(plate, back);
+        var window = Child<Image>(plate.transform, "Neon Portrait");
+        Picture(window, back);
+        Stretch(window.rectTransform, 0, 0, 0, 0);
+        window.transform.SetSiblingIndex(0);
+        var mask = window.GetComponent<Mask>();
+        if (mask == null) mask = window.gameObject.AddComponent<Mask>();
+        mask.showMaskGraphic = false;
+
+        icon.transform.SetParent(window.transform, false);
+        icon.preserveAspect = true;
+        icon.raycastTarget = false;
+        Stretch(icon.rectTransform, 0, 0, 0, 0);
+
+        var border = Child<Image>(plate.transform, "Neon Frame");
+        Picture(border, frame);
+        Stretch(border.rectTransform, 0, 0, 0, 0);
+        border.transform.SetSiblingIndex(1);
+    }
+
     private static void Garage(Transform garage, Font font)
     {
         Heading(garage, font, "SELECT FIGHTER");
@@ -511,15 +571,15 @@ public static partial class NeonInterfaceBuilder
         // one under another. The number of the button is the number of the fighter in Garrage, in PlayerSpawnPoint and in the saved
         // purchases, so the others keep their numbers: 2 is empty (the fighter was removed), 4 is Jin, who is not offered
         const float face = 172, step = 184;
-        (string button, string picture)[] offered = { ("CHAR1", "face_1"), ("CHAR1 (1)", "face_2"), ("CHAR1 (3)", "face_3") };
+        (string button, string fighter)[] offered = { ("CHAR1", "player_kai"), ("CHAR1 (1)", "Vampire Hunter 1"), ("CHAR1 (3)", "NAWAZ_GANJA") };
         Place((RectTransform)list, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(24, -46), new Vector2(face + 24, step * offered.Length + 12));
         foreach (Transform button in list) if (button.name.StartsWith("CHAR1")) button.gameObject.SetActive(offered.Any(o => o.button == button.name));
         for (int i = 0; i < offered.Length; i++)
         {
             Transform button = list.Find(offered[i].button);
-            Picture(button.GetComponent<Image>(), offered[i].picture);
+            Face(button, offered[i].fighter);
             Place((RectTransform)button, Mid, Mid, new Vector2(0, ((offered.Length - 1) / 2f - i) * step), new Vector2(face, face));
-            Transform frame = button.GetChild(0);
+            Transform frame = button.Cast<Transform>().First(c => c.name.StartsWith("active"));
             Picture(frame.GetComponent<Image>(), "frame_select");
             Place((RectTransform)frame, Mid, Mid, Vector2.zero, new Vector2(184, 184));
         }

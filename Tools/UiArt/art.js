@@ -20,6 +20,7 @@ const poly = (g, p) => { g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x,
 const down = (g, y0, y1, a, b) => { const f = g.createLinearGradient(0, y0, 0, y1); f.addColorStop(0, a); f.addColorStop(1, b); return f; };
 const fill = (g, f) => { g.fillStyle = f; g.fill(); }, line = (g, s, w) => { g.strokeStyle = s; g.lineWidth = w; g.stroke(); };
 const glass = (g, y0, y1, a = .96) => down(g, y0, y1, `rgba(24,31,40,${a})`, `rgba(12,16,22,${a})`);
+const plateLight = (g, n) => { const f = g.createRadialGradient(n * .55, n * .4, 4, n / 2, n / 2, n * .75); f.addColorStop(0, '#5B7188'); f.addColorStop(1, '#141A22'); return f; };
 const text = (g, s, x, y, px, color, align = 'center') => { g.font = px + 'px Bebas'; g.textAlign = align; g.textBaseline = 'alphabetic'; g.fillStyle = color; g.fillText(s, x, y + px * .35); };
 
 // ---------------------------------------------------------------- icons, drawn around 0,0 in a box of about 100
@@ -95,7 +96,9 @@ function plates() {
   sprite('hud_bar_ticks', 744, 48, g => { for (let i = 1; i < 10; i++) { const x = 9 + i * 72.6; g.beginPath(); g.moveTo(x + 9, 0); g.lineTo(x - 9, 48); line(g, 'rgba(10,13,18,.55)', 3); } });
   sprite('hud_pip_on', 128, 128, g => { poly(g, [[64, 18], [110, 64], [64, 110], [18, 64]]); fill(g, C.sun); poly(g, [[64, 46], [82, 64], [64, 82], [46, 64]]); fill(g, C.dark); });
   sprite('hud_pip_off', 128, 128, g => { poly(g, [[64, 22], [106, 64], [64, 106], [22, 64]]); fill(g, 'rgba(10,13,18,.8)'); line(g, C.line2, 6); });
-  sprite('hud_portrait', 256, 256, g => { cut(g, 12, 12, 232, 232, 40, 0, 0, 0); const f = g.createRadialGradient(150, 110, 10, 128, 128, 190); f.addColorStop(0, '#33414F'); f.addColorStop(1, '#10151C'); fill(g, f); line(g, C.line2, 4); g.beginPath(); g.moveTo(12, 84); g.lineTo(12, 52); g.lineTo(52, 12); g.lineTo(84, 12); line(g, C.sun, 7); });
+  // a portrait is three pictures: the plate (also the mask of the icon), the icon of the fighter and the frame over them; the heroes' icons are in menuPictures
+  sprite('hud_portrait_back', 256, 256, g => { cut(g, 12, 12, 232, 232, 40, 0, 0, 0); fill(g, plateLight(g, 256)); });
+  sprite('hud_portrait', 256, 256, g => { cut(g, 12, 12, 232, 232, 40, 0, 0, 0); line(g, C.line2, 4); g.beginPath(); g.moveTo(12, 84); g.lineTo(12, 52); g.lineTo(52, 12); g.lineTo(84, 12); line(g, C.sun, 7); });
   sprite('enemy_bar_bg', 256, 40, g => { slant(g, 2, 2, 252, 36, 10); fill(g, 'rgba(8,10,14,.88)'); line(g, 'rgba(147,161,176,.75)', 2.5); });
   sprite('enemy_bar_fill', 244, 28, g => { slant(g, 0, 0, 244, 28, 7); fill(g, down(g, 0, 28, '#ffffff', '#d6d6d6')); });
   sprite('slider_bg', 512, 48, g => { g.beginPath(); g.rect(3, 3, 506, 42); fill(g, 'rgba(8,11,15,.95)'); line(g, C.line, 3); });
@@ -165,13 +168,13 @@ function menuButtons() {
   sprite('frame_select', 306, 306, g => { cut(g, 15, 15, 276, 276, 0, 0, 46, 0); line(g, C.sun, 9); g.fillStyle = C.sun; g.fillRect(15, 15, 58, 16); });
   sprite('tag_ads', 226, 136, g => { cut(g, 5, 14, 216, 108, 0, 0, 26, 0); fill(g, C.dark); line(g, C.sun, 5); icon(g, 'play', 54, 68, .5, C.sun); text(g, 'ADS', 136, 71, 84, C.sun); });
 }
-const heroes = [['Kai', '#3F78C9'], ['Rick', '#C79A2B'], ['Alex', '#A8612F'], ['Jin', '#3B9A68']];
+const heroes = { Kai: 520, Rick: 530, Alex: 555 }; // middle of the head in the painted picture, which is 1024 wide
 async function menuPictures() {
-  const head = {}; for (const [n] of heroes) head[n] = await load(`src/heads/${n}.png`);
-  let i = 1; for (const [n, tint] of heroes.slice(0, 3)) sprite('face_' + i++, 300, 300, g => {
-    cut(g, 6, 6, 288, 288, 0, 0, 44, 0); g.save(); g.clip(); g.fillStyle = down(g, 0, 300, '#26313D', '#10151C'); g.fillRect(0, 0, 300, 300); const f = g.createRadialGradient(190, 90, 10, 150, 150, 210); f.addColorStop(0, tint); f.addColorStop(1, tint + '00'); g.globalAlpha = .42; g.fillStyle = f; g.fillRect(0, 0, 300, 300); g.globalAlpha = 1;
-    g.drawImage(head[n], 6, 10, 290, 290); g.restore(); cut(g, 6, 6, 288, 288, 0, 0, 44, 0); line(g, '#566678', 5);
-  });
+  const head = {}; for (const n in heroes) head[n] = await load(`src/heads/${n}.png`);
+  sprite('face_back', 300, 300, g => { cut(g, 6, 6, 288, 288, 0, 0, 44, 0); fill(g, plateLight(g, 300)); });
+  sprite('face_frame', 300, 300, g => { cut(g, 6, 6, 288, 288, 0, 0, 44, 0); line(g, C.line2, 5); });
+  // head and shoulders out of the whole figure: the face has to be seen in a frame of 170 points
+  const crop = 600; for (const n in heroes) { const p = await load(`src/portraits/${n}.webp`); sprite('portrait_' + n, 512, 512, g => { g.imageSmoothingQuality = 'high'; g.drawImage(p, heroes[n] - crop / 2, 22, crop, crop, 0, 0, 512, 512); }); }
   const soft = n => { const h = head[n], c = document.createElement('canvas'); c.width = h.width; c.height = h.height; const q = c.getContext('2d'); q.drawImage(h, 0, 0); q.globalCompositeOperation = 'destination-in'; for (const [x, y, k] of [[0, h.height, .24], [h.width, 0, .10]]) { const f = x ? q.createLinearGradient(0, 0, h.width, 0) : q.createLinearGradient(0, h.height, 0, 0); f.addColorStop(0, '#0000'); f.addColorStop(k, '#000f'); q.fillStyle = f; q.fillRect(0, 0, h.width, h.height); } return c; };
   const card = (name, title, art) => sprite(name, 534, 740, g => { cut(g, 8, 8, 518, 724, 0, 0, 44, 0); fill(g, glass(g, 0, 740, .98)); line(g, '#46556A', 4); g.save(); cut(g, 10, 10, 514, 720, 0, 0, 44, 0); g.clip(); g.fillStyle = 'rgba(255,255,255,.04)'; g.fillRect(8, 8, 518, 104); art(g); g.restore(); g.fillStyle = C.sun; g.fillRect(8, 6, 96, 8); g.fillStyle = C.line; g.fillRect(10, 110, 514, 3); text(g, title, 267, 64, 54, C.text); });
   const glow = (g, y = 340) => { const f = g.createRadialGradient(267, y, 20, 267, y, 270); f.addColorStop(0, 'rgba(86,120,150,.38)'); f.addColorStop(1, 'rgba(86,120,150,0)'); g.fillStyle = f; g.fillRect(0, 113, 534, 620); };

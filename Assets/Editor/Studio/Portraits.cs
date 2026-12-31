@@ -41,12 +41,15 @@ namespace Studio
             t.SetPixels32(b); System.IO.File.WriteAllBytes(file, t.EncodeToPNG()); Object.DestroyImmediate(t);
         }
 
+        /// <summary>Their icons are painted pictures (Tools/UiArt/src/portraits), not shots of the models: Install leaves them alone.</summary>
+        private static readonly string[] Painted = { "Kai", "Rick", "Alex" };
+
         /// <summary>Head and shoulders, looking to the right.</summary>
         /// <summary>Paints the portraits of the health bars and gives them to the prefabs of the game.</summary>
         public static string Install(string names, string samples)
         {
             const string to = "Assets/Art/UI/Neon/Portraits/", tmp = "Temp/Portraits"; System.IO.Directory.CreateDirectory(tmp); string log = Faces(names, tmp, "256", samples);
-            foreach (var r in FighterCasting.Roles.Where(r => names == "all" || names.Split(',').Contains(r.Fighter))) { string file = to + System.IO.Path.GetFileNameWithoutExtension(r.Prefab) + ".png"; System.IO.File.Copy(tmp + "/" + r.Fighter + ".png", file, true); AssetDatabase.ImportAsset(file); NeonUiSprites.ImportSprite(file, Vector4.zero, 256); }
+            foreach (var r in FighterCasting.Roles.Where(r => !Painted.Contains(r.Fighter) && (names == "all" || names.Split(',').Contains(r.Fighter)))) { string file = to + System.IO.Path.GetFileNameWithoutExtension(r.Prefab) + ".png"; System.IO.File.Copy(tmp + "/" + r.Fighter + ".png", file, true); AssetDatabase.ImportAsset(file); NeonUiSprites.ImportSprite(file, Vector4.zero, 256); }
             return log + FighterCasting.Cast(names);
         }
 
