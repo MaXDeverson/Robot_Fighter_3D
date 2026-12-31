@@ -1,0 +1,107 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Formats.Fbx.Exporter;
+using UnityEngine;
+
+/// <summary>
+/// The bodies of the fighters are FBX files (Fighters/Name/Name.fbx) that are edited in Blender. The skeleton, the avatar and the
+/// ribbons stay in Name.prefab, which only takes the mesh "Body" from the file.
+/// </summary>
+public static class FighterModels
+{
+    public const string Body = "Body";
+
+    public static string ModelOf(string name) => Fighter.Folder + name + "/" + name + ".fbx";
+
+    /// <summary>The mesh of a fighter, null when there is no file yet.</summary>
+    public static Mesh MeshOf(string name) => AssetDatabase.LoadAllAssetsAtPath(ModelOf(name)).OfType<Mesh>().FirstOrDefault(m => m.name == Body);
+
+    /// <summary>Writes the skinned body and its bones to the FBX of the fighter. The prefab must exist: the import takes the skeleton from it.</summary>
+    public static Mesh Export(string name, GameObject from)
+    {
+        GameObject copy = Object.Instantiate(from); copy.name = name; copy.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity); copy.transform.localScale = Vector3.one;
+        foreach (Component c in copy.GetComponentsInChildren<Component>(true).Where(c => !(c is Transform) && !(c is SkinnedMeshRenderer)).OrderBy(c => c is Animator).ToArray()) Object.DestroyImmediate(c);
+        // the exporter knows only the texture names of the Standard shader; with them Blender shows the paints
+        var skin = copy.GetComponentInChildren<SkinnedMeshRenderer>(true); var look = new Material(Shader.Find("Standard")) { name = name }; string at = Fighter.Folder + name + "/" + name;
+        look.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>(at + "_D.jpg")); look.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(at + "_N.png")); skin.sharedMaterial = look;
+        try
+        {
+            var how = new ExportModelOptions { ExportFormat = ExportFormat.Binary, ModelAnimIncludeOption = Include.Model, ObjectPosition = ObjectPosition.Reset, UseMayaCompatibleNames = false, AnimateSkinnedMesh = false, ExportUnrendered = true, EmbedTextures = false };
+            if (ModelExporter.ExportObject(Path.GetFullPath(ModelOf(name)), copy, how) == null) throw new IOException("FBX export failed: " + name);
+        }
+        finally { Object.DestroyImmediate(copy); Object.DestroyImmediate(look); }
+        AssetDatabase.ImportAsset(ModelOf(name)); var mi = (ModelImporter)AssetImporter.GetAtPath(ModelOf(name)); Settings(mi); mi.SaveAndReimport(); return MeshOf(name);
+    }
+
+    // with the animation type None the import drops the bones
+    private static void Settings(ModelImporter mi)
+    {
+        mi.materialImportMode = ModelImporterMaterialImportMode.None; mi.animationType = ModelImporterAnimationType.Generic; mi.avatarSetup = ModelImporterAvatarSetup.NoAvatar; mi.importAnimation = false; mi.importCameras = false; mi.importLights = false; mi.importVisibility = false; mi.importBlendShapes = false;
+        mi.isReadable = false; mi.meshCompression = ModelImporterMeshCompression.Low; mi.importNormals = ModelImporterNormals.Import; mi.importTangents = ModelImporterTangents.CalculateMikk;
+    }
+}
+
+/// <summary>
+/// Fits a fighter that comes back from Blender to the skeleton of the game. Blender may change the order, the axes and the scale of
+/// the bones; here the mesh gets the bones in the order of the prefab, metres and the rest pose of the game, so that the prefabs
+/// never have to be touched after an edit.
+/// </summary>
+public sealed class FighterModelImport : AssetPostprocessor
+{
+    public override uint GetVersion() => 2;
+
+    private void OnPostprocessModel(GameObject g)
+    {
+        if (!assetPath.StartsWith(Fighter.Folder)) return; string prefabPath = Path.ChangeExtension(assetPath, ".prefab"); if (!File.Exists(prefabPath)) return;
+        context.DependsOnArtifact(prefabPath); var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath); if (prefab == null) return; // imported later: then this file is imported again
+        SkinnedMeshRenderer game = prefab.GetComponentInChildren<SkinnedMeshRenderer>(true), skin = g.GetComponentsInChildren<SkinnedMeshRenderer>(true).FirstOrDefault(s => s.name == FighterModels.Body);
+        string[] others = g.GetComponentsInChildren<Renderer>(true).Where(r => r != skin).Select(r => r.name).ToArray();
+        if (skin == null) { context.LogImportError($"{assetPath}: there is no skinned object \"{FighterModels.Body}\", the fighter will be invisible. Objects in the file: {string.Join(", ", others)}"); return; }
+        if (others.Length > 0) context.LogImportWarning($"{assetPath}: only \"{FighterModels.Body}\" is used in the game, join these objects with it (Ctrl+J in Blender): {string.Join(", ", others)}");
+
+        Fit(skin.sharedMesh, skin.transform.localToWorldMatrix); Weigh(skin, game); Matrix4x4 root = prefab.transform.localToWorldMatrix; Transform[] bones = game.bones;
+        skin.sharedMesh.bindposes = bones.Select(b => b.worldToLocalMatrix * root).ToArray();
+
+        // the skeleton of the file stands like the one of the game, so that the file itself looks right too
+        Dictionary<string, Transform> rest = bones.ToDictionary(b => b.name), mine = new Dictionary<string, Transform>();
+        foreach (Transform t in g.GetComponentsInChildren<Transform>(true))
+        {
+            t.localScale = Vector3.one; if (!rest.TryGetValue(t.name, out Transform r)) { t.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity); continue; }
+            t.SetPositionAndRotation(prefab.transform.InverseTransformPoint(r.position), Quaternion.Inverse(prefab.transform.rotation) * r.rotation); mine[t.name] = t;
+        }
+        skin.bones = bones.Select(b => mine.TryGetValue(b.name, out Transform t) ? t : g.transform).ToArray(); if (mine.TryGetValue(game.rootBone.name, out Transform hips)) skin.rootBone = hips;
+        skin.localBounds = game.localBounds; skin.sharedMaterials = game.sharedMaterials;
+    }
+
+    /// <summary>Points in metres from the soles of the fighter, one material, colours for the shade.</summary>
+    private static void Fit(Mesh m, Matrix4x4 to)
+    {
+        if (!Same(to, Matrix4x4.identity))
+        {
+            Matrix4x4 turn = to.inverse.transpose; m.vertices = m.vertices.Select(v => to.MultiplyPoint3x4(v)).ToArray(); m.normals = m.normals.Select(n => turn.MultiplyVector(n).normalized).ToArray();
+            m.tangents = m.tangents.Select(t => { Vector3 d = to.MultiplyVector(t).normalized; return new Vector4(d.x, d.y, d.z, t.w); }).ToArray();
+        }
+        if (m.subMeshCount > 1) { int[] all = m.triangles; m.subMeshCount = 1; m.SetTriangles(all, 0); }
+        if (m.colors32.Length == 0) m.colors32 = Enumerable.Repeat(new Color32(255, 255, 255, 255), m.vertexCount).ToArray();
+        m.RecalculateBounds();
+    }
+
+    /// <summary>Weights with the bone numbers of the prefab. Bones that the game does not have hand their points over to the parent.</summary>
+    private void Weigh(SkinnedMeshRenderer skin, SkinnedMeshRenderer game)
+    {
+        var number = new Dictionary<string, int>(); for (int i = 0; i < game.bones.Length; i++) number[game.bones[i].name] = i; int hips = number[game.rootBone.name]; var unknown = new List<string>();
+        int[] map = skin.bones.Select(b => { Transform t = b; while (t != null && !number.ContainsKey(t.name)) t = t.parent; if (t != b) unknown.Add(b.name); return t != null ? number[t.name] : hips; }).ToArray();
+        if (unknown.Count > 0) context.LogImportWarning($"{assetPath}: the game has no such bones, their points go to the parent: {string.Join(", ", unknown)}");
+        BoneWeight[] w = skin.sharedMesh.boneWeights; int loose = 0;
+        for (int i = 0; i < w.Length; i++)
+        {
+            if (w[i].weight0 <= 0f) { loose++; w[i] = new BoneWeight { boneIndex0 = hips, weight0 = 1f }; continue; }
+            w[i].boneIndex0 = map[w[i].boneIndex0]; w[i].boneIndex1 = map[w[i].boneIndex1]; w[i].boneIndex2 = map[w[i].boneIndex2]; w[i].boneIndex3 = map[w[i].boneIndex3];
+        }
+        skin.sharedMesh.boneWeights = w; if (loose > 0) context.LogImportWarning($"{assetPath}: {loose} points have no bone, they follow the hips");
+    }
+
+    private static bool Same(Matrix4x4 a, Matrix4x4 b) { for (int i = 0; i < 16; i++) if (Mathf.Abs(a[i] - b[i]) > 1e-5f) return false; return true; }
+}

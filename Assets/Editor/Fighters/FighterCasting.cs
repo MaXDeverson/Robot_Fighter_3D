@@ -19,7 +19,7 @@ public static class FighterCasting
     public static readonly Role[] Roles =
     {
         // in the order of the character selection, where the place number 2 is empty
-        new Role("Players/newaz_sharif (1)", "Kai", "KAI SHIN", 1.00f, true), new Role("Players/Vampire Hunter 1", "Rick", "RICK MASON", 1.00f, true),
+        new Role("Players/player_kai", "Kai", "KAI SHIN", 1.00f, true), new Role("Players/Vampire Hunter 1", "Rick", "RICK MASON", 1.00f, true),
         new Role("Players/NAWAZ_GANJA", "Alex", "ALEX HAYES", 1.00f, true), new Role("Players/khowaja_sahib", "Jin", "JIN PARK", 1.00f, true),
         new Role("Enemies/Enemy Robot", "Riot", "RIOT", 1.00f), new Role("Enemies/Wrestler", "Jax", "JAX CARTER", 1.00f), new Role("Enemies/Wrestler 2", "Kao", "KAO SIRIWAT", 1.00f), new Role("Enemies/Sumo", "Brick", "BRICK COLE", 1.00f),
         new Role("Enemies/Wasp Robot ban", "Blaze", "BLAZE", 1.00f), new Role("Enemies/vimpire", "Vexa", "VEXA", 1.00f), new Role("Enemies/baba", "Krane", "KRANE", 1.00f), new Role("Enemies/Purple", "Zero", "ZERO", 1.00f),

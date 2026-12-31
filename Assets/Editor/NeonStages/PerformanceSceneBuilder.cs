@@ -26,7 +26,7 @@ public static partial class NeonInterfaceBuilder
     // the player and the five enemies of the largest wave, from the left of the screen to the right
     private static readonly (string Prefab, float X, float Z)[] PerformanceFighters =
     {
-        ("Enemies/Sumo", 4.2f, -1.9f), ("Enemies/Wrestler", 2.6f, -0.6f), ("Players/newaz_sharif (1)", 0.8f, -1.5f),
+        ("Enemies/Sumo", 4.2f, -1.9f), ("Enemies/Wrestler", 2.6f, -0.6f), ("Players/player_kai", 0.8f, -1.5f),
         ("Enemies/Purple", -0.9f, -0.5f), ("Enemies/Wasp Robot ban", -2.6f, -1.9f), ("Enemies/Enemy Robot", -4.2f, -0.9f),
     };
 
