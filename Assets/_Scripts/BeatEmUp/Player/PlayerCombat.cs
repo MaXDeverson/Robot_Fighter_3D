@@ -258,25 +258,6 @@ public class PlayerCombat : MonoBehaviour, IDamagable<DamageObject> {
 				} else {
 					attackNum = 0;
 				}
-                //attackNum = 4;
-                if (is_used_slow_camera)
-                {
-                    if (attackNum == 4)
-                    {
-                        float temp = slow_cam.distanceToTarget;
-                        slow_cam.gameObject.GetComponent<Animator>().Rebind();
-                        slow_cam.gameObject.GetComponent<Animator>().enabled = true;
-                        GameObject.FindGameObjectWithTag("yes").GetComponent<AudioSource>().Play();
-                        Time.timeScale = 0.3f;
-                    }
-                    else
-                    {
-                        Time.timeScale = 1.0f;
-                        slow_cam.gameObject.GetComponent<Animator>().Rebind();
-                        slow_cam.gameObject.GetComponent<Animator>().enabled = false;
-                    }
-                }
-               
                     if (PunchCombo[attackNum] != null && PunchCombo[attackNum].animTrigger.Length > 0) doAttack(PunchCombo[attackNum], UNITSTATE.PUNCH, "Punch");
                         return;
                 
@@ -361,11 +342,28 @@ public class PlayerCombat : MonoBehaviour, IDamagable<DamageObject> {
 		//turn towards current input direction
 		TurnToDir(currentDirection);
 
+		if(IsUppercut(damageObject) && !slow_cam.Config.uppercut.onlyWhenItLands) PlayUppercut(null);
+
 		if(isGrounded) SetVelocity(Vector3.zero);
 		if(damageObject.forwardForce>0) animator.AddForce(damageObject.forwardForce);
 
 		if(state == UNITSTATE.JUMPKICK)	return;
 		Invoke ("Ready", damageObject.duration);
+	}
+
+	//the hit of the punch combo that has the close-up, slow motion and a shout (GameCameraConfig)
+	private bool IsUppercut(DamageObject attack){
+		if(!is_used_slow_camera || slow_cam == null || !slow_cam.CanPlayUppercut) return false;
+		foreach(int step in slow_cam.Config.uppercut.comboSteps)
+			if(step >= 0 && step < PunchCombo.Length && attack == PunchCombo[step]) return true;
+		return false;
+	}
+
+	private void PlayUppercut(Transform enemy){
+		slow_cam.PlayUppercut(transform, enemy);
+		if(!slow_cam.Config.uppercut.shout) return;
+		GameObject shout = GameObject.FindGameObjectWithTag("yes");
+		if(shout != null) shout.GetComponent<AudioSource>().Play();
 	}
 
 	//use the currently equipped weapon
@@ -442,8 +440,7 @@ public class PlayerCombat : MonoBehaviour, IDamagable<DamageObject> {
 						damagableObject.Hit(lastAttack);
 
 						//camera Shake
-						CamShake camShake = Camera.main.GetComponent<CamShake> ();
-						if (camShake != null) camShake.Shake (.1f);
+						CamShake.Play(CameraShakeKind.Hit, col.transform.position);
 					}
 				}
 			}
@@ -478,13 +475,22 @@ public class PlayerCombat : MonoBehaviour, IDamagable<DamageObject> {
 		Vector3 boxSize = new Vector3 (lastAttack.CollSize/2, lastAttack.CollSize/2, hitZRange/2);
 		Collider[] hitColliders = Physics.OverlapBox(boxPosition, boxSize, Quaternion.identity, HitLayerMask); 
 
+		bool uppercutPlayed = false;
 		int i=0;
 		while (i < hitColliders.Length) {
 
 			//hit a damagable object
 			IDamagable<DamageObject> damagableObject = hitColliders[i].GetComponent(typeof(IDamagable<DamageObject>)) as IDamagable<DamageObject>;
 			if (damagableObject != null) {
+				EnemyActions enemy = damagableObject as EnemyActions;
+				bool couldFall = enemy != null && !enemy.isDead && enemy.enemyState != UNITSTATE.KNOCKDOWN;
 				damagableObject.Hit(lastAttack);
+
+				//the uppercut has landed: the enemy did not block it and goes down
+				if (couldFall && !uppercutPlayed && (enemy.isDead || enemy.enemyState == UNITSTATE.KNOCKDOWN) && IsUppercut(lastAttack) && slow_cam.Config.uppercut.onlyWhenItLands) {
+					uppercutPlayed = true;
+					PlayUppercut(enemy.transform);
+				}
 
 				//we have hit something
 				targetHit = true;
@@ -526,8 +532,7 @@ public class PlayerCombat : MonoBehaviour, IDamagable<DamageObject> {
 			CancelInvoke();
 			 
 			//camera Shake
-			CamShake camShake = Camera.main.GetComponent<CamShake>();
-			if (camShake != null) camShake.Shake(.1f);
+			CamShake.Play(CameraShakeKind.Hit, transform.position);
 
 			//defend incoming attack
 			if(playerState.currentState == UNITSTATE.DEFEND && !d.DefenceOverride && (isFacingTarget(d.inflictor) || blockAttacksFromBehind)) {
@@ -697,8 +702,7 @@ public class PlayerCombat : MonoBehaviour, IDamagable<DamageObject> {
 		while(!IsGrounded()) yield return new WaitForFixedUpdate();
 		//hit ground
 		animator.SetAnimatorTrigger ("KnockDown_End");
-		CamShake camShake = Camera.main.GetComponent<CamShake>();
-		if (camShake != null) camShake.Shake(.3f);
+		CamShake.Play(CameraShakeKind.PlayerFall, transform.position);
 		animator.ShowDustEffectLand();
 
 		//sfx
@@ -791,7 +795,6 @@ public class PlayerCombat : MonoBehaviour, IDamagable<DamageObject> {
 		}
 
 		playerState.SetState (UNITSTATE.IDLE);
-        Time.timeScale = 1.0f;
     }
 		
 	//returns true is the player is facing a gameobject
@@ -825,8 +828,16 @@ public class PlayerCombat : MonoBehaviour, IDamagable<DamageObject> {
 			GlobalAudioPlayer.PlaySFXAtPosition(deathVoiceSFX, transform.position + Vector3.up);
 			animator.SetAnimatorBool("Death", true);
 			EnemyManager.PlayerHasDied();
+			StartCoroutine(DeathFall());
 			StartCoroutine(ReStartLevel());
 		}
+	}
+
+	//the body reaches the ground
+	IEnumerator DeathFall(){
+		if(CamShake.Settings == null) yield break;
+		yield return new WaitForSeconds(CamShake.Settings.playerDeathDelay);
+		CamShake.Play(CameraShakeKind.PlayerDeath, transform.position);
 	}
 
 	//restart this level

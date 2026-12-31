@@ -123,6 +123,8 @@ public class EnemyActions : MonoBehaviour
     public void OnStart()
     {
 
+        rb.interpolation = RigidbodyInterpolation.Interpolate; //smooth in slow motion and with few physics steps, like the player
+
         _dropCounter = Random.Range(1, 4);
         //assign a name to this enemy
         if (pickARandomName) enemyName = GetRandomName();
@@ -270,16 +272,14 @@ public class EnemyActions : MonoBehaviour
             ShowHitEffectAtPosition(new Vector3(transform.position.x, d.inflictor.transform.position.y + d.collHeight, transform.position.z));
 
             //camera Shake
-            CamShake camShake = Camera.main.GetComponent<CamShake>();
-            if (camShake != null)
-                camShake.Shake(.1f);
+            CamShake.Play(CameraShakeKind.Hit, transform.position);
 
             //activate slow motion camera
             if (d.slowMotionEffect)
             {
                 CamSlowMotionDelay cmd = Camera.main.GetComponent<CamSlowMotionDelay>();
                 if (cmd != null)
-                    cmd.StartSlowMotionDelay(.2f);
+                    cmd.PlayHeavyHit();
             }
 
             //substract health
@@ -453,8 +453,7 @@ public class EnemyActions : MonoBehaviour
         Move(Vector3.zero, 0f);
 
         //cam shake
-        CamShake camShake = Camera.main.GetComponent<CamShake>();
-        if (camShake != null) camShake.Shake(.3f);
+        CamShake.Play(CameraShakeKind.EnemyFall, transform.position);
 
         //dust effect
         animator.ShowDustEffectLand();
@@ -478,6 +477,14 @@ public class EnemyActions : MonoBehaviour
         enemyState = UNITSTATE.STANDUP;
         animator.SetAnimatorTrigger("StandUp");
         Invoke("Ready", standUpTime);
+    }
+
+    //the body of a dead enemy reaches the ground
+    protected IEnumerator DeathFall()
+    {
+        if (CamShake.Settings == null) yield break;
+        yield return new WaitForSeconds(CamShake.Settings.enemyDeathDelay);
+        CamShake.Play(CameraShakeKind.EnemyDeath, transform.position);
     }
 
     //ground hit

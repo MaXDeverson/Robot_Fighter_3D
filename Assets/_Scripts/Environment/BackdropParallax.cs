@@ -3,6 +3,7 @@ using UnityEngine;
 /// <summary>
 /// Lets a far backdrop layer follow the camera: 1 = stays glued to the camera (infinitely far), 0 = stands still in the world.
 /// </summary>
+[DefaultExecutionOrder(200)] // after the CinemachineBrain (100), or the layer trails the camera by a frame
 public class BackdropParallax : MonoBehaviour
 {
     [SerializeField, Range(0f, 1f)] private float _followX = 0.9f;

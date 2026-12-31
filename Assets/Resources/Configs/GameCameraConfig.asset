@@ -1,0 +1,182 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d47d71493f3e0c749bffba14ad414861, type: 3}
+  m_Name: GameCameraConfig
+  m_EditorClassIdentifier: Assembly-CSharp::GameCameraConfig
+  framing:
+    fieldOfView: 24.3
+    pitch: 1.95
+    eyeHeight: 1.41
+    risePerMeter: 0.05
+    restCameraZ: 6.2
+    restPlayerZ: -1.5
+    depthFollow: 0.35
+    minFighterDistance: 7.3
+    minCameraZ: 4.8
+    maxCameraZ: 9
+    jumpFollow: 0.3
+    airborneHeight: 0.4
+    newFloorTime: 2.5
+  bounds:
+    startX: 12
+    areaEdgeOffset: 1.9
+    narrowWithDistance: 1
+    keepPlayerInside: 0.7
+  follow:
+    dampingX: 0.8
+    dampingXAtEdge: 0.2
+    dampingY: 1.2
+    dampingPullBack: 0.45
+    dampingComeCloser: 1.6
+    lookAheadTime: 0.16
+    lookAheadMax: 0.9
+    runPullBack: 0.45
+    walkSpeed: 3
+    runSpeed: 6
+    smoothTime: 0.4
+  fight:
+    nearRadius: 2.5
+    farRadius: 4.5
+    enemyBias: 0.35
+    comeCloser: 0.5
+    sideMargin: 0.9
+    maxFitPullBack: 1.4
+    smoothTime: 0.45
+  uppercut:
+    enabled: 1
+    comboSteps: 0200000005000000
+    cooldown: 4
+    onlyWhenItLands: 1
+    shout: 1
+    blendIn: 0.3
+    hold: 1
+    blendOut: 0.7
+    distance: 5.9
+    eyeHeight: 1.3
+    fieldOfViewOffset: 0
+    enemyBias: 0.5
+    maxShift: 0.9
+    flightFollow: 0.1
+    damping: 0.6
+    timeScale: 0.3
+    slowTime: 0.7
+    recoverTime: 0.35
+  slowMotion:
+    timeScale: 0.08
+    heavyHitTime: 0.2
+    recoverTime: 0.06
+  shake:
+    strength: 1
+    curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 14
+        outSlope: 14
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.27
+        value: -0.55
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.45
+        value: 0.35
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.62
+        value: -0.18
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.79
+        value: 0.08
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    fullDistance: 3
+    maxDistance: 8
+    minInterval: 0.08
+    hit:
+      enabled: 1
+      amplitude: 0.03
+      duration: 0.25
+      direction: {x: 1, y: 0.6}
+    uppercut:
+      enabled: 1
+      amplitude: 0.07
+      duration: 0.35
+      direction: {x: 0.4, y: 1}
+    playerFall:
+      enabled: 1
+      amplitude: 0.18
+      duration: 0.5
+      direction: {x: 0.25, y: -1}
+    enemyFall:
+      enabled: 1
+      amplitude: 0.13
+      duration: 0.45
+      direction: {x: 0.25, y: -1}
+    playerDeath:
+      enabled: 1
+      amplitude: 0.2
+      duration: 0.6
+      direction: {x: 0.25, y: -1}
+    enemyDeath:
+      enabled: 1
+      amplitude: 0.11
+      duration: 0.45
+      direction: {x: 0.25, y: -1}
+    playerDeathDelay: 1.65
+    enemyDeathDelay: 1.6

@@ -152,9 +152,7 @@ public class UnitAnimator : MonoBehaviour {
 
 	//camera shake
 	public void CamShake(float intensity){
-		CamShake camShake = Camera.main.GetComponent<CamShake> ();
-		if (camShake != null)
-			camShake.Shake (intensity);
+		global::CamShake.Play(intensity, transform.position);
 	}
 
 	//spawn a projectile

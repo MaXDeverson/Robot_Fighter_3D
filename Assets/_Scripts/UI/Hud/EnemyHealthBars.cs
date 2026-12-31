@@ -6,6 +6,7 @@ using UnityEngine.UI;
 /// Small slanted health bars over the heads of the enemies. A bar appears together with its enemy (its health system reports
 /// itself on start) and goes away with it.
 /// </summary>
+[DefaultExecutionOrder(200)] // after the CinemachineBrain (100), or the bars trail the enemies by a frame
 public sealed class EnemyHealthBars : MonoBehaviour
 {
     private sealed class Bar

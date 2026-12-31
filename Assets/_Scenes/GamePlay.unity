@@ -28149,6 +28149,10 @@ PrefabInstance:
       value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 11459238, guid: 36a2e3d21b9de1448891cdfb14223a15, type: 3}
+      propertyPath: _config
+      value: 
+      objectReference: {fileID: 11400000, guid: fd9b662c53732db498aa084767db7dca, type: 2}
+    - target: {fileID: 11459238, guid: 36a2e3d21b9de1448891cdfb14223a15, type: 3}
       propertyPath: MaxRight
       value: -138
       objectReference: {fileID: 0}
@@ -28223,9 +28227,6 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1447429357}
     m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 171854, guid: 36a2e3d21b9de1448891cdfb14223a15, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1475440440}
     - targetCorrespondingSourceObject: {fileID: 1197060837874028, guid: 36a2e3d21b9de1448891cdfb14223a15, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2080121802}
@@ -44165,39 +44166,12 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5211614023317503315, guid: 75d7ed83510e3c9448cba02d20968238, type: 3}
   m_PrefabInstance: {fileID: 1474500741}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &1475440439 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 171854, guid: 36a2e3d21b9de1448891cdfb14223a15, type: 3}
-  m_PrefabInstance: {fileID: 980539771}
-  m_PrefabAsset: {fileID: 0}
---- !u!95 &1475440440
-Animator:
-  serializedVersion: 7
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1475440439}
-  m_Enabled: 0
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: dab8770345858c54e8d10041c33820ce, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 2
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
 --- !u!114 &1475440441 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 11459238, guid: 36a2e3d21b9de1448891cdfb14223a15, type: 3}
   m_PrefabInstance: {fileID: 980539771}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1475440439}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e474beb4bb9fa744e8968f072c30786b, type: 3}

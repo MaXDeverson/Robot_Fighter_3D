@@ -156,6 +156,7 @@ public class EnemyAI : EnemyActions, IDamagable<DamageObject>{
 
 			//normal death
 			animator.SetAnimatorTrigger("Death");
+			StartCoroutine(DeathFall());
 		}
 
 		GlobalAudioPlayer.PlaySFXAtPosition("EnemyDeath", transform.position);
