@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 2091360483336931218}
   - component: {fileID: 2030028788281998108}
   - component: {fileID: 2027176011207581994}
+  - component: {fileID: 8534844756781850384}
   m_Layer: 7
   m_Name: Sumo
   m_TagString: Enemy
@@ -226,6 +227,23 @@ MonoBehaviour:
   ZSpread: 0
   distanceToTarget: {x: 0, y: 0, z: 0}
   enableAI: 1
+--- !u!114 &8534844756781850384
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2142108670657762340}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8c686badb655bd4c90db4435be2dce3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyOutfits
+  _body: {fileID: 5647246383369038799}
+  _outfits:
+  - {fileID: 2100000, guid: 08c1b8c35cd0aac41affa198e98f4b61, type: 2}
+  - {fileID: 2100000, guid: 62afdad799731dc469e8522055dcee2d, type: 2}
+  - {fileID: 2100000, guid: d4af56f9bb57928459ee62f1854b603e, type: 2}
 --- !u!1 &2143484926578703036
 GameObject:
   m_ObjectHideFlags: 0
@@ -330,8 +348,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   FollowBone: {fileID: 0}
-  BlobShadowSize: 1.4
-  DistanceScale: 3
   Yoffset: 0.01
   GroundLayerMask:
     serializedVersion: 2
@@ -432,6 +448,11 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 278141374392893098}
   m_SourcePrefab: {fileID: 100100000, guid: 5aa064bab4675e247b627555af0b1e62, type: 3}
+--- !u!137 &5647246383369038799 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 4374171059722984869, guid: 5aa064bab4675e247b627555af0b1e62, type: 3}
+  m_PrefabInstance: {fileID: 8280749504308131434}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &7605485277845223762 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1974614433618087736, guid: 5aa064bab4675e247b627555af0b1e62, type: 3}

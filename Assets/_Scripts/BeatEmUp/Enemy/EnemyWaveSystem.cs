@@ -45,6 +45,7 @@ public class EnemyWaveSystem : MonoBehaviour
     void Awake()
     {
         if (enabled) DisableAllEnemies();
+        EnemyOutfits.Deal(EnemyWaves);
     }
 
     public void Init()

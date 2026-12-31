@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5173893819990976108}
   - component: {fileID: 5109122870029425378}
   - component: {fileID: 5110078783378440404}
+  - component: {fileID: 5527993758984947451}
   m_Layer: 7
   m_Name: Enemy Robot
   m_TagString: Enemy
@@ -226,6 +227,23 @@ MonoBehaviour:
   ZSpread: 0
   distanceToTarget: {x: 0, y: 0, z: 0}
   enableAI: 1
+--- !u!114 &5527993758984947451
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5147913714722665946}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8c686badb655bd4c90db4435be2dce3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyOutfits
+  _body: {fileID: 418885883811104914}
+  _outfits:
+  - {fileID: 2100000, guid: 944c7646f09d02b4d86c5555a0a1d084, type: 2}
+  - {fileID: 2100000, guid: ac12366a93afa9647a013d414111d470, type: 2}
+  - {fileID: 2100000, guid: ba603fca2a045eb40a856f91af1a45f2, type: 2}
 --- !u!1 &5148859485683473218
 GameObject:
   m_ObjectHideFlags: 0
@@ -330,8 +348,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   FollowBone: {fileID: 0}
-  BlobShadowSize: 1.4
-  DistanceScale: 3
   Yoffset: 0.01
   GroundLayerMask:
     serializedVersion: 2
@@ -672,6 +688,11 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 5973725795509164345}
   m_SourcePrefab: {fileID: 100100000, guid: 48e55888b16d8584899ebcecb50499e0, type: 3}
+--- !u!137 &418885883811104914 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 5026224672166338583, guid: 48e55888b16d8584899ebcecb50499e0, type: 3}
+  m_PrefabInstance: {fileID: 4616351007360411781}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &996291309359332500 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5603352472103949329, guid: 48e55888b16d8584899ebcecb50499e0, type: 3}

@@ -12,6 +12,18 @@ Shader "Neon/Fighter"
         _Relief ("Relief of muscles and folds", Range(0,3)) = 2.0
         [NoScaleOffset] _MaskMap ("Metal, gloss, skin, glow", 2D) = "black" {}
         _GlowPower ("Glow", Range(0, 6)) = 2.2
+        [Header(Clothes)]
+        [NoScaleOffset] _ZoneMap ("Map of the clothes", 2D) = "black" {}
+        _JacketColor ("Jacket", Color) = (1,1,1,0)
+        _TrousersColor ("Trousers, shorts", Color) = (1,1,1,0)
+        _ShoesColor ("Shoes", Color) = (1,1,1,0)
+        _GlovesColor ("Gloves, wraps", Color) = (1,1,1,0)
+        _ShirtColor ("Shirt", Color) = (1,1,1,0)
+        _HairColor ("Hair", Color) = (1,1,1,0)
+        _BeltsColor ("Belts, straps, bands", Color) = (1,1,1,0)
+        _AccentColor ("Prints, trims, neon", Color) = (1,1,1,0)
+        [HideInInspector] _ZoneLightA ("1 / brightness: jacket, trousers, shoes, gloves", Vector) = (0,0,0,0)
+        [HideInInspector] _ZoneLightB ("1 / brightness: shirt, hair, belts, accents", Vector) = (0,0,0,0)
         [Header(Light)]
         _ShadowColor ("Shadow tint", Color) = (0.30,0.23,0.44,1)
         _RampThreshold ("Ramp threshold", Range(0,1)) = 0.55
@@ -38,12 +50,36 @@ Shader "Neon/Fighter"
             float4 _BaseMap_ST;
             half4 _BaseColor, _ShadowColor, _Scatter, _RimLeft, _RimRight;
             half _Relief, _GlowPower, _RampThreshold, _RampSmooth, _SpecStrength, _RimMin, _RimMax;
+            half4 _JacketColor, _TrousersColor, _ShoesColor, _GlovesColor, _ShirtColor, _HairColor, _BeltsColor, _AccentColor, _ZoneLightA, _ZoneLightB;
         CBUFFER_END
         // set by StageLook: rgb = rim of the current level, a = how much of it is used
         half4 _StageRimLeft, _StageRimRight;
         // x = height of the street, y = strength of the mirror image (0 = no wet street), z = tile size of the puddles
         float4 _StageFloor;
         TEXTURE2D(_StageWetMap); SAMPLER(sampler_StageWetMap);
+
+        // The painted colour, with the clothes in the colours of the material (alpha 1 = recoloured). A part keeps its folds, seams and
+        // wear: its paint divided by its mean brightness is the shade for the new colour. The map is written by FighterZones.
+        TEXTURE2D(_ZoneMap); SAMPLER(sampler_ZoneMap);
+        half3 Paint (float2 uv)
+        {
+            half3 paint = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).rgb;
+            #if defined(_RECOLOR)
+                half4 z = smoothstep(0.15h, 0.85h, SAMPLE_TEXTURE2D(_ZoneMap, sampler_ZoneMap, uv));
+                half3 no = 1.0h - z.rgb;
+                half4 a = half4(z.r * no.g * no.b, no.r * z.g * no.b, z.r * z.g * no.b, no.r * no.g * z.b) * (1.0h - z.a);
+                half4 b = half4(half3(z.r * no.g, no.r * z.g, z.r * z.g) * (z.b * (1.0h - z.a)), z.a);
+                a *= half4(_JacketColor.a, _TrousersColor.a, _ShoesColor.a, _GlovesColor.a);
+                b *= half4(_ShirtColor.a, _HairColor.a, _BeltsColor.a, _AccentColor.a);
+                half much = dot(a, half4(1,1,1,1)) + dot(b, half4(1,1,1,1)), per = 1.0h / max(much, 0.001h);
+                half3 dye = (_JacketColor.rgb * a.x + _TrousersColor.rgb * a.y + _ShoesColor.rgb * a.z + _GlovesColor.rgb * a.w
+                           + _ShirtColor.rgb * b.x + _HairColor.rgb * b.y + _BeltsColor.rgb * b.z + _AccentColor.rgb * b.w) * per;
+                dye *= min(dot(paint, half3(0.30h, 0.59h, 0.11h)) * (dot(a, _ZoneLightA) + dot(b, _ZoneLightB)) * per, 1.8h);   // the limit: soft edges of bright prints on dark cloth
+                dye = min(dye, 1.0h) + max(max(dye.r, max(dye.g, dye.b)) - 1.0h, 0.0h) * 0.25h;   // lighter than full colour: towards white
+                paint = lerp(paint, saturate(dye), saturate(much));
+            #endif
+            return paint * _BaseColor.rgb;
+        }
         ENDHLSL
 
         // The fighter upside down in the wet street. It is drawn on the ground (with the depth of the ground at that place of the
@@ -58,6 +94,7 @@ Shader "Neon/Fighter"
             HLSLPROGRAM
             #pragma vertex vertMirror
             #pragma fragment fragMirror
+            #pragma shader_feature_local_fragment _RECOLOR
             #pragma multi_compile_vertex _ LOW_QUALITY_SHADING
 
             struct MirrorIn { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; };
@@ -92,7 +129,7 @@ Shader "Neon/Fighter"
 
             half4 fragMirror (MirrorOut i) : SV_Target
             {
-                half3 paint = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * _BaseColor.rgb;
+                half3 paint = Paint(i.uv);
                 half glow = SAMPLE_TEXTURE2D(_MaskMap, sampler_MaskMap, i.uv).a;
                 // the place of the street that shows this point
                 float3 eye = _WorldSpaceCameraPos;
@@ -113,6 +150,7 @@ Shader "Neon/Fighter"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma shader_feature_local_fragment _RECOLOR
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
 
@@ -150,7 +188,7 @@ Shader "Neon/Fighter"
 
             half4 frag (Varyings i) : SV_Target
             {
-                half3 paint = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * _BaseColor.rgb;
+                half3 paint = Paint(i.uv);
                 half4 mask = SAMPLE_TEXTURE2D(_MaskMap, sampler_MaskMap, i.uv);          // metal, gloss, skin, glow
                 half3 albedo = paint * i.shade.rgb * lerp(1.0h, 0.46h + 0.62h * paint, 0.50h + 0.50h * mask.b); // deeper colour in the middle tones, as in painted figures
 
@@ -211,5 +249,6 @@ Shader "Neon/Fighter"
             ENDHLSL
         }
     }
+    CustomEditor "FighterMaterialGUI"
     Fallback "Hidden/Universal Render Pipeline/FallbackError"
 }

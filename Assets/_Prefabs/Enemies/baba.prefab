@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 2190946085989333719}
   - component: {fileID: 2255688723811665497}
   - component: {fileID: 2251858411648179311}
+  - component: {fileID: 2660413370924779347}
   m_Layer: 7
   m_Name: baba
   m_TagString: Enemy
@@ -226,6 +227,23 @@ MonoBehaviour:
   ZSpread: 0
   distanceToTarget: {x: 0, y: 0, z: 0}
   enableAI: 1
+--- !u!114 &2660413370924779347
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2223512542933444961}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8c686badb655bd4c90db4435be2dce3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyOutfits
+  _body: {fileID: 2934875996133491238}
+  _outfits:
+  - {fileID: 2100000, guid: 1eb7e0bd10f76de41af0c7b7b22be5c0, type: 2}
+  - {fileID: 2100000, guid: 4d6cafe81f09b3146b3c2b83b1ce69de, type: 2}
+  - {fileID: 2100000, guid: c25e280cb84f7e2498294a79ebb07d96, type: 2}
 --- !u!1 &2224493111795238905
 GameObject:
   m_ObjectHideFlags: 0
@@ -330,8 +348,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   FollowBone: {fileID: 0}
-  BlobShadowSize: 1.4
-  DistanceScale: 3
   Yoffset: 0.01
   GroundLayerMask:
     serializedVersion: 2
@@ -435,6 +451,11 @@ PrefabInstance:
 --- !u!4 &1361221110207582997 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 527583740606810844, guid: 8a8a550ebc90ff046b8110468fcf3e33, type: 3}
+  m_PrefabInstance: {fileID: 1564541269660375497}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &2934875996133491238 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 4399062279187864559, guid: 8a8a550ebc90ff046b8110468fcf3e33, type: 3}
   m_PrefabInstance: {fileID: 1564541269660375497}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &6410964700217631560 stripped

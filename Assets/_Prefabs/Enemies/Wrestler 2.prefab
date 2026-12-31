@@ -104,8 +104,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   FollowBone: {fileID: 0}
-  BlobShadowSize: 1.4
-  DistanceScale: 3
   Yoffset: 0.01
   GroundLayerMask:
     serializedVersion: 2
@@ -124,6 +122,7 @@ GameObject:
   - component: {fileID: 6630307677277911523}
   - component: {fileID: 6713046931833800045}
   - component: {fileID: 6711609346345607003}
+  - component: {fileID: 370844270934987222}
   m_Layer: 7
   m_Name: Wrestler 2
   m_TagString: Enemy
@@ -337,6 +336,23 @@ MonoBehaviour:
   ZSpread: 0
   distanceToTarget: {x: 0, y: 0, z: 0}
   enableAI: 1
+--- !u!114 &370844270934987222
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6683298484993436245}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8c686badb655bd4c90db4435be2dce3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyOutfits
+  _body: {fileID: 6632432995027019265}
+  _outfits:
+  - {fileID: 2100000, guid: c1896a53896d0e74b959fe7a8373e8c9, type: 2}
+  - {fileID: 2100000, guid: 65b354b06cc154e40858ce67981169cc, type: 2}
+  - {fileID: 2100000, guid: dfde14b64b4f153438197460fb7a2271, type: 2}
 --- !u!1001 &4094707346361809660
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -474,3 +490,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::OpenStance
   _angle: 24
   _speed: 420
+--- !u!137 &6632432995027019265 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 7266681179468307709, guid: ef272b21f14cfc3459e2c38173d449e4, type: 3}
+  m_PrefabInstance: {fileID: 4094707346361809660}
+  m_PrefabAsset: {fileID: 0}

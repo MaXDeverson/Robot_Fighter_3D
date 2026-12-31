@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 2403849614799912012}
   - component: {fileID: 8805569416610375700}
   - component: {fileID: 7840864008765531287}
+  - component: {fileID: 193850177178147402}
   m_Layer: 7
   m_Name: Wasp Robot ban
   m_TagString: Enemy
@@ -226,6 +227,23 @@ MonoBehaviour:
   ZSpread: 0
   distanceToTarget: {x: 0, y: 0, z: 0}
   enableAI: 1
+--- !u!114 &193850177178147402
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3404751235214468998}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8c686badb655bd4c90db4435be2dce3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyOutfits
+  _body: {fileID: 6942774031456646403}
+  _outfits:
+  - {fileID: 2100000, guid: 6014cbaf5a0373e4e8a21aa1e7a97351, type: 2}
+  - {fileID: 2100000, guid: d871d766a80264640b00a8bfe7dd001e, type: 2}
+  - {fileID: 2100000, guid: 30c56c391f77a054985a55210b1244cd, type: 2}
 --- !u!1 &7304548641732790465
 GameObject:
   m_ObjectHideFlags: 0
@@ -330,8 +348,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   FollowBone: {fileID: 0}
-  BlobShadowSize: 1.4
-  DistanceScale: 3
   Yoffset: 0.01
   GroundLayerMask:
     serializedVersion: 2
@@ -714,3 +730,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::OpenStance
   _angle: 24
   _speed: 420
+--- !u!137 &6942774031456646403 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 4934408597266781482, guid: 5648e14422398854eb07112f4d0fcf1b, type: 3}
+  m_PrefabInstance: {fileID: 2603989106509733929}
+  m_PrefabAsset: {fileID: 0}

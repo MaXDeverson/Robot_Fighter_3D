@@ -23,7 +23,7 @@ public static class FighterAssets
         foreach (string end in new[] { "_D.jpg", "_N.png", "_M.png" }) Settings(at + end, hero ? "Kai" : "Brick", end); AssetDatabase.Refresh();
         Texture2D d = Import(at + "_D.jpg", TextureImporterType.Default, true, 2048, hero ? 2048 : 1024, TextureImporterFormat.ASTC_8x8), n = Import(at + "_N.png", TextureImporterType.NormalMap, false, 1024, 1024, TextureImporterFormat.ASTC_8x8), m = Import(at + "_M.png", TextureImporterType.Default, false, 1024, hero ? 1024 : 512, TextureImporterFormat.ASTC_8x8);
 
-        Avatar avatar = Keep(b.Avatar, at + "_Avatar.asset"); b.Mat.SetTexture("_BaseMap", d); b.Mat.SetTexture("_BumpMap", n); b.Mat.SetTexture("_MaskMap", m); Material mat = Keep(b.Mat, at + ".mat");
+        Avatar avatar = Keep(b.Avatar, at + "_Avatar.asset"); b.Mat.SetTexture("_BaseMap", d); b.Mat.SetTexture("_BumpMap", n); b.Mat.SetTexture("_MaskMap", m); FighterZones.Dress(f, b.Mat, AssetDatabase.LoadAssetAtPath<Material>(at + ".mat")); Material mat = Keep(b.Mat, at + ".mat");
 
         var skin = b.Go.GetComponentInChildren<SkinnedMeshRenderer>(); skin.sharedMaterial = mat; skin.quality = SkinQuality.Bone4; skin.skinnedMotionVectors = false; b.Go.GetComponent<Animator>().avatar = avatar;
         ClothTails.Tail[] tails = Tails(b.Go); if (tails.Length > 0) b.Go.AddComponent<ClothTails>().Setup(tails);

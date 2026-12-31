@@ -88,6 +88,8 @@ public sealed class FighterCanvas
 {
     public const int Size = 2048;
     public Geo Out; public Color32[] Colour, Mask, Normal; public float Scale; public string Report;
+    /// <summary>Which part (Z) is painted at a pixel, 0 = nothing.</summary>
+    public byte[] Zones;
     /// <summary>Own limit for the neon rim at a point of the figure (1 = as usual, 0 = none).</summary>
     public Func<Geo.Vert, float> Open;
     /// <summary>Own shade of a point in the zones of VertexShade (1 = none, 0 = black).</summary>
@@ -137,7 +139,7 @@ public sealed class FighterCanvas
         Tangents(Out);
 
         var shade = new Shade(g); double t2 = UnityEditor.EditorApplication.timeSinceStartup;
-        Colour = new Color32[Size * Size]; Mask = new Color32[Size * Size]; Normal = new Color32[Size * Size]; var on = new bool[Size * Size]; var height = new float[Size * Size]; var tn = new Vector3[Size * Size];
+        Colour = new Color32[Size * Size]; Mask = new Color32[Size * Size]; Normal = new Color32[Size * Size]; Zones = new byte[Size * Size]; var on = new bool[Size * Size]; var height = new float[Size * Size]; var tn = new Vector3[Size * Size];
         Geo o2 = Out; var means = new Dictionary<int, float>();
         foreach (var k in Out.Zone.Where(z => z < 1000).Distinct()) for (int s = 0; s < 4; s++) means[k * 8 + s] = Mathf.Max(0.02f, FighterParts.Lum(FighterParts.Mean(s, k)));
         Paint nothing = (in Texel t, ref Pixel p) => { };
@@ -167,7 +169,7 @@ public sealed class FighterCanvas
                     paint(in t, ref p); finish?.Invoke(in t, ref p);
                     nt = new Vector3(nt.x * p.Bump * (1 - t.Seam), nt.y * p.Bump * (1 - t.Seam), Mathf.Max(0.05f, nt.z));
                     height[q] = p.Height * ppm; tn[q] = nt.normalized;
-                    Colour[q] = new Color(Mathf.Clamp01(p.A.r), Mathf.Clamp01(p.A.g), Mathf.Clamp01(p.A.b), 1); Mask[q] = new Color(Mathf.Clamp01(p.Metal), Mathf.Clamp01(p.Gloss), Mathf.Clamp01(p.Skin), Mathf.Clamp01(p.Glow)); on[q] = true;
+                    Colour[q] = new Color(Mathf.Clamp01(p.A.r), Mathf.Clamp01(p.A.g), Mathf.Clamp01(p.A.b), 1); Mask[q] = new Color(Mathf.Clamp01(p.Metal), Mathf.Clamp01(p.Gloss), Mathf.Clamp01(p.Skin), Mathf.Clamp01(p.Glow)); on[q] = true; Zones[q] = (byte)zone;
                 }
         });
         // relief → normals
@@ -267,7 +269,7 @@ public sealed class FighterCanvas
     }
 
     /// <summary>Fills the space between the islands with the nearest colours, so that small mips stay clean.</summary>
-    private static void Spread(Color32[] c, bool[] on)
+    public static void Spread(Color32[] c, bool[] on)
     {
         var lv = new List<(Vector4[] v, int s)>(); int S = Size; var v0 = new Vector4[S * S]; Parallel.For(0, v0.Length, i => v0[i] = on[i] ? new Vector4(c[i].r, c[i].g, c[i].b, 1) : Vector4.zero); var a0 = new float[S * S]; Parallel.For(0, a0.Length, i => a0[i] = on[i] ? c[i].a : 0);
         lv.Add((v0, S));

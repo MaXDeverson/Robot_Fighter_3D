@@ -104,8 +104,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   FollowBone: {fileID: 0}
-  BlobShadowSize: 1.4
-  DistanceScale: 3
   Yoffset: 0.01
   GroundLayerMask:
     serializedVersion: 2
@@ -124,6 +122,7 @@ GameObject:
   - component: {fileID: 2774610232430153426}
   - component: {fileID: 3598262438763731225}
   - component: {fileID: 1551395307120125874}
+  - component: {fileID: 2727909054183340500}
   m_Layer: 7
   m_Name: Purple
   m_TagString: Enemy
@@ -337,6 +336,23 @@ MonoBehaviour:
   ZSpread: 0
   distanceToTarget: {x: 0, y: 0, z: 0}
   enableAI: 1
+--- !u!114 &2727909054183340500
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7426994289264936538}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8c686badb655bd4c90db4435be2dce3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyOutfits
+  _body: {fileID: 5907357324856708823}
+  _outfits:
+  - {fileID: 2100000, guid: 40cbb7fd9fbd7ff4faf34724e189ebe0, type: 2}
+  - {fileID: 2100000, guid: d95789cf4b3379f4e857d345449efb56, type: 2}
+  - {fileID: 2100000, guid: 5b35a17254bdc594e9e347627cdf93dc, type: 2}
 --- !u!1001 &5475990607159887565
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -469,6 +485,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::OpenStance
   _angle: 24
   _speed: 420
+--- !u!137 &5907357324856708823 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 1875052435887015962, guid: 0bd03f034b1102f4fab22a6c962ab0ea, type: 3}
+  m_PrefabInstance: {fileID: 5475990607159887565}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &8608733903949303935 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4361452214328661682, guid: 0bd03f034b1102f4fab22a6c962ab0ea, type: 3}
