@@ -177,11 +177,11 @@ async function menuPictures() {
   const glow = (g, y = 340) => { const f = g.createRadialGradient(267, y, 20, 267, y, 270); f.addColorStop(0, 'rgba(86,120,150,.38)'); f.addColorStop(1, 'rgba(86,120,150,0)'); g.fillStyle = f; g.fillRect(0, 113, 534, 620); };
   const fade = (g, from, to) => { const f = g.createLinearGradient(0, from, 0, to); f.addColorStop(0, 'rgba(14,18,25,0)'); f.addColorStop(1, 'rgba(14,18,25,1)'); g.fillStyle = f; g.fillRect(8, from, 518, 740 - from); };
   card('shop_noads', 'REMOVE ADS', g => { glow(g); icon(g, 'noads', 267, 345, 3.2, C.text, C.red); });
-  card('shop_chars', 'ALL CHARACTERS', g => { glow(g); g.drawImage(soft('Rick'), 0, 140, 310, 310); g.drawImage(soft('Alex'), 226, 140, 310, 310); g.drawImage(soft('Kai'), 98, 240, 340, 340); fade(g, 500, 580); });
+  card('shop_chars', 'ALL CHARACTERS', g => { glow(g); g.drawImage(soft('Rick'), 0, 140, 310, 310); g.drawImage(soft('Alex'), 226, 140, 310, 310); g.drawImage(soft('Kai'), 116, 266, 306, 306); fade(g, 500, 580); });
   const t = [await stage('town'), await stage('harbor'), await stage('club')];
   const thumb = (g, c, x, y, w, h) => { cut(g, x, y, w, h, 0, 0, 24, 0); g.save(); g.clip(); g.drawImage(c, x, y, w, h); g.restore(); cut(g, x, y, w, h, 0, 0, 24, 0); line(g, C.mute, 4); };
   card('shop_levels', 'ALL LEVELS', g => { glow(g); thumb(g, t[1], 40, 146, 270, 180); thumb(g, t[2], 222, 262, 270, 180); thumb(g, t[0], 72, 384, 270, 180); });
-  card('shop_all', 'EVERYTHING', g => { glow(g); g.drawImage(soft('Rick'), 0, 130, 300, 300); g.drawImage(soft('Alex'), 236, 130, 300, 300); g.drawImage(soft('Kai'), 82, 190, 370, 370); fade(g, 440, 560); thumb(g, t[0], 60, 474, 150, 100); icon(g, 'noads', 420, 524, 1.05, C.text, C.red); });
+  card('shop_all', 'EVERYTHING', g => { glow(g); g.drawImage(soft('Rick'), 0, 130, 300, 300); g.drawImage(soft('Alex'), 236, 130, 300, 300); g.drawImage(soft('Kai'), 104, 232, 325, 325); fade(g, 440, 560); thumb(g, t[0], 60, 474, 150, 100); icon(g, 'noads', 420, 524, 1.05, C.text, C.red); });
 }
 // ---------------------------------------------------------------- pictures of the levels
 const Stages = { town: ['town_ramen', 'sky_town', .02, .56], harbor: ['harbor_stack', 'sky_harbor', .05, .72], harbornight: ['harbor_cargo', 'sky_night', 0, .62], roofs: ['roof_hut', 'sky_old', 0, .6], club: ['club_wall', null, 0, .66], metro: ['metro_wall', null, .05, .66] };
