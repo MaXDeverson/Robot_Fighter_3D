@@ -10,6 +10,8 @@ public class Projectile : MonoBehaviour {
 	public bool destroyOnHit;
 	public GameObject EffectOnSpawn;
 	private DamageObject damage;
+	private PlayerCombat shooter;
+	private Weapon weapon;
 
 	void Start () {
 		GetComponent<Rigidbody>().linearVelocity = new Vector2((int)direction * speed, 0);
@@ -32,14 +34,24 @@ public class Projectile : MonoBehaviour {
 			//hit a damagable object
 			IDamagable<DamageObject> damagableObject = coll.GetComponent(typeof(IDamagable<DamageObject>)) as IDamagable<DamageObject>;
 			if(damagableObject != null) {
+				EnemyActions enemy = damagableObject as EnemyActions;
+				bool landed = enemy != null && enemy.CanBeHit(damage);
 				damagableObject.Hit(damage);
+
+				//a projectile wears its weapon out only once
+				if(landed && shooter != null) {
+					shooter.OnProjectileHit(weapon);
+					shooter = null;
+				}
 				if(destroyOnHit) Destroy(gameObject);
 			}
 		}
 	}
 
-	//sets the damage of this projectile
-	public void SetDamage(DamageObject d){
-		damage = d;
+	//sets the weapon this projectile comes from
+	public void SetWeapon(Weapon w, PlayerCombat player){
+		weapon = w;
+		shooter = player;
+		damage = w.damageObject;
 	}
 }

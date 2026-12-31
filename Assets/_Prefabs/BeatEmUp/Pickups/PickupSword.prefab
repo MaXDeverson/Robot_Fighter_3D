@@ -26,6 +26,7 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3242306504314447241}
+  serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.2916803, z: -0, w: 0.9565159}
   m_LocalPosition: {x: -8.406609, y: -0.0000008940697, z: -2.106214}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -33,7 +34,6 @@ Transform:
   m_Children:
   - {fileID: 4501020238238471955}
   m_Father: {fileID: 0}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 30, z: 0}
 --- !u!65 &3175798355246979337
 BoxCollider:
@@ -63,10 +63,10 @@ Rigidbody:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3242306504314447241}
-  serializedVersion: 4
+  serializedVersion: 5
   m_Mass: 1
-  m_Drag: 0
-  m_AngularDrag: 0.05
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
   m_CenterOfMass: {x: 0, y: 0, z: 0}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
   m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
@@ -95,8 +95,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: efddfbdf85d73c5448fed29aaeb0fb52, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  SFX: ItemPickup
+  pickupEffect: {fileID: 0}
+  pickUpRange: 1
+  type: 0
   weapon:
-    weaponName: BaseballBat
+    weaponName: Sword
+    icon: {fileID: 21300000, guid: db72c47baccceee40877cbafc754134d, type: 3}
     playerHandPrefab: {fileID: 7043156937258943501, guid: 5872f8da3abb22448b86299dd55336df, type: 3}
     WeaponEndState: {fileID: 770163913493752246, guid: f84e48d31ec6b1443b3add9374e62af7, type: 3}
     timesToUse: 4
@@ -122,9 +127,6 @@ MonoBehaviour:
       inflictor: {fileID: 0}
     useSound: 
     breakSound: BaseballBatBreak
-  SFX: ItemPickup
-  pickupEffect: {fileID: 0}
-  pickUpRange: 1
 --- !u!1001 &4501020238238338451
 PrefabInstance:
   m_ObjectHideFlags: 0

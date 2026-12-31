@@ -225,6 +225,12 @@ public class EnemyActions : MonoBehaviour
 
     #region We are Hit
 
+    //true when this attack would do damage now, not when the enemy is falling, lying or dead
+    public bool CanBeHit(DamageObject d)
+    {
+        return !isDead && HitableStates.Contains(enemyState) && (enemyState != UNITSTATE.KNOCKDOWNGROUNDED || d.isGroundAttack);
+    }
+
     //Unit was hit
     public void Hit(DamageObject d)
     {

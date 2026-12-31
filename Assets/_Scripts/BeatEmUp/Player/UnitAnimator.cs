@@ -175,7 +175,7 @@ public class UnitAnimator : MonoBehaviour {
 			if(projectileComponent){
 				projectileComponent.direction = playerCombat.currentDirection;
 				Weapon currentWeapon = playerCombat.GetCurrentWeapon();
-				if(currentWeapon != null) projectileComponent.SetDamage(playerCombat.GetCurrentWeapon().damageObject);
+				if(currentWeapon != null) projectileComponent.SetWeapon(currentWeapon, playerCombat);
 			}
 		}
 	}

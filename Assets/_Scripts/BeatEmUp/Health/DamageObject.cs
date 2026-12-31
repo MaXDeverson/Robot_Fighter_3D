@@ -33,4 +33,8 @@ public class DamageObject {
 		damage =  _damage;
 		inflictor = _inflictor;
 	}
+
+	public DamageObject Copy(){
+		return (DamageObject)MemberwiseClone();
+	}
 }

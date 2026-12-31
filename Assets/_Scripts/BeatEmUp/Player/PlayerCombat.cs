@@ -54,6 +54,7 @@ public class PlayerCombat : MonoBehaviour, IDamagable<DamageObject> {
 	public DIRECTION currentDirection; //the current direction
 	public GameObject itemInRange; //an item that is currently in interactable range
 	private Weapon currentWeapon; //the current weapon the player is holding
+	private bool weaponHitCounted; //true if the current weapon attack has already worn the weapon out
 	private DIRECTION defendDirection; //the direction while defending
 	private bool continuePunchCombo; //true if a punch combo needs to continue
 	private bool continueKickCombo; //true if the a kick combo needs to  continue
@@ -380,6 +381,9 @@ public class PlayerCombat : MonoBehaviour, IDamagable<DamageObject> {
 
 	//use the currently equipped weapon
 	void useCurrentWeapon(){
+		if(currentWeapon.timesToUse <= 0) return; //used up, about to disappear
+		weaponHitCounted = false;
+
 		playerState.SetState (UNITSTATE.USEWEAPON);
 		TurnToDir(currentDirection);
 		SetVelocity(Vector3.zero);
@@ -396,22 +400,28 @@ public class PlayerCombat : MonoBehaviour, IDamagable<DamageObject> {
 		Invoke ("Ready", currentWeapon.damageObject.duration);
 
 		//weapon degeneration
-		if(currentWeapon.degenerateType == DEGENERATETYPE.DEGENERATEONUSE) currentWeapon.useWeapon();
-		if(currentWeapon.degenerateType == DEGENERATETYPE.DEGENERATEONUSE && currentWeapon.timesToUse == 0) StartCoroutine(destroyCurrentWeapon(currentWeapon.damageObject.duration));
-		if(currentWeapon.degenerateType == DEGENERATETYPE.DEGENERATEONHIT && currentWeapon.timesToUse == 1) StartCoroutine(destroyCurrentWeapon(currentWeapon.damageObject.duration));
+		if(currentWeapon.degenerateType == DEGENERATETYPE.DEGENERATEONUSE) wearOutWeapon(true);
+	}
+
+	//one use of the current weapon is spent, the last one removes it when the attack is over
+	void wearOutWeapon(bool playBreakSound){
+		if(currentWeapon.timesToUse <= 0) return;
+		currentWeapon.useWeapon();
+		if(currentWeapon.timesToUse > 0) return;
+		float attackLeft = lastAttackTime + currentWeapon.damageObject.duration - Time.time;
+		StartCoroutine(destroyCurrentWeapon(Mathf.Clamp(attackLeft, 0, currentWeapon.damageObject.duration), playBreakSound));
+	}
+
+	//a projectile of a weapon has hit an enemy
+	public void OnProjectileHit(Weapon weapon){
+		if(isDead || weapon != currentWeapon || weapon.degenerateType != DEGENERATETYPE.DEGENERATEONHIT) return;
+		wearOutWeapon(true);
 	}
 
 	//remove the current weapon
-	IEnumerator destroyCurrentWeapon(float delay){
+	IEnumerator destroyCurrentWeapon(float delay, bool playBreakSound){
 		yield return new WaitForSeconds(delay);
-        try
-        {
-			if (currentWeapon.degenerateType == DEGENERATETYPE.DEGENERATEONUSE) GlobalAudioPlayer.PlaySFX(currentWeapon.breakSound);
-		}
-        catch(System.Exception ex)
-        {
-			Debug.LogError("NULL:" + ex);
-        }
+		if(playBreakSound && !string.IsNullOrEmpty(currentWeapon.breakSound)) GlobalAudioPlayer.PlaySFX(currentWeapon.breakSound);
 
 		Destroy(currentWeapon.playerHandPrefab);
 		currentWeapon.BreakWeapon();
@@ -541,6 +551,10 @@ public class PlayerCombat : MonoBehaviour, IDamagable<DamageObject> {
 		Vector3 boxSize = new Vector3 (lastAttack.CollSize/2, lastAttack.CollSize/2, hitZRange/2);
 		Collider[] hitColliders = Physics.OverlapBox(boxPosition, boxSize, Quaternion.identity, HitLayerMask); 
 
+		bool weaponAttack = lastAttackInput == "WeaponAttack" && currentWeapon != null && lastAttack == currentWeapon.damageObject;
+		bool wearsOnHit = weaponAttack && !weaponHitCounted && currentWeapon.degenerateType == DEGENERATETYPE.DEGENERATEONHIT;
+
+		bool enemyHit = false;
 		bool uppercutPlayed = false;
 		int i=0;
 		while (i < hitColliders.Length) {
@@ -549,6 +563,12 @@ public class PlayerCombat : MonoBehaviour, IDamagable<DamageObject> {
 			IDamagable<DamageObject> damagableObject = hitColliders[i].GetComponent(typeof(IDamagable<DamageObject>)) as IDamagable<DamageObject>;
 			if (damagableObject != null) {
 				EnemyActions enemy = damagableObject as EnemyActions;
+				if(enemy != null && enemy.CanBeHit(lastAttack)) {
+					enemyHit = true;
+
+					//the last blow of a weapon sounds like it breaks
+					if(wearsOnHit && currentWeapon.timesToUse == 1 && !string.IsNullOrEmpty(currentWeapon.breakSound)) lastAttack.hitSFX = currentWeapon.breakSound;
+				}
 				bool couldFall = enemy != null && !enemy.isDead && enemy.enemyState != UNITSTATE.KNOCKDOWN;
 				damagableObject.Hit(lastAttack);
 
@@ -567,8 +587,11 @@ public class PlayerCombat : MonoBehaviour, IDamagable<DamageObject> {
 		//nothing was hit
 		if(hitColliders.Length == 0) targetHit = false;
 
-		//on weapon hit
-		if(lastAttackInput == "WeaponAttack" && targetHit) currentWeapon.onHitSomething();
+		//a weapon wears out only when it hits an enemy, once per attack
+		if(wearsOnHit && enemyHit) {
+			weaponHitCounted = true;
+			wearOutWeapon(false);
+		}
 	}
 
 	//Display hit box in Unity Editor (Debug)
@@ -718,8 +741,7 @@ public class PlayerCombat : MonoBehaviour, IDamagable<DamageObject> {
 
 	//equip current weapon
 	public void equipWeapon(Weapon weapon){
-		currentWeapon = weapon;
-		currentWeapon.damageObject.inflictor = gameObject;
+		currentWeapon = weapon.Equip(gameObject);
 
 		//add player hand weapon
 		if(weapon.playerHandPrefab != null) {

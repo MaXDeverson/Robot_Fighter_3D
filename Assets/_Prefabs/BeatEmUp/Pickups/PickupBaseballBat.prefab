@@ -26,6 +26,7 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1611375829293178}
+  serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.2916803, z: -0, w: 0.9565159}
   m_LocalPosition: {x: 5, y: 0, z: -1.6}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -34,7 +35,6 @@ Transform:
   - {fileID: 4671814602666444}
   - {fileID: 5026779539716743944}
   m_Father: {fileID: 0}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 30, z: 0}
 --- !u!65 &65855080699159802
 BoxCollider:
@@ -64,10 +64,10 @@ Rigidbody:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1611375829293178}
-  serializedVersion: 4
+  serializedVersion: 5
   m_Mass: 1
-  m_Drag: 0
-  m_AngularDrag: 0.05
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
   m_CenterOfMass: {x: 0, y: 0, z: 0}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
   m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
@@ -96,8 +96,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: efddfbdf85d73c5448fed29aaeb0fb52, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  SFX: ItemPickup
+  pickupEffect: {fileID: 0}
+  pickUpRange: 1
+  type: 0
   weapon:
-    weaponName: BaseballBat
+    weaponName: Baseball Bat
+    icon: {fileID: 21300000, guid: efeedd2778d977346b59eab861dfc0cd, type: 3}
     playerHandPrefab: {fileID: 1596423937318954, guid: eb12ae988b8d9fc4ba536879b036bc39, type: 3}
     WeaponEndState: {fileID: 1241872331814296, guid: 7a80c159a555c164aa993a5d17a03ef5, type: 3}
     timesToUse: 4
@@ -123,9 +128,6 @@ MonoBehaviour:
       inflictor: {fileID: 0}
     useSound: 
     breakSound: BaseballBatBreak
-  SFX: ItemPickup
-  pickupEffect: {fileID: 0}
-  pickUpRange: 1
 --- !u!1 &1740607778799176
 GameObject:
   m_ObjectHideFlags: 0
@@ -151,13 +153,13 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1740607778799176}
+  serializedVersion: 2
   m_LocalRotation: {x: -0.27685204, y: -0.6396014, z: 0.27023566, w: 0.6642558}
   m_LocalPosition: {x: 0.336, y: 0.038, z: -0.01}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4055773158081944}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: -1.2670001, y: -88.365005, z: 45.507004}
 --- !u!33 &33457927185271492
 MeshFilter:
@@ -184,6 +186,11 @@ MeshRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -205,9 +212,11 @@ MeshRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1001 &4776080765458433251
 PrefabInstance:
@@ -218,7 +227,7 @@ PrefabInstance:
     m_TransformParent: {fileID: 4055773158081944}
     m_Modifications:
     - target: {fileID: -9003323146575883303, guid: 76b5d8fe828895d4eb108244fdc1b6f2, type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: cc25b7b5025eeb54593ee7a29472311f, type: 2}
     - target: {fileID: -8679921383154817045, guid: 76b5d8fe828895d4eb108244fdc1b6f2, type: 3}
@@ -278,15 +287,15 @@ PrefabInstance:
       value: -43.189
       objectReference: {fileID: 0}
     - target: {fileID: -7918335002988649766, guid: 76b5d8fe828895d4eb108244fdc1b6f2, type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: cc25b7b5025eeb54593ee7a29472311f, type: 2}
     - target: {fileID: -4683669308469848369, guid: 76b5d8fe828895d4eb108244fdc1b6f2, type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8c62a6e560faee346af543c51310f22b, type: 2}
     - target: {fileID: -1461304994638716399, guid: 76b5d8fe828895d4eb108244fdc1b6f2, type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: bc67c00684143bb40a599b0b2b4af291, type: 2}
     - target: {fileID: 919132149155446097, guid: 76b5d8fe828895d4eb108244fdc1b6f2, type: 3}

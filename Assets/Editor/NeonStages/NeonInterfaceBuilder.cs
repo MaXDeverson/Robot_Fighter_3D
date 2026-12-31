@@ -84,6 +84,7 @@ public static partial class NeonInterfaceBuilder
         FightButton(touch, "ButtonJump", "btn_jump", -462, 362, 196);
         FightButton(touch, "ButtonDefend", "btn_defend", -242, 462, 188);
         Ultimate(touch);
+        WeaponPlate(hud);
 
         foreach (Transform screen in canvas)
             if (screen.name != "HUD" && screen.name != "PauseBtn" && screen.name != "TouchScreenControls") Dress(screen, 1.1f);
