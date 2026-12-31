@@ -16,7 +16,12 @@ public static class FighterModels
     public static string ModelOf(string name) => Fighter.Folder + name + "/" + name + ".fbx";
 
     /// <summary>The mesh of a fighter, null when there is no file yet.</summary>
-    public static Mesh MeshOf(string name) => AssetDatabase.LoadAllAssetsAtPath(ModelOf(name)).OfType<Mesh>().FirstOrDefault(m => m.name == Body);
+    public static Mesh MeshOf(string name) => BodyIn(ModelOf(name));
+
+    public static Mesh BodyIn(string path)
+    {
+        var g = AssetDatabase.LoadAssetAtPath<GameObject>(path); SkinnedMeshRenderer skin = g == null ? null : g.GetComponentsInChildren<SkinnedMeshRenderer>(true).FirstOrDefault(s => s.name == Body); return skin == null ? null : skin.sharedMesh;
+    }
 
     /// <summary>Writes the skinned body and its bones to the FBX of the fighter. The prefab must exist: the import takes the skeleton from it.</summary>
     public static Mesh Export(string name, GameObject from)
@@ -50,18 +55,18 @@ public static class FighterModels
 /// </summary>
 public sealed class FighterModelImport : AssetPostprocessor
 {
-    public override uint GetVersion() => 2;
+    public override uint GetVersion() => 5;
 
     private void OnPostprocessModel(GameObject g)
     {
         if (!assetPath.StartsWith(Fighter.Folder)) return; string prefabPath = Path.ChangeExtension(assetPath, ".prefab"); if (!File.Exists(prefabPath)) return;
         context.DependsOnArtifact(prefabPath); var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath); if (prefab == null) return; // imported later: then this file is imported again
-        SkinnedMeshRenderer game = prefab.GetComponentInChildren<SkinnedMeshRenderer>(true), skin = g.GetComponentsInChildren<SkinnedMeshRenderer>(true).FirstOrDefault(s => s.name == FighterModels.Body);
+        SkinnedMeshRenderer game = prefab.GetComponentInChildren<SkinnedMeshRenderer>(true), skin = BodyOf(g);
         string[] others = g.GetComponentsInChildren<Renderer>(true).Where(r => r != skin).Select(r => r.name).ToArray();
         if (skin == null) { context.LogImportError($"{assetPath}: there is no skinned object \"{FighterModels.Body}\", the fighter will be invisible. Objects in the file: {string.Join(", ", others)}"); return; }
         if (others.Length > 0) context.LogImportWarning($"{assetPath}: only \"{FighterModels.Body}\" is used in the game, join these objects with it (Ctrl+J in Blender): {string.Join(", ", others)}");
 
-        Fit(skin.sharedMesh, skin.transform.localToWorldMatrix); Weigh(skin, game); Matrix4x4 root = prefab.transform.localToWorldMatrix; Transform[] bones = game.bones;
+        Fit(skin.sharedMesh, skin.transform.localToWorldMatrix, game.sharedMaterials.Length); Weigh(skin, game); Matrix4x4 root = prefab.transform.localToWorldMatrix; Transform[] bones = game.bones;
         skin.sharedMesh.bindposes = bones.Select(b => b.worldToLocalMatrix * root).ToArray();
 
         // the skeleton of the file stands like the one of the game, so that the file itself looks right too
@@ -75,15 +80,51 @@ public sealed class FighterModelImport : AssetPostprocessor
         skin.localBounds = game.localBounds; skin.sharedMaterials = game.sharedMaterials;
     }
 
-    /// <summary>Points in metres from the soles of the fighter, one material, colours for the shade.</summary>
-    private static void Fit(Mesh m, Matrix4x4 to)
+    /// <summary>The object "Body". Blender may have given it another name: the only skinned object of the file is the body too. The mesh
+    /// keeps the name from the file, Pin needs it.</summary>
+    private static SkinnedMeshRenderer BodyOf(GameObject g)
+    {
+        SkinnedMeshRenderer[] all = g.GetComponentsInChildren<SkinnedMeshRenderer>(true); SkinnedMeshRenderer body = all.FirstOrDefault(s => s.name == FighterModels.Body);
+        if (body == null && all.Length == 1) body = all[0];
+        if (body != null) body.name = FighterModels.Body;
+        return body;
+    }
+
+    // the id that Unity gives to a mesh called "Body"; the prefabs of all the fighters point to it
+    private const long BodyId = 2959467708922500008;
+    private const int MeshClass = 43;
+
+    private static void OnPostprocessAllAssets(string[] imported, string[] deleted, string[] moved, string[] movedFrom)
+    {
+        foreach (string path in imported) if (path.StartsWith(Fighter.Folder) && path.EndsWith(".fbx", System.StringComparison.OrdinalIgnoreCase)) Pin(path);
+    }
+
+    /// <summary>Unity makes the id of a mesh from its name in the file, so a renamed body is lost for the prefabs. The import settings give
+    /// the new name the old id.</summary>
+    private static void Pin(string path)
+    {
+        Mesh m = FighterModels.BodyIn(path); if (m == null || !AssetDatabase.TryGetGUIDAndLocalFileIdentifier(m, out _, out long id) || id == BodyId) return;
+        var mi = AssetImporter.GetAtPath(path); var so = new SerializedObject(mi); SerializedProperty table = so.FindProperty("m_InternalIDToNameTable");
+        for (int i = table.arraySize - 1; i >= 0; i--)
+        {
+            SerializedProperty old = table.GetArrayElementAtIndex(i); if (old.FindPropertyRelative("first.second").longValue != BodyId) continue;
+            if (old.FindPropertyRelative("second").stringValue == m.name) { Debug.LogError($"{path}: the mesh \"{m.name}\" did not get the id of the body, the fighter will be invisible"); return; }
+            table.DeleteArrayElementAtIndex(i);
+        }
+        table.arraySize++; SerializedProperty e = table.GetArrayElementAtIndex(table.arraySize - 1);
+        e.FindPropertyRelative("first.first").intValue = MeshClass; e.FindPropertyRelative("first.second").longValue = BodyId; e.FindPropertyRelative("second").stringValue = m.name;
+        so.ApplyModifiedPropertiesWithoutUndo(); mi.SaveAndReimport();
+    }
+
+    /// <summary>Points in metres from the soles of the fighter, one material unless the prefab has one for every material of the file, colours for the shade.</summary>
+    private static void Fit(Mesh m, Matrix4x4 to, int materials)
     {
         if (!Same(to, Matrix4x4.identity))
         {
             Matrix4x4 turn = to.inverse.transpose; m.vertices = m.vertices.Select(v => to.MultiplyPoint3x4(v)).ToArray(); m.normals = m.normals.Select(n => turn.MultiplyVector(n).normalized).ToArray();
             m.tangents = m.tangents.Select(t => { Vector3 d = to.MultiplyVector(t).normalized; return new Vector4(d.x, d.y, d.z, t.w); }).ToArray();
         }
-        if (m.subMeshCount > 1) { int[] all = m.triangles; m.subMeshCount = 1; m.SetTriangles(all, 0); }
+        if (m.subMeshCount > 1 && m.subMeshCount != materials) { int[] all = m.triangles; m.subMeshCount = 1; m.SetTriangles(all, 0); }
         if (m.colors32.Length == 0) m.colors32 = Enumerable.Repeat(new Color32(255, 255, 255, 255), m.vertexCount).ToArray();
         m.RecalculateBounds();
     }
