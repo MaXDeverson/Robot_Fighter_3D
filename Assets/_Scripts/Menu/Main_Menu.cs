@@ -98,7 +98,7 @@ public class Main_Menu : MonoBehaviour {
     public void More()
 	{
 		GameObject.Find ("ClickSound").GetComponent<AudioSource> ().Play ();
-        Application.OpenURL("https://play.google.com/store/apps/dev?id=5231112994305838965");
+        Application.OpenURL("https://neonwhitepink.github.io/");
     }
 
     public void Privacy()
@@ -144,6 +144,11 @@ public class Main_Menu : MonoBehaviour {
     {
        // inappPanel.SetActive(true);
       
+    }
+    public void Shop()
+    {
+        GameObject.Find("ClickSound").GetComponent<AudioSource>().Play();
+        inappPanel.SetActive(true);
     }
     public void BackFromInApp()
     {

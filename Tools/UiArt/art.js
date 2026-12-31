@@ -155,7 +155,7 @@ function words() {
 
 // ---------------------------------------------------------------- menu
 function menuButtons() {
-  const list = { mb_play: ['play', 'PLAY', 'sun'], mb_next: ['next', 'NEXT', 'sun'], mb_resume: ['play', 'RESUME', 'sun'], mb_buy: ['cart', 'BUY', 'ice'], mb_settings: ['gear', 'SETTINGS'], mb_noads: ['noads', 'REMOVE ADS'], mb_more: ['grid', 'MORE GAMES'], mb_rate: ['star', 'RATE US'], mb_restart: ['restart', 'RESTART'], mb_retry: ['restart', 'RESTART', 'sun'], mb_home: ['home', 'HOME'] };
+  const list = { mb_play: ['play', 'PLAY', 'sun'], mb_next: ['next', 'NEXT', 'sun'], mb_resume: ['play', 'RESUME', 'sun'], mb_buy: ['cart', 'BUY', 'ice'], mb_shop: ['cart', 'SHOP', 'ice'], mb_settings: ['gear', 'SETTINGS'], mb_noads: ['noads', 'REMOVE ADS'], mb_more: ['grid', 'MORE GAMES'], mb_rate: ['star', 'RATE US'], mb_restart: ['restart', 'RESTART'], mb_retry: ['restart', 'RESTART', 'sun'], mb_home: ['home', 'HOME'] };
   for (const [n, [i, s, look]] of Object.entries(list)) sprite(n, 504, 188, g => {
     const x = 8, y = 20, w = 488, h = 148, dark = !!look, c = look ? C.dark : C.text; (look === 'sun' ? sunny : look === 'ice' ? icy : steel)(g, x, y, w, h, 34);
     g.fillStyle = dark ? 'rgba(16,20,26,.14)' : 'rgba(255,255,255,.045)'; g.fillRect(x + (dark ? 0 : 8), y + 2, dark ? 120 : 112, h - 4); g.fillStyle = dark ? 'rgba(16,20,26,.35)' : C.line; g.fillRect(x + 120, y + 22, 3, h - 44);

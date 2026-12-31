@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -418,6 +419,21 @@ public static partial class NeonInterfaceBuilder
         string[] row = { "OptionBtn", "RateBtn", "MoreBtn", "Remove Ads" };
         for (int i = 0; i < row.Length; i++) Place((RectTransform)menu.Find(row[i]), Vector2.zero, Vector2.zero, new Vector2(18 + i * 222, 17), new Vector2(218, 81.3f));
         Place((RectTransform)menu.Find("Play"), new Vector2(1, 0), new Vector2(1, 0), new Vector2(-16, 12), new Vector2(330, 123));
+        ShopButton(menu);
+    }
+
+    /// <summary>Opens the shop; stands in the top left corner, to the right of Exit.</summary>
+    public static void ShopButton(Transform menu)
+    {
+        var picture = Child<Image>(menu, "ShopBtn");
+        Picture(picture, "mb_shop");
+        picture.raycastTarget = true;
+        Place(picture.rectTransform, TopLeft, TopLeft, new Vector2(150, -11), new Vector2(238, 88.8f));
+        picture.transform.SetSiblingIndex(menu.Find("Exit").GetSiblingIndex() + 1);
+        if (picture.GetComponent<Button>() != null) return;
+        var button = picture.gameObject.AddComponent<Button>();
+        button.targetGraphic = picture;
+        UnityEventTools.AddPersistentListener(button.onClick, menu.GetComponent<Main_Menu>().Shop);
     }
 
     private static void Garage(Transform garage, Font font)
