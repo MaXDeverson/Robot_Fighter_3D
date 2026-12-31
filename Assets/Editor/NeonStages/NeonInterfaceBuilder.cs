@@ -83,6 +83,7 @@ public static partial class NeonInterfaceBuilder
         FightButton(touch, "ButtonKick", "btn_kick", -492, 148, 196);
         FightButton(touch, "ButtonJump", "btn_jump", -462, 362, 196);
         FightButton(touch, "ButtonDefend", "btn_defend", -242, 462, 188);
+        Ultimate(touch);
 
         foreach (Transform screen in canvas)
             if (screen.name != "HUD" && screen.name != "PauseBtn" && screen.name != "TouchScreenControls") Dress(screen, 1.1f);
@@ -240,6 +241,70 @@ public static partial class NeonInterfaceBuilder
         var image = touch.Find(name).GetComponent<Image>();
         Picture(image, sprite);
         Place(image.rectTransform, new Vector2(1, 0), Mid, new Vector2(x, y), new Vector2(size, size));
+    }
+
+    [MenuItem("Tools/Neon Stages/Add the ultimate button")]
+    public static void AddUltimateButton()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        Scene scene = EditorSceneManager.OpenScene(Scenes + "GamePlay.unity");
+        Ultimate(All<UIJoystick>(scene).First().transform.parent);
+        EditorSceneManager.SaveScene(scene);
+    }
+
+    /// <summary>The button of the ultimate, a copy of the defend button with a cooldown over it.</summary>
+    private static void Ultimate(Transform touch)
+    {
+        const string sprite = "btn_ult_hurricane"; // the fighter's own picture replaces it in the fight
+        Transform button = touch.Find("ButtonUltimate");
+        if (button == null)
+        {
+            Transform defend = touch.Find("ButtonDefend");
+            button = Object.Instantiate(defend.gameObject, touch, false).transform;
+            button.name = "ButtonUltimate";
+            button.SetSiblingIndex(defend.GetSiblingIndex() + 1);
+        }
+        FightButton(touch, button.name, sprite, -92, 402, 172);
+
+        var input = button.GetComponent<UIButton>();
+        input.actionDown = input.actionUp = PlayerUltimate.InputAction;
+        var click = new SerializedObject(button.GetComponent<MyButtonEvent>());
+        click.FindProperty("_action").stringValue = PlayerUltimate.InputAction;
+        click.ApplyModifiedPropertiesWithoutUndo();
+
+        var badge = button.GetComponentInChildren<Game.GamepadSupport.GamepadPromptBadge>(true);
+        if (badge != null)
+        {
+            var reference = AssetDatabase.LoadAllAssetsAtPath("Assets/Resources/GameControls.inputactions")
+                .OfType<UnityEngine.InputSystem.InputActionReference>().First(r => r.action.name == PlayerUltimate.InputAction && (r.hideFlags & HideFlags.HideInHierarchy) == 0);
+            var prompt = new SerializedObject(badge);
+            prompt.FindProperty("_action").objectReferenceValue = reference;
+            prompt.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        Image shade = Child<Image>(button, "Neon Cooldown");
+        Picture(shade, sprite);
+        shade.color = new Color(0f, 0f, 0f, 0.72f);
+        shade.type = Image.Type.Filled;
+        shade.fillMethod = Image.FillMethod.Radial360;
+        shade.fillOrigin = (int)Image.Origin360.Top;
+        shade.fillClockwise = false;
+        shade.fillAmount = 0f;
+        Stretch(shade.rectTransform, 0, 0, 0, 0);
+        Font font = touch.root.GetComponentInChildren<UIHUDHealthBar>(true).nameField.font;
+        Text seconds = Label(button, "Neon Seconds", font, "", 64, White, TextAnchor.MiddleCenter);
+        shade.transform.SetSiblingIndex(0);
+        seconds.transform.SetSiblingIndex(1);
+
+        var look = button.GetComponent<UltimateButton>();
+        if (look == null) look = button.gameObject.AddComponent<UltimateButton>();
+        var so = new SerializedObject(look);
+        so.FindProperty("_picture").objectReferenceValue = button.GetComponent<Image>();
+        so.FindProperty("_shade").objectReferenceValue = shade;
+        so.FindProperty("_seconds").objectReferenceValue = seconds;
+        so.FindProperty("_pop").objectReferenceValue = seconds.rectTransform;
+        so.ApplyModifiedPropertiesWithoutUndo();
+        EditorSceneManager.MarkSceneDirty(touch.gameObject.scene);
     }
 
     private static void Panels(Transform canvas)

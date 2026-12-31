@@ -59,7 +59,7 @@ public class InputManager : MonoBehaviour {
 
 	//the input actions that are sent as button events, their names are the action names used by the game
 	private static InputAction[] ButtonActions {
-		get { return new InputAction[] { GameInput.Punch, GameInput.Kick, GameInput.Jump, GameInput.Defend, GameInput.Run }; }
+		get { return new InputAction[] { GameInput.Punch, GameInput.Kick, GameInput.Jump, GameInput.Defend, GameInput.Run, GameInput.Ultimate }; }
 	}
 
 	void OnEnable(){

@@ -26,6 +26,7 @@ public static class GameInput
     public static InputAction Jump { get; private set; }
     public static InputAction Defend { get; private set; }
     public static InputAction Run { get; private set; }
+    public static InputAction Ultimate { get; private set; }
 
     // "Menu" map: pause and menu shortcuts
     public static InputAction Pause { get; private set; }
@@ -52,7 +53,7 @@ public static class GameInput
         if (Actions != null) Actions.Disable();
 
         Actions = null;
-        Move = Punch = Kick = Jump = Defend = Run = null;
+        Move = Punch = Kick = Jump = Defend = Run = Ultimate = null;
         Pause = Back = Submit = null;
         onInputTypeChanged = null;
         _pendingInputType = null;
@@ -78,6 +79,7 @@ public static class GameInput
         Jump = player.FindAction("Jump", true);
         Defend = player.FindAction("Defend", true);
         Run = player.FindAction("Run", true);
+        Ultimate = player.FindAction("Ultimate", true);
 
         InputActionMap menu = Actions.FindActionMap("Menu", true);
         Pause = menu.FindAction("Pause", true);

@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 5373373932933918554}
   - component: {fileID: 5377211201553164386}
   - component: {fileID: 5373435483365711524}
+  - component: {fileID: 6850438975899059349}
   m_Layer: 9
   m_Name: khowaja_sahib
   m_TagString: Player
@@ -464,6 +465,19 @@ MonoBehaviour:
   currentDirection: -1
   itemInRange: {fileID: 0}
   targetHit: 0
+--- !u!114 &6850438975899059349
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5408637971485285270}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7eac974c4148f8e428e63db4979179e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerUltimate
+  _ability: {fileID: 11400000, guid: fd7cd15a8d419844ca40139105292b8a, type: 2}
 --- !u!1 &7037803296343312699
 GameObject:
   m_ObjectHideFlags: 0

@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 1779502281660519318}
   - component: {fileID: 1783339569808282798}
   - component: {fileID: 1779563833451340392}
+  - component: {fileID: 1735754438122937474}
   m_Layer: 6
   m_Name: NAWAZ_GANJA
   m_TagString: Player
@@ -465,6 +466,19 @@ MonoBehaviour:
   currentDirection: -1
   itemInRange: {fileID: 0}
   targetHit: 0
+--- !u!114 &1735754438122937474
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1814765308226840410}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7eac974c4148f8e428e63db4979179e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerUltimate
+  _ability: {fileID: 11400000, guid: fd7cd15a8d419844ca40139105292b8a, type: 2}
 --- !u!1 &1814798544137984686
 GameObject:
   m_ObjectHideFlags: 0
@@ -569,8 +583,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   FollowBone: {fileID: 0}
-  BlobShadowSize: 1.4
-  DistanceScale: 3
   Yoffset: 0.01
   GroundLayerMask:
     serializedVersion: 2

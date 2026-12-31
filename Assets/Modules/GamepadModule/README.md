@@ -81,7 +81,7 @@ Already done:
   Events** on. The config's **Submit** / **Cancel** are `Menu/Submit` and `Menu/Back` of `GameControls.inputactions`:
   south (A / ✕) and east (B / ○) on a pad, as the default UI actions have them.
 * **HUD** (`GamePlay` scene, `GamePlay_UI/Canvas`): a `GamepadPromptBadge` on the joystick (`Player/Move`), Punch,
-  Kick, Jump, Defend, Run (off in the scene) and the pause button (`Menu/Pause`); a `GamepadButtonShortcut` (`Menu/Pause`)
+  Kick, Jump, Defend, Ultimate, Run (off in the scene) and the pause button (`Menu/Pause`); a `GamepadButtonShortcut` (`Menu/Pause`)
   on the pause button. HUD, touch controls and the pause button have **Navigation** None.
 * **Menus, `GamePlay`**: a `GamepadNavigationScope` on Level Objective (OK), Weapon Choice (first weapon), Pause
   (Resume), Level Complete (Next), Level Fail (Restart), Dialog Window (OK) and Loading (nothing to press). The back
@@ -103,6 +103,7 @@ Already done:
 | Kick | north (Y / △) | U, X |
 | Jump | south (A / ✕) | Space |
 | Defend | east (B / ○), LB / L1, LT / L2 | K, C |
+| Ultimate | right stick press (RS / R3) | I, V |
 | Run (button off in the scene) | RB / R1, RT / R2 | Left Shift |
 | Pause | Start / Options | Esc, P |
 | Menus | left stick / d-pad, confirm (A / ✕), back (B / ○) | arrows, Enter, Esc / Backspace |

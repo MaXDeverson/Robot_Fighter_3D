@@ -121,7 +121,7 @@ function round(name, n, look, art) {
     if (look === 'sun') { fill(g, down(g, 0, n, C.sunTop, C.sunLow)); g.beginPath(); g.arc(m, m, r - n * .035, 0, 7); line(g, 'rgba(16,20,26,.55)', n * .008); }
     else {
       fill(g, 'rgba(14,18,25,.72)'); line(g, 'rgba(147,161,176,.55)', n * .012); g.lineCap = 'butt';
-      for (const a of [-.25, .75]) { g.beginPath(); g.arc(m, m, r, Math.PI * (a - .16), Math.PI * (a + .16)); line(g, look === 'ice' ? C.ice : C.text, n * .026); }
+      for (const a of [-.25, .75]) { g.beginPath(); g.arc(m, m, r, Math.PI * (a - .16), Math.PI * (a + .16)); line(g, look === 'ice' ? C.ice : look === 'gold' ? C.sun : C.text, n * .026); }
     }
     art(g, m, look === 'sun' ? C.dark : C.text);
   });
@@ -130,6 +130,11 @@ async function controls() {
   const glove = await load('src/icons/btn_punch.png'), boot = await load('src/icons/btn_kick.png');
   round('btn_punch', 384, 'sun', (g, m, c) => g.drawImage(stencil(glove, c), 8, 8, 368, 368));
   round('btn_kick', 256, 'text', (g, m, c) => g.drawImage(stencil(boot, c), 0, 0, 256, 256));
+  round('btn_ult_hurricane', 256, 'gold', (g, m, c) => { // the boot inside a whirl
+    g.save(); g.translate(m, m); g.lineCap = 'butt';
+    for (let i = 0; i < 3; i++) { g.save(); g.rotate(i * Math.PI * 2 / 3 - .5); g.beginPath(); g.arc(0, 0, 94, 0, Math.PI * .6); g.arc(12, 9, 88, Math.PI * .6, -.1, true); g.closePath(); fill(g, C.sun); g.restore(); }
+    g.restore(); g.drawImage(stencil(boot, c), 41, 41, 174, 174);
+  });
   const simple = { btn_jump: ['jump', 256], btn_defend: ['shield', 256, 'ice'], btn_run: ['run', 256], btn_pause: ['pause', 192], btn_back: ['back', 192], btn_left: ['left', 192], btn_right: ['right', 192], btn_home: ['home', 256], btn_next: ['next', 256], btn_restart: ['restart', 256], btn_resume: ['play', 256], btn_settings: ['gear', 256] };
   for (const [n, [i, s, look]] of Object.entries(simple)) round(n, s, look || 'text', (g, m, c) => icon(g, i, m, m, s / 256 * 1.15, c));
   sprite('joystick', 512, 512, g => {

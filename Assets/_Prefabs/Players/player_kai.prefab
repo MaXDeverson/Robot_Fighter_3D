@@ -104,8 +104,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   FollowBone: {fileID: 0}
-  BlobShadowSize: 1.4
-  DistanceScale: 3
   Yoffset: 0.01
   GroundLayerMask:
     serializedVersion: 2
@@ -126,6 +124,7 @@ GameObject:
   - component: {fileID: 4421687357554067207}
   - component: {fileID: 4418386647387062335}
   - component: {fileID: 4421608204051953401}
+  - component: {fileID: 1093139059804833061}
   m_Layer: 6
   m_Name: player_kai
   m_TagString: Player
@@ -576,6 +575,19 @@ MonoBehaviour:
   currentDirection: -1
   itemInRange: {fileID: 0}
   targetHit: 0
+--- !u!114 &1093139059804833061
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4377962497409807307}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7eac974c4148f8e428e63db4979179e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerUltimate
+  _ability: {fileID: 11400000, guid: fd7cd15a8d419844ca40139105292b8a, type: 2}
 --- !u!1 &4921286797120414408
 GameObject:
   m_ObjectHideFlags: 0

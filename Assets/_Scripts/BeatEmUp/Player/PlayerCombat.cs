@@ -109,6 +109,18 @@ public class PlayerCombat : MonoBehaviour, IDamagable<DamageObject> {
 		UNITSTATE.RUN,
 	};
 
+	//list of states where an ultimate can start, it also cuts an attack short
+	private List<UNITSTATE> UltimateStates = new List<UNITSTATE> {
+		UNITSTATE.IDLE,
+		UNITSTATE.WALK,
+		UNITSTATE.RUN,
+		UNITSTATE.LAND,
+		UNITSTATE.PUNCH,
+		UNITSTATE.KICK,
+		UNITSTATE.ATTACK,
+		UNITSTATE.DEFEND,
+	};
+
 	//a list of states where the player can change direction
 	private List<UNITSTATE> MovementStates = new List<UNITSTATE> {
 		UNITSTATE.IDLE,
@@ -460,6 +472,60 @@ public class PlayerCombat : MonoBehaviour, IDamagable<DamageObject> {
 
 		} else{
 			if(playerState.currentState == UNITSTATE.DEFEND) playerState.SetState(UNITSTATE.IDLE);
+		}
+	}
+
+	#endregion
+
+	#region Ultimate
+
+	//the damage of the first kick, the base of the ultimates
+	public int KickDamage {
+		get { return KickCombo.Length > 0? KickCombo[0].damage : 1; }
+	}
+
+	//an ultimate takes over the player: no input and no hits until EndUltimate. False when it cannot start now
+	public bool TryBeginUltimate(){
+		if(isDead || !UltimateStates.Contains(playerState.currentState) || !IsGrounded()) return false;
+
+		//drop the attack and the combo that are going on
+		CancelInvoke();
+		animator.StopAllCoroutines();
+		continuePunchCombo = continueKickCombo = targetHit = false;
+		attackNum = -1;
+		lastAttackTime = 0;
+
+		animator.SetAnimatorBool("Run", false);
+		animator.SetAnimatorBool("Defend", false);
+		animator.SetAnimatorFloat("MovementSpeed", 0f);
+		playerState.SetState(UNITSTATE.ULTIMATE);
+		TurnToDir(currentDirection);
+		return true;
+	}
+
+	public void EndUltimate(){
+		if(playerState.currentState != UNITSTATE.ULTIMATE) return;
+		SetVelocity(Vector3.zero);
+		playerState.SetState(UNITSTATE.IDLE);
+	}
+
+	//moves in the direction the player faces, for one physics step
+	public void MoveForward(float speed){
+		SetVelocity(new Vector3((int)currentDirection * speed, rb.linearVelocity.y + Physics.gravity.y * Time.fixedDeltaTime, 0));
+	}
+
+	//hits everything inside a box, each object only once per list. An enemy that cannot be hit yet (lying, falling) stays off the list
+	public void Strike(Vector3 center, Vector3 size, DamageObject attack, HashSet<GameObject> struck){
+		foreach(Collider col in Physics.OverlapBox(center, size / 2, Quaternion.identity, HitLayerMask)){
+			if(struck.Contains(col.gameObject)) continue;
+			IDamagable<DamageObject> target = col.GetComponent<IDamagable<DamageObject>>();
+			if(target == null) continue;
+
+			EnemyActions enemy = target as EnemyActions;
+			if(enemy != null && (enemy.isDead || enemy.enemyState == UNITSTATE.KNOCKDOWN)) continue;
+
+			target.Hit(attack);
+			if(enemy == null || enemy.isDead || enemy.enemyState == UNITSTATE.KNOCKDOWN) struck.Add(col.gameObject);
 		}
 	}
 
